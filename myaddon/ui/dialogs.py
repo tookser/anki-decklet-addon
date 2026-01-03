@@ -1,0 +1,451 @@
+"""
+Диалоговые окна для дополнения Anki "Менеджер стопок CSV".
+"""
+import os
+from typing import Optional, Dict, Any, List, Tuple
+
+from aqt import mw
+from aqt.qt import (
+    QDialog, QVBoxLayout, QHBoxLayout, QFormLayout,
+    QLabel, QLineEdit, QTextEdit, QPushButton, QComboBox,
+    QCheckBox, QFileDialog, QMessageBox, QGroupBox,
+    QListWidget, QListWidgetItem, QSplitter, QFrame
+)
+
+from csv_stack_manager.models import StackInfo, AddonSettings
+from csv_stack_manager.stack_manager import StackManager
+from csv_stack_manager.csv_importer import ImportMode
+from utils.file_utils import read_csv_preview, validate_csv_file
+
+
+class AddStackDialog(QDialog):
+    """
+    Диалоговое окно для добавления новой стопки CSV.
+    """
+    
+    def __init__(self, stack_manager: StackManager, parent=None):
+        """
+        Инициализация диалога добавления стопки.
+        
+        Args:
+            stack_manager: Менеджер стопок
+            parent: Родительский виджет
+        """
+        super().__init__(parent)
+        self.stack_manager = stack_manager
+        self.selected_file_path = ""
+        self.setup_ui()
+        self.setup_connections()
+        
+    def setup_ui(self):
+        """Настройка пользовательского интерфейса."""
+        self.setWindowTitle("Добавить стопку CSV")
+        self.setMinimumSize(600, 400)
+        self.setModal(True)
+        
+        # Основной layout
+        layout = QVBoxLayout(self)
+        
+        # Форма для ввода данных
+        form_layout = QFormLayout()
+        
+        # Поле для названия стопки
+        self.name_edit = QLineEdit()
+        self.name_edit.setPlaceholderText("Введите название стопки")
+        form_layout.addRow("Название:", self.name_edit)
+        
+        # Поле для выбора файла
+        file_layout = QHBoxLayout()
+        self.file_path_edit = QLineEdit()
+        self.file_path_edit.setReadOnly(True)
+        self.file_path_edit.setPlaceholderText("Выберите CSV файл...")
+        self.browse_button = QPushButton("Обзор...")
+        file_layout.addWidget(self.file_path_edit)
+        file_layout.addWidget(self.browse_button)
+        form_layout.addRow("Файл:", file_layout)
+        
+        layout.addLayout(form_layout)
+        
+        # Группа предпросмотра
+        preview_group = QGroupBox("Предпросмотр")
+        preview_layout = QVBoxLayout()
+        
+        self.preview_text = QTextEdit()
+        self.preview_text.setReadOnly(True)
+        self.preview_text.setMaximumHeight(200)
+        self.preview_text.setPlaceholderText("Предпросмотр первых строк CSV файла...")
+        preview_layout.addWidget(self.preview_text)
+        
+        preview_group.setLayout(preview_layout)
+        layout.addWidget(preview_group)
+        
+        # Кнопки управления
+        buttons_layout = QHBoxLayout()
+        buttons_layout.addStretch()
+        
+        self.add_button = QPushButton("Добавить")
+        self.add_button.setEnabled(False)
+        
+        self.cancel_button = QPushButton("Отмена")
+        
+        buttons_layout.addWidget(self.add_button)
+        buttons_layout.addWidget(self.cancel_button)
+        
+        layout.addLayout(buttons_layout)
+    
+    def setup_connections(self):
+        """Настройка соединений сигналов и слотов."""
+        self.browse_button.clicked.connect(self.browse_file)
+        self.file_path_edit.textChanged.connect(self.on_file_path_changed)
+        self.name_edit.textChanged.connect(self.on_form_changed)
+        self.add_button.clicked.connect(self.accept)
+        self.cancel_button.clicked.connect(self.reject)
+    
+    def browse_file(self):
+        """Открывает диалог выбора файла."""
+        file_path, _ = QFileDialog.getOpenFileName(
+            self,
+            "Выберите CSV файл",
+            "",
+            "CSV файлы (*.csv);;Все файлы (*)"
+        )
+        
+        if file_path:
+            self.selected_file_path = file_path
+            self.file_path_edit.setText(file_path)
+            
+            # Автоматически заполняем название на основе имени файла
+            if not self.name_edit.text():
+                file_name = os.path.basename(file_path)
+                name_without_ext = os.path.splitext(file_name)[0]
+                self.name_edit.setText(name_without_ext)
+            
+            # Показываем предпросмотр
+            self.update_preview()
+    
+    def on_file_path_changed(self):
+        """Обрабатывает изменение пути к файлу."""
+        self.on_form_changed()
+    
+    def on_form_changed(self):
+        """Проверяет, можно ли активировать кнопку добавления."""
+        has_name = bool(self.name_edit.text().strip())
+        has_file = bool(self.file_path_edit.text().strip())
+        self.add_button.setEnabled(has_name and has_file)
+    
+    def update_preview(self):
+        """Обновляет предпросмотр файла."""
+        if not self.selected_file_path:
+            self.preview_text.clear()
+            return
+        
+        try:
+            # Валидация файла
+            is_valid, error_message = validate_csv_file(self.selected_file_path)
+            if not is_valid:
+                self.preview_text.setPlainText(f"Ошибка валидации CSV: {error_message}")
+                return
+            
+            # Получение предпросмотра
+            preview_lines, _, _ = read_csv_preview(
+                self.selected_file_path, 
+                max_preview_lines=self.stack_manager.settings.preview_lines
+            )
+            
+            if preview_lines:
+                self.preview_text.setPlainText("\n".join(preview_lines))
+            else:
+                self.preview_text.setPlainText("Файл пуст или не содержит данных")
+                
+        except Exception as e:
+            self.preview_text.setPlainText(f"Ошибка при чтении файла: {str(e)}")
+    
+    def get_stack_data(self) -> Tuple[str, str]:
+        """
+        Возвращает данные для создания стопки.
+        
+        Returns:
+            Кортеж (название, путь к файлу)
+        """
+        return self.name_edit.text().strip(), self.selected_file_path
+
+
+class SelectStackDialog(QDialog):
+    """
+    Диалоговое окно для выбора стопки для импорта.
+    """
+    
+    def __init__(self, stack_manager: StackManager, parent=None):
+        """
+        Инициализация диалога выбора стопки.
+        
+        Args:
+            stack_manager: Менеджер стопок
+            parent: Родительский виджет
+        """
+        super().__init__(parent)
+        self.stack_manager = stack_manager
+        self.selected_stack_id = None
+        self.setup_ui()
+        self.setup_connections()
+        self.load_stacks()
+        
+    def setup_ui(self):
+        """Настройка пользовательского интерфейса."""
+        self.setWindowTitle("Выбрать стопку для импорта")
+        self.setMinimumSize(800, 500)
+        self.setModal(True)
+        
+        # Основной layout
+        layout = QVBoxLayout(self)
+        
+        # Разделитель для списка и предпросмотра
+        splitter = QSplitter()
+        
+        # Левая часть - список стопок
+        left_widget = QFrame()
+        left_layout = QVBoxLayout(left_widget)
+        
+        stacks_label = QLabel("Доступные стопки:")
+        left_layout.addWidget(stacks_label)
+        
+        self.stacks_list = QListWidget()
+        left_layout.addWidget(self.stacks_list)
+        
+        # Правая часть - предпросмотр
+        right_widget = QFrame()
+        right_layout = QVBoxLayout(right_widget)
+        
+        preview_label = QLabel("Предпросмотр:")
+        right_layout.addWidget(preview_label)
+        
+        self.preview_text = QTextEdit()
+        self.preview_text.setReadOnly(True)
+        right_layout.addWidget(self.preview_text)
+        
+        # Добавляем виджеты в разделитель
+        splitter.addWidget(left_widget)
+        splitter.addWidget(right_widget)
+        splitter.setSizes([300, 500])
+        
+        layout.addWidget(splitter)
+        
+        # Форма для выбора колоды
+        form_layout = QFormLayout()
+        
+        self.deck_combo = QComboBox()
+        form_layout.addRow("Целевая колода:", self.deck_combo)
+        
+        layout.addLayout(form_layout)
+        
+        # Кнопки управления
+        buttons_layout = QHBoxLayout()
+        buttons_layout.addStretch()
+        
+        self.import_button = QPushButton("Импортировать")
+        self.import_button.setEnabled(False)
+        
+        self.cancel_button = QPushButton("Отмена")
+        
+        buttons_layout.addWidget(self.import_button)
+        buttons_layout.addWidget(self.cancel_button)
+        
+        layout.addLayout(buttons_layout)
+    
+    def setup_connections(self):
+        """Настройка соединений сигналов и слотов."""
+        self.stacks_list.currentItemChanged.connect(self.on_stack_selected)
+        self.import_button.clicked.connect(self.accept)
+        self.cancel_button.clicked.connect(self.reject)
+    
+    def load_stacks(self):
+        """Загружает список стопок."""
+        self.stacks_list.clear()
+        
+        stacks = self.stack_manager.stacks
+        for stack in stacks:
+            item_text = f"{stack.name}"
+            if stack.card_count:
+                item_text += f" ({stack.card_count} карточек)"
+            
+            item = QListWidgetItem(item_text)
+            item.setData(1, stack.id)  # Сохраняем ID стопки в UserRole
+            self.stacks_list.addItem(item)
+        
+        # Загружаем список колод
+        self.deck_combo.clear()
+        decks = self.stack_manager.get_deck_list()
+        for deck in decks:
+            self.deck_combo.addItem(deck["name"], deck["id"])
+        
+        # Выбираем колоду по умолчанию из настроек
+        default_deck_id = self.stack_manager.settings.target_deck_id
+        for i in range(self.deck_combo.count()):
+            if self.deck_combo.itemData(i) == default_deck_id:
+                self.deck_combo.setCurrentIndex(i)
+                break
+    
+    def on_stack_selected(self, current_item, previous_item):
+        """Обрабатывает выбор стопки из списка."""
+        if not current_item:
+            self.selected_stack_id = None
+            self.preview_text.clear()
+            self.import_button.setEnabled(False)
+            return
+        
+        self.selected_stack_id = current_item.data(1)  # Получаем ID из UserRole
+        
+        # Обновляем предпросмотр
+        stack = self.stack_manager.get_stack(self.selected_stack_id)
+        if stack:
+            preview_text = f"Название: {stack.name}\n"
+            preview_text += f"Путь к файлу: {stack.file_path}\n"
+            preview_text += f"Количество карточек: {stack.card_count}\n"
+            preview_text += f"Дата добавления: {stack.added_date}\n"
+            
+            if stack.last_used:
+                preview_text += f"Дата последнего использования: {stack.last_used}\n"
+            
+            preview_text += "\n--- Предпросмотр содержимого ---\n\n"
+            preview_text += stack.preview
+            
+            self.preview_text.setPlainText(preview_text)
+            self.import_button.setEnabled(True)
+        else:
+            self.preview_text.clear()
+            self.import_button.setEnabled(False)
+    
+    def get_selected_data(self) -> Tuple[str, int]:
+        """
+        Возвращает данные выбранной стопки.
+        
+        Returns:
+            Кортеж (ID стопки, ID колоды)
+        """
+        deck_id = self.deck_combo.currentData()
+        return self.selected_stack_id, deck_id
+
+
+class SettingsDialog(QDialog):
+    """
+    Диалоговое окно настроек дополнения.
+    """
+    
+    def __init__(self, stack_manager: StackManager, parent=None):
+        """
+        Инициализация диалога настроек.
+        
+        Args:
+            stack_manager: Менеджер стопок
+            parent: Родительский виджет
+        """
+        super().__init__(parent)
+        self.stack_manager = stack_manager
+        self.original_settings = stack_manager.settings
+        self.setup_ui()
+        self.setup_connections()
+        self.load_settings()
+        
+    def setup_ui(self):
+        """Настройка пользовательского интерфейса."""
+        self.setWindowTitle("Настройки менеджера стопок CSV")
+        self.setMinimumSize(400, 300)
+        self.setModal(True)
+        
+        # Основной layout
+        layout = QVBoxLayout(self)
+        
+        # Форма настроек
+        form_layout = QFormLayout()
+        
+        # Выбор целевой колоды по умолчанию
+        self.deck_combo = QComboBox()
+        form_layout.addRow("Колода по умолчанию:", self.deck_combo)
+        
+        # Количество строк для предпросмотра
+        self.preview_lines_spin = QComboBox()
+        self.preview_lines_spin.setEditable(True)
+        self.preview_lines_spin.addItems(["3", "5", "10", "15", "20"])
+        form_layout.addRow("Строк предпросмотра:", self.preview_lines_spin)
+        
+        # Флажок автоматического резервного копирования
+        self.auto_backup_check = QCheckBox("Создавать резервные копии автоматически")
+        form_layout.addRow("", self.auto_backup_check)
+        
+        layout.addLayout(form_layout)
+        
+        # Кнопки управления
+        buttons_layout = QHBoxLayout()
+        buttons_layout.addStretch()
+        
+        self.save_button = QPushButton("Сохранить")
+        self.cancel_button = QPushButton("Отмена")
+        
+        buttons_layout.addWidget(self.save_button)
+        buttons_layout.addWidget(self.cancel_button)
+        
+        layout.addLayout(buttons_layout)
+    
+    def setup_connections(self):
+        """Настройка соединений сигналов и слотов."""
+        self.save_button.clicked.connect(self.save_settings)
+        self.cancel_button.clicked.connect(self.reject)
+    
+    def load_settings(self):
+        """Загружает текущие настройки."""
+        # Загружаем список колод
+        self.deck_combo.clear()
+        decks = self.stack_manager.get_deck_list()
+        for deck in decks:
+            self.deck_combo.addItem(deck["name"], deck["id"])
+        
+        # Выбираем колоду по умолчанию
+        default_deck_id = self.original_settings.target_deck_id
+        for i in range(self.deck_combo.count()):
+            if self.deck_combo.itemData(i) == default_deck_id:
+                self.deck_combo.setCurrentIndex(i)
+                break
+        
+        # Устанавливаем количество строк предпросмотра
+        preview_lines = str(self.original_settings.preview_lines)
+        index = self.preview_lines_spin.findText(preview_lines)
+        if index >= 0:
+            self.preview_lines_spin.setCurrentIndex(index)
+        else:
+            self.preview_lines_spin.setEditText(preview_lines)
+        
+        # Устанавливаем флажок резервного копирования
+        self.auto_backup_check.setChecked(self.original_settings.auto_backup)
+    
+    def save_settings(self):
+        """Сохраняет настройки."""
+        try:
+            # Получаем ID выбранной колоды
+            deck_id = self.deck_combo.currentData()
+            
+            # Получаем количество строк предпросмотра
+            try:
+                preview_lines = int(self.preview_lines_spin.currentText())
+                if preview_lines <= 0:
+                    raise ValueError("Количество строк должно быть положительным")
+            except ValueError:
+                QMessageBox.warning(self, "Ошибка", 
+                                  "Количество строк предпросмотра должно быть положительным числом")
+                return
+            
+            # Создаем новые настройки
+            new_settings = AddonSettings(
+                target_deck_id=deck_id,
+                default_import_mode=self.original_settings.default_import_mode,
+                preview_lines=preview_lines,
+                auto_backup=self.auto_backup_check.isChecked()
+            )
+            
+            # Сохраняем настройки
+            if self.stack_manager.update_settings(new_settings):
+                self.accept()
+            else:
+                QMessageBox.warning(self, "Ошибка", "Не удалось сохранить настройки")
+                
+        except Exception as e:
+            QMessageBox.critical(self, "Ошибка", f"Ошибка при сохранении настроек: {str(e)}")

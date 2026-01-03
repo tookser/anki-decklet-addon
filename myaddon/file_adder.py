@@ -4,6 +4,8 @@ from anki.decks_pb2 import DeckNameId
 from aqt.utils import showInfo, qconnect
 
 from aqt import mw
+from csv_stack_manager.settings_manager import SettingsManager
+
 # col: Collection = mw.col
 
 path: str = "test_csv_tab.csv"
@@ -16,13 +18,13 @@ path: str = "test_csv_tab.csv"
 # print(response.log.found_notes, list(response.log.updated), list(response.log.new))
 
 def alert_all_decks() -> None:
-    col: Collection = mw.col
-
-    """print alert with all decks"""
-    deck: DeckNameId
+    """print alert with all decks using the new settings manager"""
+    settings_manager = SettingsManager(mw.col)
+    decks = settings_manager.get_deck_list()
+    
     result = ''
-    for deck in col.decks.all_names_and_ids():
-        str_ = f'{deck.id} : {deck.name:30}\n'
+    for deck in decks:
+        str_ = f'{deck["name"]:30} ({deck["note_count"]} карточек) ({deck["id"]})\n'
         result += str_
 
     showInfo(result)

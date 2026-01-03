@@ -1,0 +1,27 @@
+"""
+Утилиты для менеджера стопок CSV.
+"""
+from .file_utils import (
+    detect_encoding,
+    detect_delimiter,
+    read_csv_preview,
+    count_csv_rows,
+    validate_csv_file
+)
+
+from .validation import (
+    ValidationResult,
+    CSVValidator,
+    validate_csv_structure
+)
+
+__all__ = [
+    "detect_encoding",
+    "detect_delimiter",
+    "read_csv_preview",
+    "count_csv_rows",
+    "validate_csv_file",
+    "ValidationResult",
+    "CSVValidator",
+    "validate_csv_structure"
+]

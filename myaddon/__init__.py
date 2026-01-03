@@ -1,33 +1,204 @@
 
 
-# import the main window object (mw) from aqt
+"""
+Дополнение Anki "Менеджер стопок CSV" для управления и импорта CSV-файлов с карточками.
+"""
+import logging
+from typing import Callable, Optional
+
+# Импорты из Anki
 from aqt import mw
-# import the "show info" tool from utils.py
-from aqt.utils import showInfo, qconnect
-# import all of the Qt GUI library
+from aqt.utils import showInfo, showWarning, qconnect
 from aqt.qt import *
 
-from myaddon.file_adder import alert_all_decks
+# Импорты компонентов дополнения
+from csv_stack_manager import StackManager, ImportMode
+from ui import AddStackDialog, SelectStackDialog, SettingsDialog
+from file_adder import alert_all_decks
+
+# Настройка логгера
+logger = logging.getLogger("csv_stack_manager")
+
+# Глобальные переменные для компонентов
+stack_manager: Optional[StackManager] = None
 
 
-# We're going to add a menu item below. First we want to create a function to
-# be called when the menu item is activated.
+def initialize_components() -> None:
+    """
+    Инициализация глобальных компонентов дополнения.
+    """
+    global stack_manager
+    
+    try:
 
-# def testFunction() -> None:
-#     # get the number of cards in the current collection, which is stored in
-#     # the main window
-#     cardCount = mw.col.card_count()
-#     # show a message box
-#     showInfo("Card count: %d" % cardCount)
+        if mw and mw.col:
+            stack_manager = StackManager(mw.col)
+            logger.info("Компоненты менеджера стопок CSV успешно инициализированы")
+        else:
+            logger.error("Не удалось инициализировать компоненты: коллекция Anki недоступна")
+    except Exception as e:
+        logger.error(f"Ошибка при инициализации компонентов: {e}")
+        showWarning(f"Ошибка при инициализации менеджера стопок CSV: {e}")
 
 
 def add_menu(name: str, func: Callable) -> None:
-    # create a new menu item, "test"
+    """
+    Добавляет пункт меню в меню Tools.
+    
+    Args:
+        name: Название пункта меню
+        func: Функция-обработчик
+    """
     action = QAction(name, mw)
-    # set it to call testFunction when it's clicked
     qconnect(action.triggered, func)
-    # and add it to the tools menu
     mw.form.menuTools.addAction(action)
 
-# add_menu("Test: Card count", testFunction)
-add_menu("Test: Show decks", alert_all_decks)
+
+def add_stack() -> None:
+    """
+    Открывает диалоговое окно для добавления новой стопки CSV.
+    """
+    try:
+        if not stack_manager:
+            showWarning("Менеджер стопок не инициализирован")
+            return
+            
+        dialog = AddStackDialog(stack_manager, mw)
+        if dialog.exec() == QDialog.Accepted:
+            name, file_path = dialog.get_stack_data()
+            
+            try:
+                stack = stack_manager.add_stack(name, file_path)
+                showInfo(f"Стопка '{stack.name}' успешно добавлена")
+            except Exception as e:
+                showWarning(f"Ошибка при добавлении стопки: {e}")
+                logger.error(f"Ошибка при добавлении стопки: {e}")
+    except Exception as e:
+        showWarning(f"Ошибка при открытии диалога добавления стопки: {e}")
+        logger.error(f"Ошибка при открытии диалога добавления стопки: {e}")
+
+
+def select_and_import_stack() -> None:
+    """
+    Открывает диалоговое окно для выбора и импорта стопки.
+    """
+    try:
+        if not stack_manager:
+            showWarning("Менеджер стопок не инициализирован")
+            return
+            
+        # Проверяем, есть ли стопки
+        if not stack_manager.stacks:
+            showWarning("Нет доступных стопок. Сначала добавьте стопку через меню 'Добавить стопку CSV'")
+            return
+            
+        dialog = SelectStackDialog(stack_manager, mw)
+        if dialog.exec() == QDialog.Accepted:
+            stack_id, deck_id = dialog.get_selected_data()
+            
+            try:
+                result = stack_manager.import_stack(stack_id, deck_id)
+                
+                if result.success:
+                    message = f"Импорт выполнен успешно:\n"
+                    message += f"Добавлено: {result.imported_count} карточек\n"
+                    if result.updated_count > 0:
+                        message += f"Обновлено: {result.updated_count} карточек\n"
+                    if result.skipped_count > 0:
+                        message += f"Пропущено: {result.skipped_count} карточек"
+                    showInfo(message)
+                else:
+                    showWarning(f"Ошибка при импорте: {result.message}")
+                    if result.errors:
+                        logger.error(f"Ошибки импорта: {result.errors}")
+            except Exception as e:
+                showWarning(f"Ошибка при импорте стопки: {e}")
+                logger.error(f"Ошибка при импорте стопки: {e}")
+    except Exception as e:
+        showWarning(f"Ошибка при открытии диалога выбора стопки: {e}")
+        logger.error(f"Ошибка при открытии диалога выбора стопки: {e}")
+
+
+def import_random_stack() -> None:
+    """
+    Импортирует случайную стопку из доступных.
+    """
+    try:
+        if not stack_manager:
+            showWarning("Менеджер стопок не инициализирован")
+            return
+            
+        # Получаем случайную стопку
+        stack = stack_manager.get_random_stack()
+        if not stack:
+            showWarning("Нет доступных стопок. Сначала добавьте стопку через меню 'Добавить стопку CSV'")
+            return
+            
+        # Подтверждение импорта
+        reply = QMessageBox.question(
+            mw,
+            "Импорт случайной стопки",
+            f"Импортировать стопку '{stack.name}' ({stack.card_count} карточек)?",
+            QMessageBox.Yes | QMessageBox.No
+        )
+        
+        if reply == QMessageBox.Yes:
+            try:
+                result = stack_manager.import_stack(stack.id)
+                
+                if result.success:
+                    message = f"Импорт стопки '{stack.name}' выполнен успешно:\n"
+                    message += f"Добавлено: {result.imported_count} карточек\n"
+                    if result.updated_count > 0:
+                        message += f"Обновлено: {result.updated_count} карточек\n"
+                    if result.skipped_count > 0:
+                        message += f"Пропущено: {result.skipped_count} карточек"
+                    showInfo(message)
+                else:
+                    showWarning(f"Ошибка при импорте: {result.message}")
+                    if result.errors:
+                        logger.error(f"Ошибки импорта: {result.errors}")
+            except Exception as e:
+                showWarning(f"Ошибка при импорте стопки: {e}")
+                logger.error(f"Ошибка при импорте стопки: {e}")
+    except Exception as e:
+        showWarning(f"Ошибка при импорте случайной стопки: {e}")
+        logger.error(f"Ошибка при импорте случайной стопки: {e}")
+
+
+def show_settings() -> None:
+    """
+    Открывает диалоговое окно настроек дополнения.
+    """
+    try:
+        if not stack_manager:
+            showWarning("Менеджер стопок не инициализирован")
+            return
+            
+        dialog = SettingsDialog(stack_manager, mw)
+        dialog.exec()
+    except Exception as e:
+        showWarning(f"Ошибка при открытии настроек: {e}")
+        logger.error(f"Ошибка при открытии настроек: {e}")
+
+
+# Инициализация компонентов при загрузке дополнения
+try:
+    initialize_components()
+    
+    # Добавление пунктов меню
+    add_menu("Добавить стопку CSV", add_stack)
+    add_menu("Выбрать стопку для импорта", select_and_import_stack)
+    add_menu("Импортировать случайную стопку", import_random_stack)
+    add_menu("Настройки менеджера стопок", show_settings)
+    
+    # Сохраняем старый функционал для совместимости
+    add_menu("Test: Show decks", alert_all_decks)
+    
+    logger.info("Менеджер стопок CSV успешно загружен")
+except Exception as e:
+    logger.error(f"Ошибка при загрузке менеджера стопок CSV: {e}")
+    showWarning(f"Ошибка при загрузке менеджера стопок CSV: {e}")
+
+if __name__ == '__main__':
+    ...
