@@ -6,6 +6,7 @@ from typing import Dict, List, Optional, Any, Tuple
 from dataclasses import dataclass
 
 from anki.collection import Collection
+from anki.decks import DeckId
 from aqt.utils import showWarning
 
 from csv_stack_manager.models import AddonSettings
@@ -51,7 +52,7 @@ class SettingsValidator:
         else:
             # Проверяем, существует ли колода
             try:
-                deck = collection.decks.get(settings.target_deck_id)
+                deck = collection.decks.get(DeckId(settings.target_deck_id))
                 if not deck:
                     errors.append(SettingsValidationError(
                         field="target_deck_id",
@@ -98,7 +99,7 @@ class SettingsMigrator:
         """Инициализация мигратора."""
         self.logger = logging.getLogger("csv_stack_manager.settings_migrator")
     
-    def migrate(self, settings_data: Dict[str, Any], from_version: int = None) -> Dict[str, Any]:
+    def migrate(self, settings_data: Dict[str, Any], from_version: Optional[int] = None) -> Dict[str, Any]:
         """
         Выполняет миграцию настроек до текущей версии.
         
@@ -308,7 +309,8 @@ class SettingsManager:
                 
                 # Добавляем количество карточек в колоде
                 try:
-                    note_count = self.collection.deck_count()[0].get(deck.id, 0)
+                    from anki.decks import DeckId
+                    note_count = self.collection.decks.card_count(DeckId(deck.id), include_subdecks=True)
                     deck_info["note_count"] = note_count
                 except Exception:
                     deck_info["note_count"] = 0
@@ -339,8 +341,12 @@ class SettingsManager:
             Название колоды или None если колода не найдена
         """
         try:
-            deck = self.collection.decks.get(deck_id)
-            return deck["name"] if deck else None
+            deck = self.collection.decks.decks
+            if deck_id in deck:
+                deck_info = deck[deck_id]
+            else:
+                return None
+            return deck_info["name"] if deck_info else None
         except Exception as e:
             self.logger.error(f"Ошибка при получении названия колоды {deck_id}: {e}")
             return None
@@ -399,7 +405,7 @@ class SettingsManager:
         try:
             # Выполняем миграцию импортируемых настроек
             from_version = settings_dict.get("version")
-            settings_dict = self.migrator.migrate(settings_dict, from_version)
+            settings_dict = self.migrator.migrate(settings_dict, from_version or 0)
             
             # Создаем объект настроек
             imported_settings = AddonSettings.from_dict(settings_dict)

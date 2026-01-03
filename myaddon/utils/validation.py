@@ -6,7 +6,7 @@ import re
 from typing import List, Tuple, Dict, Any, Optional
 from dataclasses import dataclass
 
-from utils.file_utils import detect_encoding, detect_delimiter
+from utils.file_utils import detect_encoding, detect_delimiter, detect_delimiter_from_content
 
 
 @dataclass
@@ -189,7 +189,7 @@ class CSVValidator:
         if not enable_extended_validation:
             try:
                 # Определяем разделитель
-                delimiter = detect_delimiter(content)
+                delimiter = detect_delimiter_from_content(content)
                 result.delimiter = delimiter
                 
                 # Разбиваем содержимое на строки
@@ -219,7 +219,7 @@ class CSVValidator:
         # Расширенная валидация
         try:
             # Определяем разделитель
-            delimiter = detect_delimiter(content)
+            delimiter = detect_delimiter_from_content(content)
             result.delimiter = delimiter
             
             # Разбиваем содержимое на строки

@@ -323,6 +323,8 @@ class SelectStackDialog(QDialog):
             Кортеж (ID стопки, ID колоды)
         """
         deck_id = self.deck_combo.currentData()
+        if self.selected_stack_id is None:
+            return "", deck_id
         return self.selected_stack_id, deck_id
 
 

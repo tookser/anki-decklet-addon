@@ -26,7 +26,7 @@ def detect_encoding(file_path: str) -> str:
         return 'utf-8'
 
 
-def detect_delimiter(file_path: str, encoding: str = None) -> str:
+def detect_delimiter(file_path: str, encoding: Optional[str] = None) -> str:
     """
     Определяет разделитель в CSV файле.
     
@@ -54,7 +54,7 @@ def detect_delimiter(file_path: str, encoding: str = None) -> str:
         return ','
 
 
-def detect_delimiter(content: str) -> str:
+def detect_delimiter_from_content(content: str) -> str:
     """
     Определяет разделитель в CSV содержимом.
     
@@ -73,7 +73,7 @@ def detect_delimiter(content: str) -> str:
         return ','
 
 
-def read_csv_preview(file_path: str, max_lines: int = 5, encoding: str = None, delimiter: str = None) -> Tuple[List[str], str, str]:
+def read_csv_preview(file_path: str, max_lines: int = 5, encoding: Optional[str] = None, delimiter: Optional[str] = None) -> Tuple[List[str], str, str]:
     """
     Читает превью CSV файла.
     
@@ -120,7 +120,7 @@ def read_csv_preview(file_path: str, max_lines: int = 5, encoding: str = None, d
     return preview_lines, encoding, delimiter
 
 
-def count_csv_rows(file_path: str, encoding: str = None, delimiter: str = None) -> int:
+def count_csv_rows(file_path: str, encoding: Optional[str] = None, delimiter: Optional[str] = None) -> int:
     """
     Подсчитывает количество строк в CSV файле.
     

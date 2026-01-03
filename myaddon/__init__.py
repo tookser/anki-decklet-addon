@@ -71,7 +71,7 @@ def add_stack() -> None:
             return
             
         dialog = AddStackDialog(stack_manager, mw)
-        if dialog.exec() == QDialog.Accepted:
+        if dialog.exec() == QDialog.DialogCode.Accepted:
             name, file_path = dialog.get_stack_data()
             
             try:
@@ -101,7 +101,7 @@ def select_and_import_stack() -> None:
             return
             
         dialog = SelectStackDialog(stack_manager, mw)
-        if dialog.exec() == QDialog.Accepted:
+        if dialog.exec() == QDialog.DialogCode.Accepted:
             stack_id, deck_id = dialog.get_selected_data()
             
             try:
@@ -148,10 +148,10 @@ def import_random_stack() -> None:
             mw,
             "Импорт случайной стопки",
             f"Импортировать стопку '{stack.name}' ({stack.card_count} карточек)?",
-            QMessageBox.Yes | QMessageBox.No
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
         )
         
-        if reply == QMessageBox.Yes:
+        if reply == QMessageBox.StandardButton.Yes:
             try:
                 result = stack_manager.import_stack(stack.id)
                 

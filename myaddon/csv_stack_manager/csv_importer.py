@@ -10,7 +10,7 @@ from enum import Enum
 from anki.collection import ImportCsvRequest, Collection
 from aqt.utils import showInfo, showWarning
 
-from utils.file_utils import detect_encoding, detect_delimiter, read_csv_preview, count_csv_rows
+from utils.file_utils import detect_encoding, detect_delimiter, detect_delimiter_from_content, read_csv_preview, count_csv_rows
 from utils.validation import CSVValidator, ValidationResult
 from csv_stack_manager.settings_manager import SettingsManager
 
@@ -32,7 +32,7 @@ class ImportOptions:
     is_html: bool = False  # Содержит ли файл HTML
     allow_duplicates: bool = False  # Разрешать дубликаты
     update_existing: bool = True  # Обновлять существующие карточки
-    tags: List[str] = None  # Теги для добавления к карточкам
+    tags: Optional[List[str]] = None  # Теги для добавления к карточкам
     
     def __post_init__(self):
         """Инициализация полей по умолчанию."""
@@ -49,7 +49,7 @@ class ImportResult:
     updated_count: int = 0
     skipped_count: int = 0
     error_count: int = 0
-    errors: List[str] = None
+    errors: Optional[List[str]] = None
     
     def __post_init__(self):
         """Инициализация полей по умолчанию."""
@@ -85,7 +85,7 @@ class CSVImporter:
         """
         return self.validator.validate_file(file_path)
     
-    def import_csv(self, file_path: str, options: ImportOptions, content: str = None) -> ImportResult:
+    def import_csv(self, file_path: str, options: ImportOptions, content: Optional[str] = None) -> ImportResult:
         """
         Импортирует CSV файл в Anki.
         
@@ -120,16 +120,13 @@ class CSVImporter:
                 # Получаем метаданные CSV
                 metadata = self.collection.get_csv_metadata(
                     path=file_path,
-                    delimiter=delimiter
+                    delimiter=delimiter  # type: ignore
                 )
                 
                 # Создаем запрос на импорт
                 request = ImportCsvRequest(
                     path=file_path,
-                    metadata=metadata,
-                    deck_id=options.deck_id,
-                    allow_duplicates=options.allow_duplicates,
-                    update_existing=options.update_existing
+                    metadata=metadata
                 )
                 
                 # Выполняем импорт
@@ -137,7 +134,7 @@ class CSVImporter:
             else:
                 # Работаем с переданным содержимым
                 # Определяем разделитель, если он не указан
-                delimiter = options.delimiter or detect_delimiter(content)
+                delimiter = options.delimiter or detect_delimiter_from_content(content)
                 
                 # Валидируем содержимое
                 validation_result = self.validator.validate_content(content)
@@ -156,16 +153,13 @@ class CSVImporter:
                     # Получаем метаданные CSV
                     metadata = self.collection.get_csv_metadata(
                         path=temp_file_path,
-                        delimiter=delimiter
+                        delimiter=delimiter  # type: ignore
                     )
                     
                     # Создаем запрос на импорт
                     request = ImportCsvRequest(
                         path=temp_file_path,
-                        metadata=metadata,
-                        deck_id=options.deck_id,
-                        allow_duplicates=options.allow_duplicates,
-                        update_existing=options.update_existing
+                        metadata=metadata
                     )
                     
                     # Выполняем импорт
@@ -189,11 +183,13 @@ class CSVImporter:
         except Exception as e:
             result.success = False
             result.message = f"Ошибка при импорте: {str(e)}"
+            if result.errors is None:
+                result.errors = []
             result.errors.append(str(e))
         
         return result
     
-    def preview_import(self, file_path: str, options: ImportOptions, content: str = None, max_preview_lines: int = 5) -> Tuple[List[str], ValidationResult]:
+    def preview_import(self, file_path: str, options: ImportOptions, content: Optional[str] = None, max_preview_lines: int = 5) -> Tuple[List[str], ValidationResult]:
         """
         Создает предпросмотр импорта.
         
@@ -275,7 +271,8 @@ class CSVImporter:
         """
         try:
             for note_id in note_ids:
-                note = self.collection.get_note(note_id)
+                from anki.notes import NoteId
+                note = self.collection.get_note(NoteId(note_id))
                 for tag in tags:
                     note.add_tag(tag)
                 self.collection.update_note(note)
