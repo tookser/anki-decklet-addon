@@ -296,7 +296,7 @@ class SelectStackDialog(QDialog):
         self.selected_stack_id = current_item.data(1)  # Получаем ID из UserRole
         
         # Обновляем предпросмотр
-        stack = self.stack_manager.get_stack(self.selected_stack_id)
+        stack = self.stack_manager.get_stack(self.selected_stack_id) if self.selected_stack_id else None
         if stack:
             preview_text = f"Название: {stack.name}\n"
             preview_text += f"Путь к файлу: {stack.file_path}\n"

@@ -46,18 +46,18 @@ class StackPreviewWidget(QWidget):
         
         # Разделитель
         line = QFrame()
-        line.setFrameShape(QFrame.HLine)
-        line.setFrameShadow(QFrame.Sunken)
+        line.setFrameShape(QFrame.Shape.HLine)
+        line.setFrameShadow(QFrame.Shadow.Sunken)
         layout.addWidget(line)
         
         # Предпросмотр содержимого
         self.preview_text = QTextEdit()
         self.preview_text.setReadOnly(True)
         self.preview_text.setPlaceholderText("Предпросмотр содержимого стопки...")
-        self.preview_text.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        self.preview_text.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         layout.addWidget(self.preview_text)
     
-    def set_stack(self, stack: StackInfo):
+    def set_stack(self, stack: Optional[StackInfo]):
         """
         Устанавливает стопку для предпросмотра.
         
@@ -128,7 +128,7 @@ class StackListWidget(QWidget):
         
         # Список стопок
         self.stacks_list = QListWidget()
-        self.stacks_list.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        self.stacks_list.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         layout.addWidget(self.stacks_list)
         
         # Информация о количестве
@@ -269,7 +269,7 @@ class StackInfoWidget(QWidget):
         self.info_text.setMaximumHeight(150)
         layout.addWidget(self.info_text)
     
-    def set_stack(self, stack: StackInfo):
+    def set_stack(self, stack: Optional[StackInfo]):
         """
         Устанавливает стопку для отображения информации.
         
