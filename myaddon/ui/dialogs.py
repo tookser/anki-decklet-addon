@@ -149,7 +149,7 @@ class AddStackDialog(QDialog):
             # Получение предпросмотра
             preview_lines, _, _ = read_csv_preview(
                 self.selected_file_path, 
-                max_preview_lines=self.stack_manager.settings.preview_lines
+                max_lines=self.stack_manager.settings.preview_lines
             )
             
             if preview_lines:

@@ -161,7 +161,7 @@ class CSVValidator:
                     result.add_error("Файл не содержит данных")
                 
         except UnicodeDecodeError:
-            result.add_error(f"Не удалось декодировать файл с кодировкой {encoding}")
+            result.add_error(f"Не удалось декодировать файл")
         except Exception as e:
             result.add_error(f"Ошибка при чтении файла: {str(e)}")
         

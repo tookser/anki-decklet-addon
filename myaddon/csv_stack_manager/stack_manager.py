@@ -146,7 +146,7 @@ class StackManager:
             raise ValueError(f"Файл не является валидным CSV: {error_message}")
         
         # Создание предпросмотра и подсчет карточек
-        preview_lines, _, _ = read_csv_preview(file_path, max_preview_lines=self.settings.preview_lines)
+        preview_lines, _, _ = read_csv_preview(file_path, max_lines=self.settings.preview_lines)
         preview = "\n".join(preview_lines)
         card_count = count_csv_rows(file_path)
         
@@ -254,7 +254,7 @@ class StackManager:
             return False
         
         # Создание предпросмотра и подсчет карточек
-        preview_lines, _, _ = read_csv_preview(stack.file_path, max_preview_lines=self.settings.preview_lines)
+        preview_lines, _, _ = read_csv_preview(stack.file_path, max_lines=self.settings.preview_lines)
         preview = "\n".join(preview_lines)
         card_count = count_csv_rows(stack.file_path)
         
