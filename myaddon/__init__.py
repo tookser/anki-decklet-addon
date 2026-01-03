@@ -4,24 +4,30 @@
 Дополнение Anki "Менеджер стопок CSV" для управления и импорта CSV-файлов с карточками.
 """
 import logging
+logging.basicConfig(level=logging.DEBUG, format='%(asctime)s — %(filename)s:%(lineno)d — %(levelname)s: %(message)s',
+
+                    force=True)
+logger = logging.getLogger("csv_stack_manager")
+
+
+import os.path
+import sys
 from typing import Callable, Optional
 
+sys.path.extend([os.path.dirname(__file__)])
 # Импорты из Anki
 from aqt import mw
 from aqt.utils import showInfo, showWarning, qconnect
 from aqt.qt import *
-
 # Импорты компонентов дополнения
 from csv_stack_manager import StackManager, ImportMode
 from ui import AddStackDialog, SelectStackDialog, SettingsDialog
 from file_adder import alert_all_decks
 
 # Настройка логгера
-logger = logging.getLogger("csv_stack_manager")
 
 # Глобальные переменные для компонентов
 stack_manager: Optional[StackManager] = None
-
 
 def initialize_components() -> None:
     """
@@ -31,7 +37,7 @@ def initialize_components() -> None:
     
     try:
 
-        if mw and mw.col:
+        if mw is not None and mw.col is not None:
             stack_manager = StackManager(mw.col)
             logger.info("Компоненты менеджера стопок CSV успешно инициализированы")
         else:
@@ -59,6 +65,7 @@ def add_stack() -> None:
     Открывает диалоговое окно для добавления новой стопки CSV.
     """
     try:
+        stack_manager = StackManager(mw.col)
         if not stack_manager:
             showWarning("Менеджер стопок не инициализирован")
             return
@@ -83,6 +90,7 @@ def select_and_import_stack() -> None:
     Открывает диалоговое окно для выбора и импорта стопки.
     """
     try:
+        stack_manager = StackManager(mw.col)
         if not stack_manager:
             showWarning("Менеджер стопок не инициализирован")
             return
@@ -124,6 +132,7 @@ def import_random_stack() -> None:
     Импортирует случайную стопку из доступных.
     """
     try:
+        stack_manager = StackManager(mw.col)
         if not stack_manager:
             showWarning("Менеджер стопок не инициализирован")
             return
@@ -171,6 +180,7 @@ def show_settings() -> None:
     Открывает диалоговое окно настроек дополнения.
     """
     try:
+        stack_manager = StackManager(mw.col)
         if not stack_manager:
             showWarning("Менеджер стопок не инициализирован")
             return
