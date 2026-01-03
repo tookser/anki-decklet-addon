@@ -1,50 +1,51 @@
-
-
 """
 Дополнение Anki "Менеджер стопок CSV" для управления и импорта CSV-файлов с карточками.
 """
 import logging
-logging.basicConfig(level=logging.DEBUG, format='%(asctime)s — %(filename)s:%(lineno)d — %(levelname)s: %(message)s',
 
-                    force=True)
+logging.basicConfig(
+    level=logging.DEBUG,
+    format='%(asctime)s — %(filename)s:%(lineno)d — %(levelname)s: %(message)s',
+    force=True
+)
 logger = logging.getLogger("csv_stack_manager")
-
 
 import os.path
 import sys
-from typing import Callable, Optional
 
 sys.path.extend([os.path.dirname(__file__)])
 # Импорты из Anki
 from aqt import mw
-from aqt.utils import showInfo, showWarning, qconnect
+from aqt.utils import showInfo, showWarning
 from aqt.qt import *
 # Импорты компонентов дополнения
-from csv_stack_manager import StackManager, ImportMode
+from csv_stack_manager import StackManager
 from ui import AddStackDialog, SelectStackDialog, SettingsDialog
 from file_adder import alert_all_decks
+
 
 # Настройка логгера
 
 # Глобальные переменные для компонентов
-stack_manager: Optional[StackManager] = None
+# stack_manager: Optional[StackManager] = None
 
 def initialize_components() -> None:
     """
     Инициализация глобальных компонентов дополнения.
     """
-    global stack_manager
-    
-    try:
-
-        if mw is not None and mw.col is not None:
-            stack_manager = StackManager(mw.col)
-            logger.info("Компоненты менеджера стопок CSV успешно инициализированы")
-        else:
-            logger.error("Не удалось инициализировать компоненты: коллекция Anki недоступна")
-    except Exception as e:
-        logger.error(f"Ошибка при инициализации компонентов: {e}")
-        showWarning(f"Ошибка при инициализации менеджера стопок CSV: {e}")
+    pass
+    # global stack_manager
+    #
+    # try:
+    #
+    #     if mw is not None and mw.col is not None:
+    #         stack_manager = StackManager(mw.col)
+    #         logger.info("Компоненты менеджера стопок CSV успешно инициализированы")
+    #     else:
+    #         logger.error("Не удалось инициализировать компоненты: коллекция Anki недоступна")
+    # except Exception as e:
+    #     logger.error(f"Ошибка при инициализации компонентов: {e}")
+    #     showWarning(f"Ошибка при инициализации менеджера стопок CSV: {e}")
 
 
 def add_menu(name: str, func: Callable) -> None:
@@ -69,11 +70,11 @@ def add_stack() -> None:
         if not stack_manager:
             showWarning("Менеджер стопок не инициализирован")
             return
-            
+
         dialog = AddStackDialog(stack_manager, mw)
         if dialog.exec() == QDialog.DialogCode.Accepted:
             name, file_path = dialog.get_stack_data()
-            
+
             try:
                 stack = stack_manager.add_stack(name, file_path)
                 showInfo(f"Стопка '{stack.name}' успешно добавлена")
@@ -94,19 +95,19 @@ def select_and_import_stack() -> None:
         if not stack_manager:
             showWarning("Менеджер стопок не инициализирован")
             return
-            
+
         # Проверяем, есть ли стопки
         if not stack_manager.stacks:
             showWarning("Нет доступных стопок. Сначала добавьте стопку через меню 'Добавить стопку CSV'")
             return
-            
+
         dialog = SelectStackDialog(stack_manager, mw)
         if dialog.exec() == QDialog.DialogCode.Accepted:
             stack_id, deck_id = dialog.get_selected_data()
-            
+
             try:
                 result = stack_manager.import_stack(stack_id, deck_id)
-                
+
                 if result.success:
                     message = f"Импорт выполнен успешно:\n"
                     message += f"Добавлено: {result.imported_count} карточек\n"
@@ -136,13 +137,13 @@ def import_random_stack() -> None:
         if not stack_manager:
             showWarning("Менеджер стопок не инициализирован")
             return
-            
+
         # Получаем случайную стопку
         stack = stack_manager.get_random_stack()
         if not stack:
             showWarning("Нет доступных стопок. Сначала добавьте стопку через меню 'Добавить стопку CSV'")
             return
-            
+
         # Подтверждение импорта
         reply = QMessageBox.question(
             mw,
@@ -150,11 +151,11 @@ def import_random_stack() -> None:
             f"Импортировать стопку '{stack.name}' ({stack.card_count} карточек)?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
         )
-        
+
         if reply == QMessageBox.StandardButton.Yes:
             try:
                 result = stack_manager.import_stack(stack.id)
-                
+
                 if result.success:
                     message = f"Импорт стопки '{stack.name}' выполнен успешно:\n"
                     message += f"Добавлено: {result.imported_count} карточек\n"
@@ -184,7 +185,7 @@ def show_settings() -> None:
         if not stack_manager:
             showWarning("Менеджер стопок не инициализирован")
             return
-            
+
         dialog = SettingsDialog(stack_manager, mw)
         dialog.exec()
     except Exception as e:
@@ -195,16 +196,16 @@ def show_settings() -> None:
 # Инициализация компонентов при загрузке дополнения
 try:
     initialize_components()
-    
+
     # Добавление пунктов меню
     add_menu("Добавить стопку CSV", add_stack)
     add_menu("Выбрать стопку для импорта", select_and_import_stack)
     add_menu("Импортировать случайную стопку", import_random_stack)
     add_menu("Настройки менеджера стопок", show_settings)
-    
+
     # Сохраняем старый функционал для совместимости
     add_menu("Test: Show decks", alert_all_decks)
-    
+
     logger.info("Менеджер стопок CSV успешно загружен")
 except Exception as e:
     logger.error(f"Ошибка при загрузке менеджера стопок CSV: {e}")
