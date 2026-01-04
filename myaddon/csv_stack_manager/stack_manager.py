@@ -3,7 +3,8 @@
 """
 import os
 from typing import List, Optional, Dict, Any
-from csv_stack_manager.models import StackInfo, AddonSettings
+from csv_stack_manager.stack_info import StackInfo
+from csv_stack_manager import AddonSettings
 from utils.file_utils import read_csv_preview, count_csv_rows, validate_csv_file, detect_encoding
 from csv_stack_manager.csv_importer import CSVImporter, ImportOptions, ImportResult, ImportMode
 from csv_stack_manager.settings_manager import SettingsManager

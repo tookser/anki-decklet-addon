@@ -9,7 +9,8 @@ import shutil
 # Добавляем путь к модулю дополнения
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from csv_stack_manager.models import StackInfo, AddonSettings
+from csv_stack_manager.stack_info import StackInfo
+from csv_stack_manager import AddonSettings
 from csv_stack_manager.stack_manager import StackManager, StackStorage
 from csv_stack_manager.csv_importer import CSVImporter, ImportOptions, ImportMode
 from utils.validation import CSVValidator

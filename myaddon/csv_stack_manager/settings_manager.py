@@ -9,7 +9,7 @@ from anki.collection import Collection
 from anki.decks import DeckId
 from aqt.utils import showWarning
 
-from csv_stack_manager.models import AddonSettings
+from csv_stack_manager.addon_settings import AddonSettings
 from logger_builder.logger_builder import get_logger
 
 

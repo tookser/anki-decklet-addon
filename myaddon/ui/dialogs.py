@@ -12,7 +12,8 @@ from aqt.qt import (
     QListWidget, QListWidgetItem, QSplitter, QFrame, Qt
 )
 
-from csv_stack_manager.models import StackInfo, AddonSettings
+from csv_stack_manager.stack_info import StackInfo
+from csv_stack_manager import AddonSettings
 from csv_stack_manager.stack_manager import StackManager
 from csv_stack_manager.csv_importer import ImportMode
 from utils.file_utils import read_csv_preview, validate_csv_file

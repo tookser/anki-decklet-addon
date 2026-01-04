@@ -10,7 +10,7 @@ from aqt.qt import (
     QPushButton, QIcon
 )
 
-from csv_stack_manager.models import StackInfo
+from csv_stack_manager.stack_info import StackInfo
 from csv_stack_manager.stack_manager import StackManager
 
 
