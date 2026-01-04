@@ -302,6 +302,14 @@ class StackManager:
         if deck_id is None:
             deck_id = self.settings.target_deck_id
         
+        # Проверяем существование колоды
+        deck_name = self.settings_manager.get_deck_name(deck_id)
+        if deck_name is None:
+            return ImportResult(
+                success=False,
+                message=f"Колода с ID {deck_id} не существует или была удалена"
+            )
+        
         # Создаем импортер и опции
         importer = CSVImporter(self.collection)
         options = ImportOptions(
