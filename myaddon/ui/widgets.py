@@ -6,7 +6,7 @@ from typing import Optional, List, Dict, Any
 
 from aqt.qt import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QTextEdit,
-    QListWidget, QListWidgetItem, QFrame, QSizePolicy
+    QListWidget, QListWidgetItem, QFrame, QSizePolicy, QMenu, Qt
 )
 
 from csv_stack_manager.models import StackInfo
@@ -139,6 +139,8 @@ class StackListWidget(QWidget):
     def setup_connections(self):
         """Настройка соединений сигналов и слотов."""
         self.stacks_list.currentItemChanged.connect(self.on_selection_changed)
+        self.stacks_list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.stacks_list.customContextMenuRequested.connect(self.show_context_menu)
     
     def refresh_stacks(self):
         """Обновляет список стопок."""
@@ -235,6 +237,34 @@ class StackListWidget(QWidget):
     # Сигнал для уведомления об изменении выбора
     from aqt.qt import pyqtSignal
     selection_changed = pyqtSignal(object)
+    
+    # Сигнал для уведомления о запросе удаления стопки
+    stack_delete_requested = pyqtSignal(str)
+    
+    def show_context_menu(self, position):
+        """Показывает контекстное меню для списка стопок."""
+        # Получаем элемент под курсором
+        item = self.stacks_list.itemAt(position)
+        if not item:
+            return
+        
+        # Получаем ID стопки
+        stack_id = item.data(1)
+        if not stack_id:
+            return
+        
+        # Создаем контекстное меню
+        menu = QMenu(self)
+        
+        # Добавляем действие "Удалить стопку"
+        delete_action = menu.addAction("Удалить стопку")
+        
+        # Показываем меню и получаем выбранное действие
+        action = menu.exec(self.stacks_list.mapToGlobal(position))
+        
+        # Если выбрано действие удаления, эмитируем сигнал
+        if action == delete_action:
+            self.stack_delete_requested.emit(stack_id)
 
 
 class StackInfoWidget(QWidget):

@@ -16,6 +16,7 @@ from csv_stack_manager.models import StackInfo, AddonSettings
 from csv_stack_manager.stack_manager import StackManager
 from csv_stack_manager.csv_importer import ImportMode
 from utils.file_utils import read_csv_preview, validate_csv_file
+from ui.widgets import StackListWidget
 
 
 class AddStackDialog(QDialog):
@@ -209,7 +210,7 @@ class SelectStackDialog(QDialog):
         stacks_label = QLabel("Доступные стопки:")
         left_layout.addWidget(stacks_label)
         
-        self.stacks_list = QListWidget()
+        self.stacks_list = StackListWidget(self.stack_manager, self)
         left_layout.addWidget(self.stacks_list)
         
         # Правая часть - предпросмотр
@@ -236,17 +237,25 @@ class SelectStackDialog(QDialog):
         self.deck_combo = QComboBox()
         form_layout.addRow("Целевая колода:", self.deck_combo)
         
+        # Флажок удаления после импорта
+        self.delete_after_import_check = QCheckBox("Удалить после импорта")
+        form_layout.addRow("", self.delete_after_import_check)
+        
         layout.addLayout(form_layout)
         
         # Кнопки управления
         buttons_layout = QHBoxLayout()
         buttons_layout.addStretch()
         
+        self.delete_button = QPushButton("Удалить стопку")
+        self.delete_button.setEnabled(False)
+        
         self.import_button = QPushButton("Импортировать")
         self.import_button.setEnabled(False)
         
         self.cancel_button = QPushButton("Отмена")
         
+        buttons_layout.addWidget(self.delete_button)
         buttons_layout.addWidget(self.import_button)
         buttons_layout.addWidget(self.cancel_button)
         
@@ -254,23 +263,15 @@ class SelectStackDialog(QDialog):
     
     def setup_connections(self):
         """Настройка соединений сигналов и слотов."""
-        self.stacks_list.currentItemChanged.connect(self.on_stack_selected)
+        self.stacks_list.selection_changed.connect(self.on_stack_selected)
+        self.stacks_list.stack_delete_requested.connect(self.on_stack_delete_requested)
         self.import_button.clicked.connect(self.accept)
         self.cancel_button.clicked.connect(self.reject)
+        self.delete_button.clicked.connect(self.delete_stack)
     
     def load_stacks(self):
         """Загружает список стопок."""
-        self.stacks_list.clear()
-        
-        stacks = self.stack_manager.stacks
-        for stack in stacks:
-            item_text = f"{stack.name}"
-            if stack.card_count:
-                item_text += f" ({stack.card_count} карточек)"
-            
-            item = QListWidgetItem(item_text)
-            item.setData(1, stack.id)  # Сохраняем ID стопки в UserRole
-            self.stacks_list.addItem(item)
+        self.stacks_list.refresh_stacks()
         
         # Загружаем список колод
         self.deck_combo.clear()
@@ -285,15 +286,9 @@ class SelectStackDialog(QDialog):
                 self.deck_combo.setCurrentIndex(i)
                 break
     
-    def on_stack_selected(self, current_item, previous_item):
+    def on_stack_selected(self, stack_id):
         """Обрабатывает выбор стопки из списка."""
-        if not current_item:
-            self.selected_stack_id = None
-            self.preview_text.clear()
-            self.import_button.setEnabled(False)
-            return
-        
-        self.selected_stack_id = current_item.data(1)  # Получаем ID из UserRole
+        self.selected_stack_id = stack_id
         
         # Обновляем предпросмотр
         stack = self.stack_manager.get_stack(self.selected_stack_id) if self.selected_stack_id else None
@@ -311,21 +306,79 @@ class SelectStackDialog(QDialog):
             
             self.preview_text.setPlainText(preview_text)
             self.import_button.setEnabled(True)
+            self.delete_button.setEnabled(True)
         else:
             self.preview_text.clear()
             self.import_button.setEnabled(False)
+            self.delete_button.setEnabled(False)
     
-    def get_selected_data(self) -> Tuple[str, int]:
+    def on_stack_delete_requested(self, stack_id):
+        """Обрабатывает запрос на удаление стопки из контекстного меню."""
+        # Устанавливаем выбранную стопку
+        self.selected_stack_id = stack_id
+        
+        # Вызываем метод удаления
+        self.delete_stack()
+    
+    def get_selected_data(self) -> Tuple[str, int, bool]:
         """
         Возвращает данные выбранной стопки.
         
         Returns:
-            Кортеж (ID стопки, ID колоды)
+            Кортеж (ID стопки, ID колоды, флаг удаления после импорта)
         """
         deck_id = self.deck_combo.currentData()
+        delete_after_import = self.delete_after_import_check.isChecked()
         if self.selected_stack_id is None:
-            return "", deck_id
-        return self.selected_stack_id, deck_id
+            return "", deck_id, delete_after_import
+        return self.selected_stack_id, deck_id, delete_after_import
+    
+    def delete_stack(self):
+        """Обрабатывает удаление выбранной стопки."""
+        if not self.selected_stack_id:
+            return
+        
+        # Получаем информацию о стопке
+        stack = self.stack_manager.get_stack(self.selected_stack_id)
+        if not stack:
+            return
+        
+        # Показываем диалог подтверждения
+        reply = QMessageBox.question(
+            self,
+            "Подтверждение удаления",
+            f"Вы уверены, что хотите удалить стопку \"{stack.name}\"?\n\nЭто действие нельзя отменить.",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No
+        )
+        
+        if reply == QMessageBox.StandardButton.Yes:
+            # Удаляем стопку
+            success = self.stack_manager.remove_stack(self.selected_stack_id)
+            
+            if success:
+                # Показываем сообщение об успешном удалении
+                QMessageBox.information(
+                    self,
+                    "Успешное удаление",
+                    f"Стопка \"{stack.name}\" успешно удалена."
+                )
+                
+                # Обновляем список стопок
+                self.load_stacks()
+                
+                # Сбрасываем выбор
+                self.selected_stack_id = None
+                self.preview_text.clear()
+                self.import_button.setEnabled(False)
+                self.delete_button.setEnabled(False)
+            else:
+                # Показываем сообщение об ошибке
+                QMessageBox.warning(
+                    self,
+                    "Ошибка удаления",
+                    f"Не удалось удалить стопку \"{stack.name}\"."
+                )
 
 
 class SettingsDialog(QDialog):

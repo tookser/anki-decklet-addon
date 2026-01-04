@@ -107,10 +107,10 @@ def select_and_import_stack() -> None:
 
         dialog = SelectStackDialog(stack_manager, mw)
         if dialog.exec() == QDialog.DialogCode.Accepted:
-            stack_id, deck_id = dialog.get_selected_data()
+            stack_id, deck_id, delete_after_import = dialog.get_selected_data()
 
             try:
-                result = stack_manager.import_stack(stack_id, deck_id)
+                result = stack_manager.import_stack(stack_id, deck_id, delete_after_import=delete_after_import)
 
                 if result.success:
                     message = f"Импорт выполнен успешно:\n"

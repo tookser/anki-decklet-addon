@@ -264,7 +264,7 @@ class StackManager:
         
         return True
     
-    def import_stack(self, stack_id: str, deck_id: Optional[int] = None, import_mode: ImportMode = ImportMode.APPEND) -> ImportResult:
+    def import_stack(self, stack_id: str, deck_id: Optional[int] = None, import_mode: ImportMode = ImportMode.APPEND, delete_after_import: bool = False) -> ImportResult:
         """
         Импортирует стопку в указанную колоду.
         
@@ -272,6 +272,7 @@ class StackManager:
             stack_id: ID стопки
             deck_id: ID колоды (если None, используется из настроек)
             import_mode: Режим импорта
+            delete_after_import: Удалить стопку после успешного импорта
             
         Returns:
             Результат импорта
@@ -314,6 +315,10 @@ class StackManager:
         # Обновляем дату последнего использования
         if result.success:
             self.update_stack_usage(stack_id)
+            
+            # Удаляем стопку после успешного импорта, если указано
+            if delete_after_import:
+                self.remove_stack(stack_id)
         
         return result
     
