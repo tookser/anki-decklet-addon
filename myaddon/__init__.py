@@ -118,7 +118,9 @@ def select_and_import_stack() -> None:
                     if result.updated_count > 0:
                         message += f"Обновлено: {result.updated_count} карточек\n"
                     if result.skipped_count > 0:
-                        message += f"Пропущено: {result.skipped_count} карточек"
+                        message += f"Пропущено: {result.skipped_count} карточек\n"
+                    if delete_after_import:
+                        message += f"Стопка удалена.\n"
                     showInfo(message)
                 else:
                     showWarning(f"Ошибка при импорте: {result.message}")
