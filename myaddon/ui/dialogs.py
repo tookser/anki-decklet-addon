@@ -9,7 +9,7 @@ from aqt.qt import (
     QDialog, QVBoxLayout, QHBoxLayout, QFormLayout,
     QLabel, QLineEdit, QTextEdit, QPushButton, QComboBox,
     QCheckBox, QFileDialog, QMessageBox, QGroupBox,
-    QListWidget, QListWidgetItem, QSplitter, QFrame
+    QListWidget, QListWidgetItem, QSplitter, QFrame, Qt
 )
 
 from csv_stack_manager.models import StackInfo, AddonSettings
@@ -248,15 +248,11 @@ class SelectStackDialog(QDialog):
         buttons_layout = QHBoxLayout()
         buttons_layout.addStretch()
         
-        self.delete_button = QPushButton("Удалить стопку")
-        self.delete_button.setEnabled(False)
-        
         self.import_button = QPushButton("Импортировать")
         self.import_button.setEnabled(False)
         
         self.cancel_button = QPushButton("Отмена")
         
-        buttons_layout.addWidget(self.delete_button)
         buttons_layout.addWidget(self.import_button)
         buttons_layout.addWidget(self.cancel_button)
         
@@ -268,7 +264,6 @@ class SelectStackDialog(QDialog):
         self.stacks_list.stack_delete_requested.connect(self.on_stack_delete_requested)
         self.import_button.clicked.connect(self.accept)
         self.cancel_button.clicked.connect(self.reject)
-        self.delete_button.clicked.connect(self.delete_stack)
     
     def load_stacks(self):
         """Загружает список стопок."""
@@ -307,11 +302,9 @@ class SelectStackDialog(QDialog):
             
             self.preview_text.setPlainText(preview_text)
             self.import_button.setEnabled(True)
-            self.delete_button.setEnabled(True)
         else:
             self.preview_text.clear()
             self.import_button.setEnabled(False)
-            self.delete_button.setEnabled(False)
     
     def on_stack_delete_requested(self, stack_id):
         """Обрабатывает запрос на удаление стопки из контекстного меню."""
@@ -372,7 +365,6 @@ class SelectStackDialog(QDialog):
                 self.selected_stack_id = None
                 self.preview_text.clear()
                 self.import_button.setEnabled(False)
-                self.delete_button.setEnabled(False)
             else:
                 # Показываем сообщение об ошибке
                 QMessageBox.warning(
@@ -482,9 +474,12 @@ class SettingsDialog(QDialog):
             
             # Получаем количество строк предпросмотра
             try:
-                preview_lines = int(self.preview_lines_spin.currentText())
-                if preview_lines <= 0:
-                    raise ValueError("Количество строк должно быть положительным")
+                if self.preview_lines_spin.currentText().isdecimal():
+                    preview_lines = int(self.preview_lines_spin.currentText())
+                    if preview_lines <= 0:
+                        raise ValueError("Количество строк должно быть положительным")
+                else:
+                    preview_lines = None
             except ValueError:
                 QMessageBox.warning(self, "Ошибка", 
                                   "Количество строк предпросмотра должно быть положительным числом")

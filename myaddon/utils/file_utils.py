@@ -73,7 +73,7 @@ def detect_delimiter_from_content(content: str) -> str:
         return ','
 
 
-def read_csv_preview(file_path: str, max_lines: int = 5, encoding: Optional[str] = None, delimiter: Optional[str] = None) -> Tuple[List[str], str, str]:
+def read_csv_preview(file_path: str, max_lines: Optional[int] = None, encoding: Optional[str] = None, delimiter: Optional[str] = None) -> Tuple[List[str], str, str]:
     """
     Читает превью CSV файла.
     
@@ -99,7 +99,7 @@ def read_csv_preview(file_path: str, max_lines: int = 5, encoding: Optional[str]
             reader = csv.reader(file, delimiter=delimiter)
             
             for i, row in enumerate(reader):
-                if i >= max_lines:
+                if max_lines is not None and i >= max_lines:
                     break
                 preview_lines.append("\t".join(row))
                 
@@ -111,7 +111,7 @@ def read_csv_preview(file_path: str, max_lines: int = 5, encoding: Optional[str]
                 reader = csv.reader(file)
                 
                 for i, row in enumerate(reader):
-                    if i >= max_lines:
+                    if max_lines is not None and i >= max_lines:
                         break
                     preview_lines.append("\t".join(row))
         except Exception:

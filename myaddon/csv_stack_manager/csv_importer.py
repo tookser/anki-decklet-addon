@@ -197,7 +197,7 @@ class CSVImporter:
         
         return result
     
-    def preview_import(self, file_path: str, options: ImportOptions, content: Optional[str] = None, max_preview_lines: int = 5) -> Tuple[List[str], ValidationResult]:
+    def preview_import(self, file_path: str, options: ImportOptions, content: Optional[str] = None, max_preview_lines: Optional[int] = None) -> Tuple[List[str], ValidationResult]:
         """
         Создает предпросмотр импорта.
         
@@ -235,7 +235,9 @@ class CSVImporter:
             preview_lines = []
             if content:
                 lines = content.split('\n')
-                for i, line in enumerate(lines[:max_preview_lines]):
+                if max_preview_lines:
+                    lines = lines[:max_preview_lines]
+                for i, line in enumerate(lines):
                     if line.strip():
                         preview_lines.append(line)
             

@@ -60,7 +60,7 @@ class AddonSettings:
     """
     target_deck_id: int = 1  # ID целевой колоды по умолчанию
     default_import_mode: str = "append"  # Режим импорта по умолчанию
-    preview_lines: int = 5  # Количество строк для предпросмотра
+    preview_lines: Optional[int] = None  # Количество строк для предпросмотра
     auto_backup: bool = True  # Автоматическое резервное копирование
     
     def to_dict(self) -> Dict[str, Any]:

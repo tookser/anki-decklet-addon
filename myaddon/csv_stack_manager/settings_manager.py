@@ -75,12 +75,12 @@ class SettingsValidator:
             ))
         
         # Проверка количества строк для предпросмотра
-        if settings.preview_lines <= 0:
+        if settings.preview_lines is not None and settings.preview_lines <= 0:
             errors.append(SettingsValidationError(
                 field="preview_lines",
                 message="Количество строк для предпросмотра должно быть положительным числом"
             ))
-        elif settings.preview_lines > 50:
+        elif settings.preview_lines is not None and settings.preview_lines > 50:
             errors.append(SettingsValidationError(
                 field="preview_lines",
                 message="Количество строк для предпросмотра не должно превышать 50"

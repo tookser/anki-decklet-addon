@@ -6,7 +6,8 @@ from typing import Optional, List, Dict, Any
 
 from aqt.qt import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QTextEdit,
-    QListWidget, QListWidgetItem, QFrame, QSizePolicy, QMenu, Qt
+    QListWidget, QListWidgetItem, QFrame, QSizePolicy, QMenu, Qt,
+    QPushButton, QIcon
 )
 
 from csv_stack_manager.models import StackInfo
@@ -121,10 +122,27 @@ class StackListWidget(QWidget):
         # Основной layout
         layout = QVBoxLayout(self)
         
-        # Заголовок
+        # Заголовок с кнопкой удаления
+        header_layout = QHBoxLayout()
         self.title_label = QLabel("Доступные стопки")
         self.title_label.setStyleSheet("font-weight: bold; font-size: 12px;")
-        layout.addWidget(self.title_label)
+        header_layout.addWidget(self.title_label)
+        
+        # Добавляем кнопку удаления со значком корзины
+        self.delete_button = QPushButton()
+        # Пытаемся использовать стандартную иконку Qt для удаления
+        try:
+            from aqt.qt import QStyle
+            delete_icon = self.style().standardIcon(QStyle.StandardPixmap.SP_TrashIcon)  # type: ignore
+            self.delete_button.setIcon(delete_icon)
+        except Exception:
+            # Если не удалось, используем текст
+            self.delete_button.setText("Удалить")
+        self.delete_button.setToolTip("Удалить выбранную стопку")
+        self.delete_button.setEnabled(False)
+        header_layout.addWidget(self.delete_button)
+        
+        layout.addLayout(header_layout)
         
         # Список стопок
         self.stacks_list = QListWidget()
@@ -141,6 +159,7 @@ class StackListWidget(QWidget):
         self.stacks_list.currentItemChanged.connect(self.on_selection_changed)
         self.stacks_list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.stacks_list.customContextMenuRequested.connect(self.show_context_menu)
+        self.delete_button.clicked.connect(self.on_delete_button_clicked)
     
     def refresh_stacks(self):
         """Обновляет список стопок."""
@@ -179,9 +198,12 @@ class StackListWidget(QWidget):
         # Обновляем счетчик
         self.count_label.setText(f"Всего стопок: {len(stacks)}")
         
-        # Выбираем первый элемент, если есть
+        # Выбираем первый элемент, если есть, иначе деактивируем кнопку удаления
         if self.stacks_list.count() > 0:
             self.stacks_list.setCurrentRow(0)
+        else:
+            # Если список пуст, деактивируем кнопку удаления
+            self.delete_button.setEnabled(False)
     
     def get_selected_stack_id(self) -> Optional[str]:
         """
@@ -224,12 +246,20 @@ class StackListWidget(QWidget):
                 return True
         return False
     
+    def on_delete_button_clicked(self):
+        """Обрабатывает нажатие на кнопку удаления."""
+        stack_id = self.get_selected_stack_id()
+        if stack_id:
+            self.stack_delete_requested.emit(stack_id)
+    
     def on_selection_changed(self, current_item, previous_item):
         """Обрабатывает изменение выбора в списке."""
         if current_item:
             self.selected_stack_id = current_item.data(1)
+            self.delete_button.setEnabled(True)
         else:
             self.selected_stack_id = None
+            self.delete_button.setEnabled(False)
         
         # Эмитируем сигнал об изменении выбора
         self.selection_changed.emit(self.selected_stack_id)
