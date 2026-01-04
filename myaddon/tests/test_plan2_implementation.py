@@ -6,6 +6,9 @@ import os
 import tempfile
 import shutil
 
+# Добавляем путь к модулю дополнения
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from csv_stack_manager.models import StackInfo, AddonSettings
 from csv_stack_manager.stack_manager import StackManager, StackStorage
 from csv_stack_manager.csv_importer import CSVImporter, ImportOptions, ImportMode
@@ -60,8 +63,8 @@ def test_csv_content_saving():
         test_file_tab = os.path.join(temp_dir, "test_tab.csv")
         test_file_comma = os.path.join(temp_dir, "test_comma.csv")
         
-        shutil.copy("../../test_csv_tab.csv", test_file_tab)
-        shutil.copy("../../test_csv_comma.csv", test_file_comma)
+        shutil.copy("../test_csv_tab.csv", test_file_tab)
+        shutil.copy("../test_csv_comma.csv", test_file_comma)
         
         # Создаём мок-коллекцию и менеджер стопок
         collection = MockCollection()
@@ -164,7 +167,7 @@ def test_import_from_saved_content():
     with tempfile.TemporaryDirectory() as temp_dir:
         # Копируем тестовые файлы во временную директорию
         test_file_tab = os.path.join(temp_dir, "test_tab.csv")
-        shutil.copy("../../test_csv_tab.csv", test_file_tab)
+        shutil.copy("../test_csv_tab.csv", test_file_tab)
         
         # Создаём мок-коллекцию и менеджер стопок
         collection = MockCollection()
@@ -226,7 +229,7 @@ def test_import_from_saved_content():
         print("\n4. Тестирование импорта с отсутствующим содержимым:")
         try:
             # Восстанавливаем файл
-            shutil.copy("../../test_csv_tab.csv", test_file_tab)
+            shutil.copy("../test_csv_tab.csv", test_file_tab)
             print(f"  ✓ Файл {test_file_tab} восстановлен")
             
             # Очищаем содержимое в стопке
@@ -260,8 +263,8 @@ def test_simplified_validation():
         test_file_comma = os.path.join(temp_dir, "test_comma.csv")
         empty_file = os.path.join(temp_dir, "empty.csv")
         
-        shutil.copy("../../test_csv_tab.csv", test_file_tab)
-        shutil.copy("../../test_csv_comma.csv", test_file_comma)
+        shutil.copy("../test_csv_tab.csv", test_file_tab)
+        shutil.copy("../test_csv_comma.csv", test_file_comma)
         
         # Создаём пустой файл
         with open(empty_file, 'w') as f:
@@ -369,8 +372,8 @@ def test_integration():
         test_file_tab = os.path.join(temp_dir, "test_tab.csv")
         test_file_comma = os.path.join(temp_dir, "test_comma.csv")
         
-        shutil.copy("../../test_csv_tab.csv", test_file_tab)
-        shutil.copy("../../test_csv_comma.csv", test_file_comma)
+        shutil.copy("../test_csv_tab.csv", test_file_tab)
+        shutil.copy("../test_csv_comma.csv", test_file_comma)
         
         # Создаём мок-коллекцию и менеджер стопок
         collection = MockCollection()

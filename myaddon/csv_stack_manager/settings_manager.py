@@ -10,6 +10,7 @@ from anki.decks import DeckId
 from aqt.utils import showWarning
 
 from csv_stack_manager.models import AddonSettings
+from logger_builder.logger_builder import get_logger
 
 
 @dataclass
@@ -28,7 +29,7 @@ class SettingsValidator:
     
     def __init__(self):
         """Инициализация валидатора."""
-        self.logger = logging.getLogger("csv_stack_manager.settings_validator")
+        self.logger = get_logger("settings_validator")
     
     def validate(self, settings: AddonSettings, collection: Collection) -> List[SettingsValidationError]:
         """
@@ -97,7 +98,7 @@ class SettingsMigrator:
     
     def __init__(self):
         """Инициализация мигратора."""
-        self.logger = logging.getLogger("csv_stack_manager.settings_migrator")
+        self.logger = get_logger("settings_migrator")
     
     def migrate(self, settings_data: Dict[str, Any], from_version: Optional[int] = None) -> Dict[str, Any]:
         """
@@ -178,7 +179,7 @@ class SettingsManager:
         """
         self.collection = collection
         self.config_key = "csv_stack_manager"
-        self.logger = logging.getLogger("csv_stack_manager.settings_manager")
+        self.logger = get_logger("settings_manager")
         self.validator = SettingsValidator()
         self.migrator = SettingsMigrator()
         

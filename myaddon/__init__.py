@@ -2,18 +2,22 @@
 Дополнение Anki "Менеджер стопок CSV" для управления и импорта CSV-файлов с карточками.
 """
 import logging
-
-logging.basicConfig(
-    level=logging.DEBUG,
-    format='%(asctime)s — %(filename)s:%(lineno)d — %(levelname)s: %(message)s',
-    force=True
-)
-logger = logging.getLogger("csv_stack_manager")
-
 import os.path
 import sys
 
 sys.path.extend([os.path.dirname(__file__)])
+
+from logger_builder.logger_builder import get_logger
+
+# logging.basicConfig(
+#     level=logging.DEBUG,
+#     format='%(asctime)s — %(filename)s:%(lineno)d — %(levelname)s: %(message)s',
+#     # force=True,
+# )
+# logging.disable(logging.CRITICAL)
+logger = get_logger("csv_stack_manager")
+
+from typing import Callable
 # Импорты из Anki
 from aqt import mw
 from aqt.utils import showInfo, showWarning
@@ -195,7 +199,10 @@ def show_settings() -> None:
 
 # Инициализация компонентов при загрузке дополнения
 try:
+    pass
+    logger.info("before initialization components")
     initialize_components()
+    logger.info('after initialize components')
 
     # Добавление пунктов меню
     add_menu("Добавить стопку CSV", add_stack)

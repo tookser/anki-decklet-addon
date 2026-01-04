@@ -7,6 +7,9 @@ import tempfile
 import shutil
 import csv
 
+# Добавляем путь к модулю дополнения
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from utils.validation import CSVValidator
 from utils.file_utils import detect_encoding, detect_delimiter, read_csv_preview, count_csv_rows, validate_csv_file
 
@@ -20,8 +23,8 @@ def test_csv_content_saving():
         test_file_tab = os.path.join(temp_dir, "test_tab.csv")
         test_file_comma = os.path.join(temp_dir, "test_comma.csv")
         
-        shutil.copy("../../myaddon/test_csv_tab.csv", test_file_tab)
-        shutil.copy("../../myaddon/test_csv_comma.csv", test_file_comma)
+        shutil.copy("../test_csv_tab.csv", test_file_tab)
+        shutil.copy("../test_csv_comma.csv", test_file_comma)
         
         # Тестируем чтение содержимого файлов
         print("\n1. Тестирование чтения содержимого файла с табуляцией:")
@@ -58,7 +61,7 @@ def test_import_from_saved_content():
     with tempfile.TemporaryDirectory() as temp_dir:
         # Копируем тестовые файлы во временную директорию
         test_file_tab = os.path.join(temp_dir, "test_tab.csv")
-        shutil.copy("../../myaddon/test_csv_tab.csv", test_file_tab)
+        shutil.copy("../test_csv_tab.csv", test_file_tab)
         
         # Читаем содержимое файла
         print("\n1. Чтение содержимого файла:")
@@ -128,8 +131,8 @@ def test_simplified_validation():
         test_file_comma = os.path.join(temp_dir, "test_comma.csv")
         empty_file = os.path.join(temp_dir, "empty.csv")
         
-        shutil.copy("../../myaddon/test_csv_tab.csv", test_file_tab)
-        shutil.copy("../../myaddon/test_csv_comma.csv", test_file_comma)
+        shutil.copy("../test_csv_tab.csv", test_file_tab)
+        shutil.copy("../test_csv_comma.csv", test_file_comma)
         
         # Создаём пустой файл
         with open(empty_file, 'w') as f:
@@ -237,8 +240,8 @@ def test_integration():
         test_file_tab = os.path.join(temp_dir, "test_tab.csv")
         test_file_comma = os.path.join(temp_dir, "test_comma.csv")
         
-        shutil.copy("../../myaddon/test_csv_tab.csv", test_file_tab)
-        shutil.copy("../../myaddon/test_csv_comma.csv", test_file_comma)
+        shutil.copy("../test_csv_tab.csv", test_file_tab)
+        shutil.copy("../test_csv_comma.csv", test_file_comma)
         
         # Полный цикл: чтение файла → сохранение содержимого → валидация
         print("\n1. Полный цикл для файла с табуляцией:")
