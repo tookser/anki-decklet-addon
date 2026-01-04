@@ -194,7 +194,7 @@ class SelectStackDialog(QDialog):
     def setup_ui(self):
         """Настройка пользовательского интерфейса."""
         self.setWindowTitle("Выбрать стопку для импорта")
-        self.setMinimumSize(800, 500)
+        self.setMinimumSize(1000, 600)
         self.setModal(True)
         
         # Основной layout
@@ -227,7 +227,7 @@ class SelectStackDialog(QDialog):
         # Добавляем виджеты в разделитель
         splitter.addWidget(left_widget)
         splitter.addWidget(right_widget)
-        splitter.setSizes([300, 500])
+        splitter.setSizes([400, 600])
         
         layout.addWidget(splitter)
         
@@ -235,6 +235,7 @@ class SelectStackDialog(QDialog):
         form_layout = QFormLayout()
         
         self.deck_combo = QComboBox()
+        self.deck_combo.setMinimumWidth(400)
         form_layout.addRow("Целевая колода:", self.deck_combo)
         
         # Флажок удаления после импорта
@@ -404,7 +405,7 @@ class SettingsDialog(QDialog):
     def setup_ui(self):
         """Настройка пользовательского интерфейса."""
         self.setWindowTitle("Настройки менеджера стопок CSV")
-        self.setMinimumSize(400, 300)
+        self.setMinimumSize(500, 300)
         self.setModal(True)
         
         # Основной layout
@@ -415,6 +416,7 @@ class SettingsDialog(QDialog):
         
         # Выбор целевой колоды по умолчанию
         self.deck_combo = QComboBox()
+        self.deck_combo.setMinimumWidth(300)
         form_layout.addRow("Колода по умолчанию:", self.deck_combo)
         
         # Количество строк для предпросмотра
