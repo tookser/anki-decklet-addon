@@ -30,10 +30,10 @@ class MockCollection:
     def set_config(self, key, value):
         self.config[key] = value
     
-    def get_csv_metadata(self, path, delimiter):
+    def get_csv_metadata(self, path):
         # Возвращаем простые метаданные для теста
         return {
-            "delimiter": delimiter,
+            # "delimiter": delimiter,
             "has_header": True,
             "columns": ["front", "back", "extra"]
         }

@@ -2,6 +2,7 @@
 Модуль для импорта CSV файлов в Anki.
 """
 import csv
+import logging
 import os
 from typing import List, Optional, Dict, Any, Tuple
 from dataclasses import dataclass
@@ -10,10 +11,12 @@ from enum import Enum
 from anki.collection import ImportCsvRequest, Collection
 from aqt.utils import showInfo, showWarning
 
+from logger_builder import get_logger
 from utils.file_utils import detect_encoding, detect_delimiter, detect_delimiter_from_content, read_csv_preview, count_csv_rows
 from utils.validation import CSVValidator, ValidationResult
 from csv_stack_manager.settings_manager import SettingsManager
 
+logger = get_logger("csv_importer")
 
 class ImportMode(Enum):
     """Режимы импорта CSV."""
@@ -120,7 +123,7 @@ class CSVImporter:
                 # Получаем метаданные CSV
                 metadata = self.collection.get_csv_metadata(
                     path=file_path,
-                    delimiter=delimiter  # type: ignore
+                    delimiter=None
                 )
                 
                 # Создаем запрос на импорт
@@ -153,7 +156,8 @@ class CSVImporter:
                     # Получаем метаданные CSV
                     metadata = self.collection.get_csv_metadata(
                         path=temp_file_path,
-                        delimiter=delimiter  # type: ignore
+                        delimiter=None,
+                        # delimiter=delimiter
                     )
                     
                     # Создаем запрос на импорт
@@ -171,11 +175,14 @@ class CSVImporter:
             # Формируем результат
             result.success = True
             result.message = "Импорт выполнен успешно"
-            result.imported_count = response.log.new
-            result.updated_count = response.log.updated
-            result.skipped_count = response.log.skipped
-            result.error_count = response.log.duplicates
-            
+
+            result.imported_count = int(response.log.NEW_FIELD_NUMBER)
+            result.updated_count = int(response.log.UPDATED_FIELD_NUMBER)
+            # result.skipped_count = response.log.NUM
+            result.skipped_count = 0  # TODO вычистить/исправить
+            # result.error_count = response.log.duplicates
+            result.error_count = 0
+
             # Добавляем теги к импортированным карточкам
             if options.tags:
                 self._add_tags_to_imported_cards(options.tags, response.log.new)
@@ -186,6 +193,7 @@ class CSVImporter:
             if result.errors is None:
                 result.errors = []
             result.errors.append(str(e))
+            logger.exception('exception', exc_info=e)
         
         return result
     

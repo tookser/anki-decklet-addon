@@ -126,7 +126,7 @@ def select_and_import_stack() -> None:
                         logger.error(f"Ошибки импорта: {result.errors}")
             except Exception as e:
                 showWarning(f"Ошибка при импорте стопки: {e}")
-                logger.error(f"Ошибка при импорте стопки: {e}")
+                logger.exception(f"Ошибка при импорте стопки: {e}", exc_info=e)
     except Exception as e:
         showWarning(f"Ошибка при открытии диалога выбора стопки: {e}")
         logger.error(f"Ошибка при открытии диалога выбора стопки: {e}")
