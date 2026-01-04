@@ -4,6 +4,7 @@
 import csv
 import logging
 import os
+import tempfile
 from typing import List, Optional, Dict, Any, Tuple
 from dataclasses import dataclass
 from enum import Enum
@@ -88,12 +89,11 @@ class CSVImporter:
         """
         return self.validator.validate_file(file_path)
     
-    def import_csv(self, file_path: str, options: ImportOptions, content: Optional[str] = None) -> ImportResult:
+    def import_csv(self, options: ImportOptions, content: str) -> ImportResult:
         """
         Импортирует CSV файл в Anki.
         
         Args:
-            file_path: Путь к файлу
             options: Опции импорта
             content: Содержимое CSV файла в виде строки (опционально)
             
@@ -104,74 +104,72 @@ class CSVImporter:
         
         try:
             # Если содержимое не передано, проверяем существование файла
-            if content is None:
-                if not os.path.exists(file_path):
-                    result.message = f"Файл не найден: {file_path}"
-                    return result
-                
-                # Определяем кодировку и разделитель, если они не указаны
-                encoding = options.encoding or detect_encoding(file_path)
-                delimiter = options.delimiter or detect_delimiter(file_path, encoding)
-                
-                # Валидируем файл
-                validation_result = self.validate_file(file_path)
-                if not validation_result.is_valid:
-                    result.message = "Ошибка валидации CSV файла"
-                    result.errors = validation_result.errors
-                    return result
-                
+            # if content is None:
+            #     if not os.path.exists(file_path):
+            #         result.message = f"Файл не найден: {file_path}"
+            #         return result
+            #
+            #     # Определяем кодировку и разделитель, если они не указаны
+            #     encoding = options.encoding or detect_encoding(file_path)
+            #     delimiter = options.delimiter or detect_delimiter(file_path, encoding)
+            #
+            #     # Валидируем файл
+            #     validation_result = self.validate_file(file_path)
+            #     if not validation_result.is_valid:
+            #         result.message = "Ошибка валидации CSV файла"
+            #         result.errors = validation_result.errors
+            #         return result
+            #
+            #     # Получаем метаданные CSV
+            #     metadata = self.collection.get_csv_metadata(
+            #         path=file_path,
+            #         delimiter=None
+            #     )
+            #
+            #     # Создаем запрос на импорт
+            #     request = ImportCsvRequest(
+            #         path=file_path,
+            #         metadata=metadata
+            #     )
+            #
+            #     # Выполняем импорт
+            #     response = self.collection.import_csv(request)
+            # else:
+            # Работаем с переданным содержимым
+            # Определяем разделитель, если он не указан
+
+            # Валидируем содержимое
+            validation_result = self.validator.validate_content(content)
+            if not validation_result.is_valid:
+                result.message = "Ошибка валидации CSV содержимого"
+                result.errors = validation_result.errors
+                return result
+
+            # Создаем временный файл для импорта
+            with tempfile.NamedTemporaryFile(mode='w', suffix='.csv', delete=False, encoding='utf-8') as temp_file:
+                temp_file.write(content)
+                temp_file_path = temp_file.name
+
+            try:
                 # Получаем метаданные CSV
                 metadata = self.collection.get_csv_metadata(
-                    path=file_path,
-                    delimiter=None
+                    path=temp_file_path,
+                    delimiter=None,
+                    # delimiter=delimiter
                 )
-                
+
                 # Создаем запрос на импорт
                 request = ImportCsvRequest(
-                    path=file_path,
+                    path=temp_file_path,
                     metadata=metadata
                 )
-                
+
                 # Выполняем импорт
                 response = self.collection.import_csv(request)
-            else:
-                # Работаем с переданным содержимым
-                # Определяем разделитель, если он не указан
-                delimiter = options.delimiter or detect_delimiter_from_content(content)
-                
-                # Валидируем содержимое
-                validation_result = self.validator.validate_content(content)
-                if not validation_result.is_valid:
-                    result.message = "Ошибка валидации CSV содержимого"
-                    result.errors = validation_result.errors
-                    return result
-                
-                # Создаем временный файл для импорта
-                import tempfile
-                with tempfile.NamedTemporaryFile(mode='w', suffix='.csv', delete=False, encoding='utf-8') as temp_file:
-                    temp_file.write(content)
-                    temp_file_path = temp_file.name
-                
-                try:
-                    # Получаем метаданные CSV
-                    metadata = self.collection.get_csv_metadata(
-                        path=temp_file_path,
-                        delimiter=None,
-                        # delimiter=delimiter
-                    )
-                    
-                    # Создаем запрос на импорт
-                    request = ImportCsvRequest(
-                        path=temp_file_path,
-                        metadata=metadata
-                    )
-                    
-                    # Выполняем импорт
-                    response = self.collection.import_csv(request)
-                finally:
-                    # Удаляем временный файл
-                    os.unlink(temp_file_path)
-            
+            finally:
+                # Удаляем временный файл
+                os.unlink(temp_file_path)
+
             # Формируем результат
             result.success = True
             result.message = "Импорт выполнен успешно"
@@ -217,7 +215,7 @@ class CSVImporter:
             delimiter = options.delimiter or detect_delimiter(file_path, encoding)
             
             # Получаем предпросмотр
-            preview_lines, _, _ = read_csv_preview(
+            preview_lines = read_csv_preview(
                 file_path,
                 max_lines=max_preview_lines,
                 encoding=encoding,

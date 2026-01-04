@@ -6,6 +6,10 @@ from datetime import datetime
 from typing import Optional, Dict, Any
 import uuid
 
+from aqt import mw
+
+from csv_stack_manager import SettingsManager
+
 
 @dataclass
 class StackInfo:
@@ -15,7 +19,6 @@ class StackInfo:
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
     name: str = ""
     file_path: str = ""
-    preview: str = ""
     content: str = ""  # Полное содержимое CSV-файла
     added_date: str = field(default_factory=lambda: datetime.now().isoformat())
     last_used: Optional[str] = None
@@ -45,12 +48,19 @@ class StackInfo:
             id=data.get("id", str(uuid.uuid4())),
             name=data.get("name", ""),
             file_path=data.get("file_path", ""),
-            preview=data.get("preview", ""),
             content=data.get("content", ""),
             added_date=data.get("added_date", datetime.now().isoformat()),
             last_used=data.get("last_used"),
             card_count=data.get("card_count", 0)
         )
+
+    @property
+    def preview(self) -> str:
+        settings = SettingsManager(collection=mw.col)
+        if settings.settings.preview_lines is not None:
+            return '\n'.join(self.content.split('\n')[:settings.settings.preview_lines])
+        else:
+            return self.content
 
 
 @dataclass

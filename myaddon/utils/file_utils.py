@@ -73,7 +73,7 @@ def detect_delimiter_from_content(content: str) -> str:
         return ','
 
 
-def read_csv_preview(file_path: str, max_lines: Optional[int] = None, encoding: Optional[str] = None, delimiter: Optional[str] = None) -> Tuple[List[str], str, str]:
+def read_csv_preview(file_path: str, max_lines: Optional[int] = None, encoding: Optional[str] = None, delimiter: Optional[str] = None) -> List[str]:
     """
     Читает превью CSV файла.
     
@@ -117,7 +117,7 @@ def read_csv_preview(file_path: str, max_lines: Optional[int] = None, encoding: 
         except Exception:
             raise ValueError(f"Не удалось прочитать файл как CSV: {e}")
     
-    return preview_lines, encoding, delimiter
+    return preview_lines
 
 
 def count_csv_rows(file_path: str, encoding: Optional[str] = None, delimiter: Optional[str] = None) -> int:

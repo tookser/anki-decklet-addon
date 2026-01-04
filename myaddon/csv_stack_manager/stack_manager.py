@@ -146,8 +146,7 @@ class StackManager:
             raise ValueError(f"Файл не является валидным CSV: {error_message}")
         
         # Создание предпросмотра и подсчет карточек
-        preview_lines, _, _ = read_csv_preview(file_path, max_lines=self.settings.preview_lines)
-        preview = "\n".join(preview_lines)
+        # preview_lines, _, _ = read_csv_preview(file_path, max_lines=self.settings.preview_lines)
         card_count = count_csv_rows(file_path)
         
         # Чтение полного содержимого файла
@@ -163,7 +162,6 @@ class StackManager:
         stack = StackInfo(
             name=name,
             file_path=file_path,
-            preview=preview,
             content=content,
             card_count=card_count
         )
@@ -254,11 +252,10 @@ class StackManager:
             return False
         
         # Создание предпросмотра и подсчет карточек
-        preview_lines, _, _ = read_csv_preview(stack.file_path, max_lines=self.settings.preview_lines)
-        preview = "\n".join(preview_lines)
+        # preview_lines, _, _ = read_csv_preview(stack.file_path, max_lines=self.settings.preview_lines)
+
         card_count = count_csv_rows(stack.file_path)
-        
-        stack.preview = preview
+
         stack.card_count = card_count
         self.storage.save_stacks(self._stacks)
         
@@ -282,21 +279,7 @@ class StackManager:
             return ImportResult(success=False, message="Стопка не найдена")
         
         # Проверяем наличие содержимого в объекте StackInfo
-        if not stack.content:
-            # Если содержимого нет, проверяем наличие файла на диске
-            if not os.path.exists(stack.file_path):
-                return ImportResult(success=False, message="Файл стопки не найден и отсутствует содержимое в хранилище")
-            
-            # Читаем содержимое из файла
-            encoding = detect_encoding(stack.file_path)
-            try:
-                with open(stack.file_path, 'r', encoding=encoding) as file:
-                    content = file.read()
-            except Exception as e:
-                return ImportResult(success=False, message=f"Не удалось прочитать файл: {e}")
-        else:
-            # Используем сохранённое содержимое
-            content = stack.content
+        content = stack.content
         
         # Используем ID колоды из настроек, если не указан
         if deck_id is None:
@@ -318,7 +301,7 @@ class StackManager:
         )
         
         # Импортируем содержимое
-        result = importer.import_csv(stack.file_path, options, content=content)
+        result = importer.import_csv(options, content=content)
         
         # Обновляем дату последнего использования
         if result.success:
