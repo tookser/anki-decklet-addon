@@ -387,8 +387,9 @@ class StackManager:
         # Подсчитываем количество карточек в содержимом
         try:
             logger.debug("Создание временного файла для содержимого буфера обмена")
-            with tempfile.NamedTemporaryFile(mode='w', suffix='.csv', delete=True, encoding='utf-8') as temp_file:
+            with tempfile.NamedTemporaryFile(mode='w', suffix='.csv', delete=False, encoding='utf-8') as temp_file:
                 temp_file.write(clipboard_content)
+                temp_file.close()
                 temp_file_path = temp_file.name
                 logger.debug(f"Временный файл создан: {temp_file_path}")
                 
@@ -406,3 +407,5 @@ class StackManager:
         else:
             logger.debug("Функция add_stack_from_clipboard успешно завершена")
             return stack_info
+        finally:
+            os.remove(temp_file_path)
