@@ -5,12 +5,13 @@ import csv
 import logging
 import os
 import tempfile
-from typing import List, Optional, Dict, Any, Tuple
+from typing import List, Optional, Dict, Any, Tuple, Union
 from dataclasses import dataclass
 from enum import Enum
 
 from anki.collection import ImportCsvRequest, Collection
 from aqt.utils import showInfo, showWarning
+from aqt.qt import QApplication
 
 from logger_builder import get_logger
 from utils.file_utils import detect_encoding, detect_delimiter, detect_delimiter_from_content, read_csv_preview, count_csv_rows
@@ -287,3 +288,39 @@ class CSVImporter:
         except Exception as e:
             # Логируем ошибку, но не прерываем импорт
             print(f"Ошибка при добавлении тегов: {e}")
+
+
+def get_clipboard() -> Optional[str]:
+    """
+    Импортирует данные из буфера обмена и проверяет, что это корректные CSV-данные.
+    
+    Returns:
+        Кортеж (успех, данные или сообщение об ошибке)
+    """
+    try:
+        # Получаем доступ к буферу обмена
+        clipboard = QApplication.clipboard()
+        if clipboard is None:
+            return None
+        
+        # Получаем текст из буфера обмена
+        clipboard_text = clipboard.text()
+        if not clipboard_text or not clipboard_text.strip():
+            return None
+        
+        # Проверяем, что это корректные CSV-данные
+        validator = CSVValidator()
+        validation_result = validator.validate_content(clipboard_text)
+        
+        if not validation_result.is_valid:
+            error_message = "Данные в буфере обмена не являются корректными CSV-данными"
+            if validation_result.errors:
+                error_message += f": {validation_result.errors[0]}"
+            return None
+        
+        # Если все проверки пройдены, возвращаем данные
+        return clipboard_text
+        
+    except Exception as e:
+        logger.error(f"Ошибка при импорте из буфера обмена: {e}")
+        return None

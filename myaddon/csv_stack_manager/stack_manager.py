@@ -2,19 +2,22 @@
 Менеджер стопок CSV для дополнения Anki.
 """
 import os
+import tempfile
 from typing import List, Optional, Dict, Any
-from csv_stack_manager.stack_info import StackInfo
+
 from csv_stack_manager import AddonSettings
-from utils.file_utils import read_csv_preview, count_csv_rows, validate_csv_file, detect_encoding
-from csv_stack_manager.csv_importer import CSVImporter, ImportOptions, ImportResult, ImportMode
+from csv_stack_manager.csv_importer import CSVImporter, ImportOptions, ImportResult, ImportMode, \
+    get_clipboard
 from csv_stack_manager.settings_manager import SettingsManager
+from csv_stack_manager.stack_info import StackInfo
+from utils.file_utils import count_csv_rows, validate_csv_file, detect_encoding
 
 
 class StackStorage:
     """
     Класс для сохранения и загрузки данных стопок в конфигурацию Anki.
     """
-    
+
     def __init__(self, collection):
         """
         Инициализация хранилища.
@@ -24,7 +27,7 @@ class StackStorage:
         """
         self.collection = collection
         self.config_key = "csv_stack_manager"
-    
+
     def save_stacks(self, stacks: List[StackInfo]) -> None:
         """
         Сохраняет список стопок в конфигурацию.
@@ -36,7 +39,7 @@ class StackStorage:
         config = self.collection.get_config(self.config_key, {})
         config["stacks"] = stacks_data
         self.collection.set_config(self.config_key, config)
-    
+
     def load_stacks(self) -> List[StackInfo]:
         """
         Загружает список стопок из конфигурации.
@@ -53,7 +56,7 @@ class StackManager:
     """
     Класс для управления стопками CSV.
     """
-    
+
     def __init__(self, collection):
         """
         Инициализация менеджера стопок.
@@ -65,7 +68,7 @@ class StackManager:
         self.storage = StackStorage(collection)
         self.settings_manager = SettingsManager(collection)
         self._stacks = self.storage.load_stacks()
-    
+
     @property
     def stacks(self) -> List[StackInfo]:
         """
@@ -75,7 +78,7 @@ class StackManager:
             Список стопок
         """
         return self._stacks
-    
+
     @property
     def settings(self) -> AddonSettings:
         """
@@ -85,7 +88,7 @@ class StackManager:
             Настройки дополнения
         """
         return self.settings_manager.settings
-    
+
     def update_settings(self, settings: AddonSettings) -> bool:
         """
         Обновляет настройки дополнения.
@@ -97,7 +100,7 @@ class StackManager:
             True если настройки успешно обновлены
         """
         return self.settings_manager.save_settings(settings)
-    
+
     def get_deck_list(self) -> List[Dict[str, Any]]:
         """
         Получает список всех колод Anki.
@@ -106,7 +109,7 @@ class StackManager:
             Список колод с информацией о них
         """
         return self.settings_manager.get_deck_list()
-    
+
     def get_deck_name(self, deck_id: int) -> Optional[str]:
         """
         Получает название колоды по её ID.
@@ -118,7 +121,7 @@ class StackManager:
             Название колоды или None если колода не найдена
         """
         return self.settings_manager.get_deck_name(deck_id)
-    
+
     def add_stack(self, name: str, file_path: str) -> StackInfo:
         """
         Добавляет новую стопку.
@@ -136,20 +139,20 @@ class StackManager:
         """
         if not os.path.exists(file_path):
             raise FileNotFoundError(f"Файл не найден: {file_path}")
-        
+
         # Проверка, что это CSV файл
         if not file_path.lower().endswith('.csv'):
             raise ValueError("Файл должен иметь расширение .csv")
-        
+
         # Валидация файла
         is_valid, error_message = validate_csv_file(file_path)
         if not is_valid:
             raise ValueError(f"Файл не является валидным CSV: {error_message}")
-        
+
         # Создание предпросмотра и подсчет карточек
         # preview_lines, _, _ = read_csv_preview(file_path, max_lines=self.settings.preview_lines)
         card_count = count_csv_rows(file_path)
-        
+
         # Чтение полного содержимого файла
         encoding = detect_encoding(file_path)
         content = ""
@@ -158,7 +161,7 @@ class StackManager:
                 content = file.read()
         except Exception as e:
             raise ValueError(f"Не удалось прочитать содержимое файла: {e}")
-        
+
         # Создание новой стопки
         stack = StackInfo(
             name=name,
@@ -166,13 +169,13 @@ class StackManager:
             content=content,
             card_count=card_count
         )
-        
+
         # Добавление в список и сохранение
         self._stacks.append(stack)
         self.storage.save_stacks(self._stacks)
-        
+
         return stack
-    
+
     def remove_stack(self, stack_id: str) -> bool:
         """
         Удаляет стопку по ID.
@@ -189,7 +192,7 @@ class StackManager:
                 self.storage.save_stacks(self._stacks)
                 return True
         return False
-    
+
     def get_stack(self, stack_id: str) -> Optional[StackInfo]:
         """
         Возвращает стопку по ID.
@@ -204,7 +207,7 @@ class StackManager:
             if stack.id == stack_id:
                 return stack
         return None
-    
+
     def update_stack_usage(self, stack_id: str) -> bool:
         """
         Обновляет дату последнего использования стопки.
@@ -221,7 +224,7 @@ class StackManager:
             self.storage.save_stacks(self._stacks)
             return True
         return False
-    
+
     def get_random_stack(self) -> Optional[StackInfo]:
         """
         Возвращает случайную стопку.
@@ -231,10 +234,10 @@ class StackManager:
         """
         if not self._stacks:
             return None
-        
+
         import random
         return random.choice(self._stacks)
-    
+
     def refresh_stack_preview(self, stack_id: str) -> bool:
         """
         Обновляет предпросмотр и количество карточек для стопки.
@@ -248,10 +251,10 @@ class StackManager:
         stack = self.get_stack(stack_id)
         if not stack:
             return False
-        
+
         if not os.path.exists(stack.file_path):
             return False
-        
+
         # Создание предпросмотра и подсчет карточек
         # preview_lines, _, _ = read_csv_preview(stack.file_path, max_lines=self.settings.preview_lines)
 
@@ -259,10 +262,11 @@ class StackManager:
 
         stack.card_count = card_count
         self.storage.save_stacks(self._stacks)
-        
+
         return True
-    
-    def import_stack(self, stack_id: str, deck_id: Optional[int] = None, import_mode: ImportMode = ImportMode.APPEND, delete_after_import: bool = False) -> ImportResult:
+
+    def import_stack(self, stack_id: str, deck_id: Optional[int] = None, import_mode: ImportMode = ImportMode.APPEND,
+                     delete_after_import: bool = False) -> ImportResult:
         """
         Импортирует стопку в указанную колоду.
         
@@ -278,14 +282,14 @@ class StackManager:
         stack = self.get_stack(stack_id)
         if not stack:
             return ImportResult(success=False, message="Стопка не найдена")
-        
+
         # Проверяем наличие содержимого в объекте StackInfo
         content = stack.content
-        
+
         # Используем ID колоды из настроек, если не указан
         if deck_id is None:
             deck_id = self.settings.target_deck_id
-        
+
         # Проверяем существование колоды
         deck_name = self.settings_manager.get_deck_name(deck_id)
         if deck_name is None:
@@ -293,27 +297,27 @@ class StackManager:
                 success=False,
                 message=f"Колода с ID {deck_id} не существует или была удалена"
             )
-        
+
         # Создаем импортер и опции
         importer = CSVImporter(self.collection)
         options = ImportOptions(
             deck_id=deck_id,
             import_mode=import_mode
         )
-        
+
         # Импортируем содержимое
         result = importer.import_csv(options, content=content)
-        
+
         # Обновляем дату последнего использования
         if result.success:
             self.update_stack_usage(stack_id)
-            
+
             # Удаляем стопку после успешного импорта, если указано
             if delete_after_import:
                 self.remove_stack(stack_id)
-        
+
         return result
-    
+
     def preview_import(self, stack_id: str) -> tuple[List[str], bool]:
         """
         Создает предпросмотр импорта для стопки.
@@ -327,13 +331,13 @@ class StackManager:
         stack = self.get_stack(stack_id)
         if not stack:
             return [], False
-        
+
         # Проверяем наличие содержимого в объекте StackInfo
         if not stack.content:
             # Если содержимого нет, проверяем наличие файла на диске
             if not os.path.exists(stack.file_path):
                 return [], False
-            
+
             # Читаем содержимое из файла
             encoding = detect_encoding(stack.file_path)
             try:
@@ -344,12 +348,41 @@ class StackManager:
         else:
             # Используем сохранённое содержимое
             content = stack.content
-        
+
         # Создаем импортер и опции
         importer = CSVImporter(self.collection)
         options = ImportOptions()
-        
+
         # Получаем предпросмотр
         preview_lines, validation_result = importer.preview_import(stack.file_path, options, content=content)
-        
+
         return preview_lines, validation_result.is_valid
+
+    def add_stack_from_clipboard(self) -> StackInfo:
+        """
+        Добавляет новую стопку из содержимого буфера обмена.
+        
+        Returns:
+            Созданная стопка
+            
+        Raises:
+            ValueError: Если в буфере обмена некорректные данные или произошла ошибка
+        """
+        # Импортируем данные из буфера обмена
+        clipboard_content = get_clipboard()
+
+        if clipboard_content is None:
+            raise ValueError("Неизвестная ошибка при импорте из буфера обмена")
+
+        # Подсчитываем количество карточек в содержимом
+        try:
+            with tempfile.NamedTemporaryFile(mode='w', suffix='.csv', delete=True, encoding='utf-8') as temp_file:
+                temp_file.write(clipboard_content)
+                temp_file_path = temp_file.name
+                card_count: int = count_csv_rows(temp_file_path)
+                stack_info = self.add_stack("(стопка из буфера обмена)", temp_file_path)
+
+        except Exception as e:
+            raise e
+        else:
+            return stack_info

@@ -182,6 +182,28 @@ def import_random_stack() -> None:
         logger.error(f"Ошибка при импорте случайной стопки: {e}")
 
 
+def add_stack_from_clipboard() -> None:
+    """
+    Добавляет новую стопку из содержимого буфера обмена.
+    """
+    try:
+        stack_manager = StackManager(mw.col)
+        if not stack_manager:
+            showWarning("Менеджер стопок не инициализирован")
+            return
+
+        try:
+            stack = stack_manager.add_stack_from_clipboard()
+            showInfo(f"Стопка '{stack.name}' успешно добавлена\nКоличество карточек: {stack.card_count}")
+            logger.info(f"Добавлена стопка из буфера обмена: {stack.name}, карточек: {stack.card_count}")
+        except Exception as e:
+            showWarning(f"Ошибка при добавлении стопки из буфера обмена: {e}")
+            logger.error(f"Ошибка при добавлении стопки из буфера обмена: {e}")
+    except Exception as e:
+        showWarning(f"Ошибка при инициализации менеджера стопок: {e}")
+        logger.error(f"Ошибка при инициализации менеджера стопок: {e}")
+
+
 def show_settings() -> None:
     """
     Открывает диалоговое окно настроек дополнения.
@@ -208,6 +230,7 @@ try:
 
     # Добавление пунктов меню
     add_menu("Добавить стопку CSV", add_stack)
+    add_menu("Вставить csv из буфера обмена", add_stack_from_clipboard)
     add_menu("Выбрать стопку для импорта", select_and_import_stack)
     add_menu("Импортировать случайную стопку", import_random_stack)
     add_menu("Настройки менеджера стопок", show_settings)
