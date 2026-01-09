@@ -3,7 +3,9 @@
 """
 import csv
 from typing import Tuple, Optional, List
+from logger_builder.logger_builder import get_logger
 
+logger = get_logger("file_utils")
 
 def detect_encoding(file_path: str) -> str:
     """
@@ -132,28 +134,39 @@ def count_csv_rows(file_path: str, encoding: Optional[str] = None, delimiter: Op
     Returns:
         Количество строк в файле
     """
+
+    logger.debug(f"Начало подсчета строк в файле: {file_path}")
+    
     if encoding is None:
         encoding = detect_encoding(file_path)
+        logger.debug(f"Определена кодировка файла: {encoding}")
     
     if delimiter is None:
         delimiter = detect_delimiter(file_path)
+        logger.debug(f"Определен разделитель файла: {delimiter}")
     
     row_count = 0
     
     try:
+        logger.debug(f"Попытка чтения файла с кодировкой {encoding} и разделителем {delimiter}")
         with open(file_path, 'r', encoding=encoding) as file:
             reader = csv.reader(file, delimiter=delimiter)
             for _ in reader:
                 row_count += 1
+        logger.debug(f"Успешно подсчитано строк: {row_count}")
     except Exception as e:
+        logger.warning(f"Не удалось прочитать файл с кодировкой {encoding}: {e}")
         # Если не удалось прочитать файл с определенными параметрами,
         # пробуем с кодировкой по умолчанию
         try:
+            logger.debug("Попытка чтения файла с кодировкой по умолчанию (utf-8)")
             with open(file_path, 'r', encoding='utf-8') as file:
                 reader = csv.reader(file)
                 for _ in reader:
                     row_count += 1
-        except Exception:
+            logger.debug(f"Успешно подсчитано строк с кодировкой по умолчанию: {row_count}")
+        except Exception as e2:
+            logger.error(f"Не удалось прочитать файл как CSV: {e2}")
             raise ValueError(f"Не удалось прочитать файл как CSV: {e}")
     
     return row_count

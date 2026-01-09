@@ -21,7 +21,7 @@ def get_logger(name: str) -> logging.Logger:
     # Проверяем, что логгер еще не настроен (избегаем дублирования обработчиков)
     if not logger.handlers:
         # Устанавливаем уровень логирования
-        logger.setLevel(logging.INFO)
+        logger.setLevel(logging.DEBUG)
         
         # Создаем обработчик для вывода в stdout
         handler = logging.StreamHandler(sys.stdout)

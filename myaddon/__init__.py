@@ -186,20 +186,27 @@ def add_stack_from_clipboard() -> None:
     """
     Добавляет новую стопку из содержимого буфера обмена.
     """
+    logger.debug("Начало выполнения функции add_stack_from_clipboard")
     try:
+        logger.debug("Попытка инициализации StackManager")
         stack_manager = StackManager(mw.col)
         if not stack_manager:
+            logger.error("StackManager не инициализирован")
             showWarning("Менеджер стопок не инициализирован")
             return
 
+        logger.debug("StackManager успешно инициализирован, вызываем add_stack_from_clipboard")
         try:
             stack = stack_manager.add_stack_from_clipboard()
+            logger.debug(f"Получена стопка из буфера обмена: name={stack.name}, id={stack.id}, card_count={stack.card_count}")
             showInfo(f"Стопка '{stack.name}' успешно добавлена\nКоличество карточек: {stack.card_count}")
             logger.info(f"Добавлена стопка из буфера обмена: {stack.name}, карточек: {stack.card_count}")
         except Exception as e:
+            logger.exception(f"Исключение при добавлении стопки из буфера обмена: {e}", exc_info=True)
             showWarning(f"Ошибка при добавлении стопки из буфера обмена: {e}")
             logger.error(f"Ошибка при добавлении стопки из буфера обмена: {e}")
     except Exception as e:
+        logger.exception(f"Исключение при инициализации менеджера стопок: {e}", exc_info=True)
         showWarning(f"Ошибка при инициализации менеджера стопок: {e}")
         logger.error(f"Ошибка при инициализации менеджера стопок: {e}")
 

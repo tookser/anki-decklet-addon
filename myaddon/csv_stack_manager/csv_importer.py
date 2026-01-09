@@ -297,18 +297,27 @@ def get_clipboard() -> Optional[str]:
     Returns:
         Кортеж (успех, данные или сообщение об ошибке)
     """
+    logger.debug("Начало выполнения функции get_clipboard")
     try:
         # Получаем доступ к буферу обмена
+        logger.debug("Попытка получить доступ к буферу обмена")
         clipboard = QApplication.clipboard()
         if clipboard is None:
+            logger.error("Не удалось получить доступ к буферу обмена")
             return None
         
+        logger.debug("Доступ к буферу обмена получен, получение текста")
         # Получаем текст из буфера обмена
         clipboard_text = clipboard.text()
         if not clipboard_text or not clipboard_text.strip():
+            logger.warning("Буфер обмена пуст или содержит только пробельные символы")
             return None
         
+        logger.debug(f"Получен текст из буфера обмена, длина: {len(clipboard_text)} символов")
+        logger.debug(f"Первые 100 символов из буфера обмена: {clipboard_text[:100]}")
+        
         # Проверяем, что это корректные CSV-данные
+        logger.debug("Валидация содержимого буфера обмена как CSV")
         validator = CSVValidator()
         validation_result = validator.validate_content(clipboard_text)
         
@@ -316,11 +325,15 @@ def get_clipboard() -> Optional[str]:
             error_message = "Данные в буфере обмена не являются корректными CSV-данными"
             if validation_result.errors:
                 error_message += f": {validation_result.errors[0]}"
+            logger.error(f"Ошибка валидации: {error_message}")
+            logger.debug(f"Ошибки валидации: {validation_result.errors}")
             return None
         
+        logger.debug("Валидация содержимого буфера обмена пройдена успешно")
         # Если все проверки пройдены, возвращаем данные
         return clipboard_text
         
     except Exception as e:
+        logger.exception(f"Исключение при получении данных из буфера обмена: {e}", exc_info=True)
         logger.error(f"Ошибка при импорте из буфера обмена: {e}")
         return None
