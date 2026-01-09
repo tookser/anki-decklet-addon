@@ -11,6 +11,9 @@ from csv_stack_manager.csv_importer import CSVImporter, ImportOptions, ImportRes
 from csv_stack_manager.settings_manager import SettingsManager
 from csv_stack_manager.stack_info import StackInfo
 from utils.file_utils import count_csv_rows, validate_csv_file, detect_encoding
+from logger_builder.logger_builder import get_logger
+
+logger = get_logger("stack_manager")
 
 
 class StackStorage:
@@ -369,20 +372,37 @@ class StackManager:
             ValueError: Если в буфере обмена некорректные данные или произошла ошибка
         """
         # Импортируем данные из буфера обмена
+        logger.debug("Начало выполнения функции add_stack_from_clipboard")
+        
+        logger.debug("Получение данных из буфера обмена")
         clipboard_content = get_clipboard()
 
         if clipboard_content is None:
+            logger.error("Не удалось получить данные из буфера обмена")
             raise ValueError("Неизвестная ошибка при импорте из буфера обмена")
+
+        logger.debug(f"Получено содержимое из буфера обмена, длина: {len(clipboard_content)} символов")
+        logger.debug(f"Первые 100 символов из буфера обмена: {clipboard_content[:100]}")
 
         # Подсчитываем количество карточек в содержимом
         try:
+            logger.debug("Создание временного файла для содержимого буфера обмена")
             with tempfile.NamedTemporaryFile(mode='w', suffix='.csv', delete=True, encoding='utf-8') as temp_file:
                 temp_file.write(clipboard_content)
                 temp_file_path = temp_file.name
+                logger.debug(f"Временный файл создан: {temp_file_path}")
+                
+                logger.debug("Подсчет количества строк в CSV")
                 card_count: int = count_csv_rows(temp_file_path)
+                logger.debug(f"Количество карточек в буфере обмена: {card_count}")
+                
+                logger.debug("Добавление стопки из временного файла")
                 stack_info = self.add_stack("(стопка из буфера обмена)", temp_file_path)
+                logger.debug(f"Создана стопка: name={stack_info.name}, id={stack_info.id}, card_count={stack_info.card_count}")
 
         except Exception as e:
+            logger.exception(f"Исключение при обработке буфера обмена: {e}", exc_info=True)
             raise e
         else:
+            logger.debug("Функция add_stack_from_clipboard успешно завершена")
             return stack_info

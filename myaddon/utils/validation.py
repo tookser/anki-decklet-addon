@@ -7,7 +7,9 @@ from typing import List, Tuple, Dict, Any, Optional
 from dataclasses import dataclass
 
 from utils.file_utils import detect_encoding, detect_delimiter, detect_delimiter_from_content
+from logger_builder.logger_builder import get_logger
 
+logger = get_logger("validation")
 
 @dataclass
 class ValidationResult:
@@ -178,25 +180,35 @@ class CSVValidator:
         Returns:
             Результат валидации
         """
+
+        logger.debug("Начало валидации содержимого CSV")
+        logger.debug(f"Длина содержимого: {len(content)} символов")
+        logger.debug(f"Расширенная валидация: {enable_extended_validation}")
+        
         result = ValidationResult(is_valid=True, errors=[], warnings=[])
         
         # Базовая проверка на пустое содержимое
         if not content or not content.strip():
+            logger.error("Содержимое пустое или содержит только пробельные символы")
             result.add_error("Содержимое пустое")
             return result
         
         # Если расширенная валидация отключена, выполняем только базовую проверку
         if not enable_extended_validation:
             try:
+                logger.debug("Выполнение базовой валидации")
                 # Определяем разделитель
                 delimiter = detect_delimiter_from_content(content)
                 result.delimiter = delimiter
+                logger.debug(f"Определен разделитель: {delimiter}")
                 
                 # Разбиваем содержимое на строки
                 lines = content.split('\n')
                 # Удаляем пустые строки в конце
                 while lines and not lines[-1].strip():
                     lines.pop()
+                
+                logger.debug(f"Количество строк в содержимом: {len(lines)}")
                 
                 # Создаем reader для базовой проверки
                 reader = csv.reader(lines, delimiter=delimiter)
@@ -206,12 +218,17 @@ class CSVValidator:
                     first_row = next(reader)
                     result.column_count = len(first_row)
                     result.row_count = len(lines)
+                    logger.debug(f"Количество колонок в первой строке: {result.column_count}")
+                    logger.debug(f"Первая строка: {first_row}")
                 except StopIteration:
+                    logger.error("Содержимое не содержит данных")
                     result.add_error("Содержимое не содержит данных")
                 except Exception as e:
+                    logger.exception(f"Ошибка при чтении первой строки: {e}", exc_info=True)
                     result.add_error(f"Ошибка при валидации содержимого: {str(e)}")
                     
             except Exception as e:
+                logger.exception(f"Ошибка при валидации содержимого: {e}", exc_info=True)
                 result.add_error(f"Ошибка при валидации содержимого: {str(e)}")
             
             return result
