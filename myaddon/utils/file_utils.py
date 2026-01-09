@@ -182,6 +182,7 @@ def validate_csv_file(file_path: str) -> Tuple[bool, str]:
     Returns:
         Кортеж (валиден ли файл, сообщение об ошибке)
     """
+    # TODO убрать это
     try:
         # Импортируем и используем базовую валидацию из validation.py
         from utils.validation import CSVValidator
