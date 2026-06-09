@@ -239,12 +239,12 @@ class SelectStackDialog(QDialog):
         
         # Форма для выбора колоды
         form_layout = QFormLayout()
-        self.notetype_chooser = NotetypeChooser(mw=mw, widget=self, starting_notetype_id=NotetypeId(list(mw.col.models.all_names_and_ids())[0].id))
+        # self.notetype_chooser = NotetypeChooser(mw=mw, widget=self, starting_notetype_id=NotetypeId(list(mw.col.models.all_names_and_ids())[0].id))
         # self.import_form = ImportDialog(mw=mw, args=ImportArgs('smth'))  # doesnt work
         self.deck_combo = QComboBox()
         self.deck_combo.setMinimumWidth(400)
-        form_layout.addRow("Целевая колода:", self.deck_combo)
-        form_layout.addRow("blabla", self.notetype_chooser)
+        # form_layout.addRow("Целевая колода:", self.deck_combo)
+        # form_layout.addRow("blabla", self.notetype_chooser)
         # Флажок удаления после импорта
         self.delete_after_import_check = QCheckBox("Delete after import")
         form_layout.addRow("", self.delete_after_import_check)

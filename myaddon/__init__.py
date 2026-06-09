@@ -5,6 +5,11 @@ import logging
 import os.path
 import sys
 
+from anki.importing import Importer, Anki2Importer
+from anki.importing.noteimp import NoteImporter
+from anki.utils import tmpdir
+from aqt.importing import ImportDialog, onImport, importFile
+
 sys.path.extend([os.path.dirname(__file__)])
 
 from logger_builder.logger_builder import get_logger
@@ -91,27 +96,60 @@ def select_and_import_stack() -> None:
         dialog = SelectStackDialog(stack_manager, mw)
         if dialog.exec() == QDialog.DialogCode.Accepted:
             stack_id, deck_id, delete_after_import = dialog.get_selected_data()
+            stack = stack_manager.get_stack(stack_id)
+            temp_file_name: str = os.path.join(tmpdir(), 'temp_csv.csv')
+            if stack:
+                with open(temp_file_name, 'w') as f:
+                    f.write(stack.content)
+                    showInfo(f"stack.content {stack.content}")
+            else:
+                showInfo("Unknown error")
+
+            def on_operation_did_execute(changes, handler):
+                # Проверяем, были ли изменения в заметках
+                if changes.note:
+                    showWarning(f"Добавлено/изменено заметок: ?")
+                if changes.card:
+                    showWarning(f"Добавлено/изменено карточек: ?")
+
+            from aqt.import_export.import_dialog import ImportDialog, CsvArgs
+            from aqt.main import gui_hooks
+
+            from aqt import gui_hooks
 
             try:
-                result = stack_manager.import_stack(stack_id, deck_id, delete_after_import=delete_after_import)
 
-                if result.success:
-                    message = f"Импорт выполнен успешно:\n"
-                    message += f"Добавлено: {result.imported_count} карточек\n"
-                    if result.updated_count > 0:
-                        message += f"Обновлено: {result.updated_count} карточек\n"
-                    if result.skipped_count > 0:
-                        message += f"Пропущено: {result.skipped_count} карточек\n"
-                    if delete_after_import:
-                        message += f"Стопка удалена.\n"
-                    showInfo(message)
-                else:
-                    showWarning(f"Ошибка при импорте: {result.message}")
-                    if result.errors:
-                        logger.error(f"Ошибки импорта: {result.errors}")
+
+                gui_hooks.operation_did_execute.append(on_operation_did_execute)
+
+                args = CsvArgs(path=temp_file_name)
+                import_dialog = ImportDialog(mw, args)
+                import_dialog.exec()
+                # importFile(mw=mw, file=temp_file_name)
+                # import_dialog = ImportDialog(mw=mw, importer=NoteImporter(mw.col, file=temp_file_name, ))
+                # import_dialog.showMapping()
+                # result = stack_manager.import_stack(stack_id, deck_id, delete_after_import=delete_after_import)
+                #
+                # if result.success:
+                #     message = f"Импорт выполнен успешно:\n"
+                #     message += f"Добавлено: {result.imported_count} карточек\n"
+                #     if result.updated_count > 0:
+                #         message += f"Обновлено: {result.updated_count} карточек\n"
+                #     if result.skipped_count > 0:
+                #         message += f"Пропущено: {result.skipped_count} карточек\n"
+                #     if delete_after_import:
+                #         message += f"Стопка удалена.\n"
+                #     showInfo(message)
+                # else:
+                #     showWarning(f"Ошибка при импорте: {result.message}")
+                #     if result.errors:
+                #         logger.error(f"Ошибки импорта: {result.errors}")
             except Exception as e:
                 showWarning(f"Ошибка при импорте стопки: {e}")
                 logger.exception(f"Ошибка при импорте стопки: {e}", exc_info=e)
+            finally:
+                gui_hooks.operation_did_execute.remove(on_operation_did_execute)
+
     except Exception as e:
         showWarning(f"Ошибка при открытии диалога выбора стопки: {e}")
         logger.error(f"Ошибка при открытии диалога выбора стопки: {e}")
