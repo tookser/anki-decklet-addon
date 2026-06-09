@@ -8,7 +8,7 @@ from csv_stack_manager.settings_manager import SettingsManager
 
 # col: Collection = mw.col
 
-path: str = "test_csv_tab.csv"
+# path: str = "test_csv_tab.csv"
 # exit(1)
 
 
@@ -18,13 +18,17 @@ path: str = "test_csv_tab.csv"
 # print(response.log.found_notes, list(response.log.updated), list(response.log.new))
 
 def alert_all_decks() -> None:
-    """print alert with all decks using the new settings manager"""
+    """
+    test command
+    """
     settings_manager = SettingsManager(mw.col)
     decks = settings_manager.get_deck_list()
     
     result = ''
+    total = 0
     for deck in decks:
-        str_ = f'{deck["name"]:30} ({deck["note_count"]} карточек) ({deck["id"]})\n'
-        result += str_
-
+        total += int(deck["note_count"])
+        # str_ = f'{deck["name"]:30} ({deck["note_count"]} карточек) ({deck["id"]})\n'
+        # result += str_
+    result = f"{total} notes"
     showInfo(result)
