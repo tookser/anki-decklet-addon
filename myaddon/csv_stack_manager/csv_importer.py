@@ -9,7 +9,8 @@ from typing import List, Optional, Dict, Any, Tuple, Union
 from dataclasses import dataclass
 from enum import Enum
 
-from anki.collection import ImportCsvRequest, Collection
+from anki.collection import ImportCsvRequest, Collection, CsvMetadata
+# from anki.import_export_pb2 import CsvMetadata
 from aqt.utils import showInfo, showWarning
 from aqt.qt import QApplication
 
@@ -20,15 +21,16 @@ from csv_stack_manager.settings_manager import SettingsManager
 
 logger = get_logger("csv_importer")
 
-class ImportMode(Enum):
+class ImportMode(Enum):  # TODO deprecate
     """Режимы импорта CSV."""
     APPEND = "append"  # Добавлять к существующим карточкам
     UPDATE = "update"  # Обновлять существующие карточки
     REPLACE = "replace"  # Заменять существующие карточки
 
 
+
 @dataclass
-class ImportOptions:
+class ImportOptions:  # TODO deprecate
     """Опции импорта CSV файла."""
     deck_id: int = 1  # ID целевой колоды
     import_mode: ImportMode = ImportMode.APPEND
@@ -60,7 +62,31 @@ class ImportResult:
         """Инициализация полей по умолчанию."""
         if self.errors is None:
             self.errors = []
-
+# CsvMetadata.
+# t = CsvMetadata(
+#     delimiter=CsvMetadata.Delimiter.TAB,
+#     # delimiter=CsvMetadata.Delimiter.COMMA,
+#
+# force_delimiter = False,
+# # global_tags: collections.abc.Iterable[builtins.str] | None = ...,
+# # updated_tags: collections.abc.Iterable[builtins.str] | None = ...,
+# dupe_resolution = CsvMetadata.DupeResolution.DUPLICATE,
+#     is_html=False,
+#     force_is_html=False,
+#     match_scope=CsvMetadata.MatchScope.NOTETYPE_AND_DECK,
+# column_labels=None,
+# # column_labels: collections.abc.Iterable[builtins.str] | None = ...,
+# global_notetype=CsvMetadata.MappedNotetype
+# global_notetype: global___CsvMetadata.MappedNotetype | None = ...,
+#
+# deck_id: builtins.int = ...,
+# # deck_column: builtins.int = ...,
+# # notetype_column: builtins.int = ...,
+# # tags_column: builtins.int = ...,
+# # preview: collections.abc.Iterable[anki.generic_pb2.StringList] | None = ...,
+# # guid_column: builtins.int = ...,
+#
+# )
 
 class CSVImporter:
     """
@@ -178,7 +204,7 @@ class CSVImporter:
             result.imported_count = int(response.log.NEW_FIELD_NUMBER)
             result.updated_count = int(response.log.UPDATED_FIELD_NUMBER)
             # result.skipped_count = response.log.NUM
-            result.skipped_count = 0  # TODO вычистить/исправить
+            result.skipped_count = 0  # TODO вычистить/исправить - сейчас не работает корректно
             # result.error_count = response.log.duplicates
             result.error_count = 0
 

@@ -6,6 +6,7 @@ from typing import Optional, Dict, Any, List, Tuple
 
 from anki.models import NotetypeId
 from aqt import mw
+from aqt.import_export.import_dialog import ImportDialog, ImportArgs
 from aqt.notetypechooser import NotetypeChooser
 from aqt.qt import (
     QDialog, QVBoxLayout, QHBoxLayout, QFormLayout,
@@ -239,6 +240,7 @@ class SelectStackDialog(QDialog):
         # Форма для выбора колоды
         form_layout = QFormLayout()
         self.notetype_chooser = NotetypeChooser(mw=mw, widget=self, starting_notetype_id=NotetypeId(list(mw.col.models.all_names_and_ids())[0].id))
+        # self.import_form = ImportDialog(mw=mw, args=ImportArgs('smth'))  # doesnt work
         self.deck_combo = QComboBox()
         self.deck_combo.setMinimumWidth(400)
         form_layout.addRow("Целевая колода:", self.deck_combo)
@@ -379,51 +381,6 @@ class SelectStackDialog(QDialog):
             return "", deck_id, delete_after_import
         return self.selected_stack_id, deck_id, delete_after_import
     
-    # def delete_stack(self):
-    #     """delete stack self.selected_stack_id"""
-    #     if not self.selected_stack_id:
-    #         return
-    #
-    #     # Получаем информацию о стопке
-    #     stack = self.stack_manager.get_stack(self.selected_stack_id)
-    #     if not stack:
-    #         return
-    #
-    #     # Показываем диалог подтверждения
-    #     reply = QMessageBox.question(
-    #         self,
-    #         "Подтверждение удаления",
-    #         f"Вы уверены, что хотите удалить стопку \"{stack.name}\"?\n\nЭто действие нельзя отменить.",
-    #         QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-    #         QMessageBox.StandardButton.No
-    #     )
-    #
-    #     if reply == QMessageBox.StandardButton.Yes:
-    #         # Удаляем стопку
-    #         success = self.stack_manager.remove_stack(self.selected_stack_id)
-    #
-    #         if success:
-    #             # Показываем сообщение об успешном удалении
-    #             QMessageBox.information(
-    #                 self,
-    #                 "Успешное удаление",
-    #                 f"Стопка \"{stack.name}\" успешно удалена."
-    #             )
-    #
-    #             # Обновляем список стопок
-    #             self.load_stacks()
-    #
-    #             # Сбрасываем выбор
-    #             self.selected_stack_id = None
-    #             self.preview_text.clear()
-    #             self.import_button.setEnabled(False)
-    #         else:
-    #             # Показываем сообщение об ошибке
-    #             QMessageBox.warning(
-    #                 self,
-    #                 "Ошибка удаления",
-    #                 f"Не удалось удалить стопку \"{stack.name}\"."
-    #             )
 
 
 class SettingsDialog(QDialog):

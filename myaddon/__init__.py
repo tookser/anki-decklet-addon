@@ -28,28 +28,11 @@ from ui import AddStackDialog, SelectStackDialog, SettingsDialog
 from file_adder import alert_all_decks
 
 
-# Настройка логгера
-
-# Глобальные переменные для компонентов
-# stack_manager: Optional[StackManager] = None
-
 def initialize_components() -> None:
     """
     Инициализация глобальных компонентов дополнения.
     """
     pass
-    # global stack_manager
-    #
-    # try:
-    #
-    #     if mw is not None and mw.col is not None:
-    #         stack_manager = StackManager(mw.col)
-    #         logger.info("Компоненты менеджера стопок CSV успешно инициализированы")
-    #     else:
-    #         logger.error("Не удалось инициализировать компоненты: коллекция Anki недоступна")
-    # except Exception as e:
-    #     logger.error(f"Ошибка при инициализации компонентов: {e}")
-    #     showWarning(f"Ошибка при инициализации менеджера стопок CSV: {e}")
 
 
 def add_menu(name: str, func: Callable) -> None:
@@ -230,7 +213,6 @@ def show_settings() -> None:
 
 # Инициализация компонентов при загрузке дополнения
 try:
-    pass
     logger.info("before initialization components")
     initialize_components()
     logger.info('after initialize components')
