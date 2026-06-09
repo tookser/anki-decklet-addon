@@ -41,19 +41,13 @@ def detect_delimiter(file_path: str, encoding: Optional[str] = None) -> str:
     """
     if encoding is None:
         encoding = detect_encoding(file_path)
-    
-    try:
-        with open(file_path, 'r', encoding=encoding) as file:
-            # Читаем небольшую часть файла для анализа
-            sample = file.read(1024)
-            file.seek(0)
-            
-            # Пытаемся определить диалект CSV
-            dialect = csv.Sniffer().sniff(sample, delimiters=',;\t|')
-            return dialect.delimiter
-    except Exception:
-        # Если не удалось определить разделитель, используем запятую по умолчанию
-        return ','
+
+    with open(file_path, 'r', encoding=encoding) as file:
+        # Читаем небольшую часть файла для анализа
+        sample = file.read(1024)
+        # file.seek(0)
+
+        return detect_delimiter_from_content(sample)
 
 
 def detect_delimiter_from_content(content: str) -> str:
@@ -70,7 +64,7 @@ def detect_delimiter_from_content(content: str) -> str:
         # Пытаемся определить диалект CSV
         dialect = csv.Sniffer().sniff(content, delimiters=',;\t|')
         return dialect.delimiter
-    except Exception:
+    except csv.Error as e:
         # Если не удалось определить разделитель, используем запятую по умолчанию
         return ','
 
