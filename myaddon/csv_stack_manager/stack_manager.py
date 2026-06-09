@@ -1,6 +1,7 @@
 """
 Менеджер стопок CSV для дополнения Anki.
 """
+import random
 import os
 import tempfile
 from typing import List, Optional, Dict, Any
@@ -238,7 +239,6 @@ class StackManager:
         if not self._stacks:
             return None
 
-        import random
         return random.choice(self._stacks)
 
     def refresh_stack_preview(self, stack_id: str) -> bool:
