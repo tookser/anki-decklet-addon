@@ -33,7 +33,7 @@ from aqt.qt import *
 # Импорты компонентов дополнения
 from csv_stack_manager import StackManager
 from ui import AddStackDialog, SelectStackDialog, SettingsDialog, AddStackFromTextEditDialog
-from file_adder import alert_all_decks
+from file_adder import alert_all_decks, create_decks
 
 
 def initialize_components() -> None:
@@ -54,6 +54,12 @@ def add_menu(name: str, func: Callable) -> None:
     action = QAction(name, mw)
     qconnect(action.triggered, func)
     mw.form.menuTools.addAction(action)
+
+def add_separator() -> None:
+    """
+    Добавляет разделитель в меню Tools
+    """
+    mw.form.menuTools.addSeparator()
 
 
 def add_stack() -> None:
@@ -93,10 +99,10 @@ def add_stack_from_window() -> None:
         dialog = AddStackFromTextEditDialog(stack_manager, mw)
 
         if dialog.exec() == QDialog.DialogCode.Accepted:
+            name = dialog.get_name()
             text = dialog.get_text()
-
             try:
-                stack = stack_manager.add_stack_from_text(text)
+                stack = stack_manager.add_stack_from_text(name="Колода из окна", text=text)
                 showInfo(f"Стопка '{stack.name}' успешно добавлена")
             except Exception as e:
                 showWarning(f"Ошибка при добавлении стопки: {e}")
@@ -298,7 +304,9 @@ try:
     add_menu("Импортировать случайную стопку", import_random_stack)
     add_menu("Настройки менеджера стопок", show_settings)
 
-    add_menu("Тест: статистика колод", alert_all_decks)
+    add_separator()
+    add_menu("Отладка: статистика колод", alert_all_decks)
+    add_menu("Отладка: создать отладочные колоды", create_decks)
 
     logger.info("Менеджер стопок CSV успешно загружен")
 except Exception as e:

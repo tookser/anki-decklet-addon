@@ -1,10 +1,11 @@
 from anki.collection import ImportCsvRequest
 from anki.collection import Collection, OpChanges, UndoStatus
 from anki.decks_pb2 import DeckNameId
-from aqt.utils import showInfo, qconnect
+from aqt.utils import showInfo, qconnect, showWarning
 
 from aqt import mw
 from csv_stack_manager.settings_manager import SettingsManager
+from csv_stack_manager import StackManager
 
 
 from config import Config
@@ -21,7 +22,7 @@ from config import Config
 
 def alert_all_decks() -> None:
     """
-    test command
+    Отладка: статистика стопок
     """
     settings_manager = SettingsManager(mw.col)
     decks = settings_manager.get_deck_list()
@@ -33,5 +34,21 @@ def alert_all_decks() -> None:
         # str_ = f'{deck["name"]:30} ({deck["note_count"]} карточек) ({deck["id"]})\n'
         # result += str_
     result = f"{total} notes"
-    if Config().DEBUG:
-        showInfo(result)
+
+    showInfo(result)
+
+def create_decks() -> None:
+    try:
+        StackManager(mw.col).add_stack_from_text(
+            "Стопка из 3 карточек",
+            "Cat,Кошка\n"
+            "Dog,Собака\n"
+            "Moggy,Кошак\n"
+        )
+        StackManager(mw.col).add_stack_from_text(
+            "Стопка 1-карточная",
+            "Lake,Озеро\n"
+        )
+        showInfo("Две тестовых стопки созданы успешно!")
+    except Exception as e:
+        showWarning(f"error: {e}")
