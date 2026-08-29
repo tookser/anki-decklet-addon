@@ -182,15 +182,15 @@ class StackManager:
 
         return stack
 
-    def add_stack_from_text(self, text: str) -> StackInfo:
+    def add_stack_from_text(self, name: str, text: str) -> StackInfo:
         """
         Добавляет стопку по тексту
         """
 
-        temp_file_name: str = tmpfile(suffix='stacklet_from_text')
+        temp_file_name: str = tmpfile(suffix='stacklet_from_text.csv')
         with open(temp_file_name, 'w') as file:
             file.write(text)
-        return self.add_stack("Стопка из окна", temp_file_name)
+        return self.add_stack(name, temp_file_name)
 
 
 

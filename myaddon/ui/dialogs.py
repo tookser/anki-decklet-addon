@@ -10,7 +10,9 @@ from aqt.qt import (
     QCheckBox, QFileDialog, QMessageBox, QGroupBox,
     QSplitter, QFrame
 )
+from aqt.utils import showInfo
 
+from config import Config
 from csv_stack_manager import AddonSettings
 from csv_stack_manager.stack_manager import StackManager
 from ui.signals import Signals
@@ -235,7 +237,7 @@ class AddStackFromTextEditDialog(QDialog):
         buttons_layout.addStretch()
 
         self.add_button = QPushButton("Добавить")
-        self.add_button.setEnabled(False)
+        # self.add_button.setEnabled(False)
 
         self.cancel_button = QPushButton("Отмена")
 
@@ -255,7 +257,12 @@ class AddStackFromTextEditDialog(QDialog):
         Returns:
             Содержимое TextEdit
         """
-        return self.input_text.placeholderText()
+        if Config().DEBUG:
+            showInfo(self.input_text.toPlainText())
+        return self.input_text.toPlainText()
+
+    def get_name(self) -> str:
+        return self.name_edit.text()
 
 class SelectStackDialog(QDialog):
     """
@@ -325,6 +332,7 @@ class SelectStackDialog(QDialog):
         self.deck_combo.setMinimumWidth(400)
         # form_layout.addRow("Целевая колода:", self.deck_combo)
         # form_layout.addRow("blabla", self.notetype_chooser)
+
         # Флажок удаления после импорта
         self.delete_after_import_check = QCheckBox("Удалить после импорта")
         form_layout.addRow("", self.delete_after_import_check)
@@ -370,6 +378,8 @@ class SelectStackDialog(QDialog):
 
     def on_stack_selected(self, stack_id):
         """Обрабатывает выбор стопки из списка."""
+        # showInfo("test2 {stack_id}".format(stack_id=stack_id))
+
         self.selected_stack_id = stack_id
 
         # Обновляем предпросмотр

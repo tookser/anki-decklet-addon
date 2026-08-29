@@ -128,7 +128,7 @@ class StackListWidget(QWidget):
 
         # Заголовок - текст-заголовок, кнопка удаления
         header_layout = QHBoxLayout()
-        self.title_label = QLabel("Available stacks")
+        self.title_label = QLabel("Доступные стопки")
         self.title_label.setStyleSheet("font-weight: bold; font-size: 12px;")
         header_layout.addWidget(self.title_label)
 
@@ -150,6 +150,7 @@ class StackListWidget(QWidget):
 
         # Список стопок
         self.stacks_list = QListWidget()
+
         self.stacks_list.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         layout.addWidget(self.stacks_list)
 
@@ -160,7 +161,9 @@ class StackListWidget(QWidget):
 
     def _setup_connections(self):
         """Настройка соединений сигналов и слотов."""
-        self.stacks_list.currentItemChanged.connect(self.on_selection_changed)
+        # self.stacks_list.currentItemChanged.connect(self.on_selection_changed)
+        # necessary for absence of initial selection!
+        self.stacks_list.itemSelectionChanged.connect(self.on_item_selection_changed)
         self.stacks_list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.stacks_list.customContextMenuRequested.connect(self.show_context_menu)
         self.delete_button.clicked.connect(self.on_delete_button_clicked)
@@ -204,9 +207,7 @@ class StackListWidget(QWidget):
         self.count_label.setText(f"Всего стопок: {len(stacks)}")
 
         # Выбираем первый элемент, если есть, иначе деактивируем кнопку удаления
-        if self.stacks_list.count() > 0:
-            self.stacks_list.setCurrentRow(0)
-        else:
+        if self.stacks_list.count() == 0:
             # Если список пуст, деактивируем кнопку удаления
             self.delete_button.setEnabled(False)
 
@@ -257,8 +258,9 @@ class StackListWidget(QWidget):
         if stack_id:
             SIGNALS.SIGNAL_STACK_DELETE_REQUESTED.emit(stack_id)
 
-    def on_selection_changed(self, current_item, previous_item):
+    def on_item_selection_changed(self):
         """Обрабатывает изменение выбора в списке."""
+        current_item = self.stacks_list.currentItem()
         if current_item:
             self.selected_stack_id = current_item.data(STACK_ID_ROLE)
             self.delete_button.setEnabled(True)
