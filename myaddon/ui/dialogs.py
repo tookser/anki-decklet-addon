@@ -246,7 +246,7 @@ class SelectStackDialog(QDialog):
         # form_layout.addRow("Целевая колода:", self.deck_combo)
         # form_layout.addRow("blabla", self.notetype_chooser)
         # Флажок удаления после импорта
-        self.delete_after_import_check = QCheckBox("Delete after import")
+        self.delete_after_import_check = QCheckBox("Удалить после импорта")
         form_layout.addRow("", self.delete_after_import_check)
         
         layout.addLayout(form_layout)

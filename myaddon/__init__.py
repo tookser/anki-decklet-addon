@@ -12,6 +12,8 @@ from aqt.importing import ImportDialog, onImport, importFile
 
 sys.path.extend([os.path.dirname(__file__)])
 
+from config import Config
+
 from logger_builder.logger_builder import get_logger
 
 # logging.basicConfig(
@@ -101,16 +103,22 @@ def select_and_import_stack() -> None:
             if stack:
                 with open(temp_file_name, 'w') as f:
                     f.write(stack.content)
-                    showInfo(f"stack.content {stack.content}")
+                    if Config().DEBUG:
+                        showInfo(f"stack.content {stack.content}")
+                if delete_after_import:
+                    if not stack_manager.remove_stack(stack_id):
+                        showInfo("Неизвестная ошибка")
             else:
                 showInfo("Unknown error")
 
             def on_operation_did_execute(changes, handler):
                 # Проверяем, были ли изменения в заметках
                 if changes.note:
-                    showWarning(f"Добавлено/изменено заметок: ?")
+                    if Config().DEBUG:
+                        showWarning(f"Добавлено/изменено заметок: ?")
                 if changes.card:
-                    showWarning(f"Добавлено/изменено карточек: ?")
+                    if Config().DEBUG:
+                        showWarning(f"Добавлено/изменено карточек: ?")
 
             from aqt.import_export.import_dialog import ImportDialog, CsvArgs
             from aqt.main import gui_hooks
@@ -190,7 +198,8 @@ def import_random_stack() -> None:
                         message += f"Обновлено: {result.updated_count} карточек\n"
                     if result.skipped_count > 0:
                         message += f"Пропущено: {result.skipped_count} карточек"
-                    showInfo(message)
+                    if Config().DEBUG:
+                        showInfo(message)
                 else:
                     showWarning(f"Ошибка при импорте: {result.message}")
                     if result.errors:
@@ -262,8 +271,7 @@ try:
     add_menu("Импортировать случайную стопку", import_random_stack)
     add_menu("Настройки менеджера стопок", show_settings)
 
-    # Сохраняем старый функционал для совместимости
-    add_menu("Test: Show decks", alert_all_decks)
+    add_menu("Test: Show deck stats", alert_all_decks)
 
     logger.info("Менеджер стопок CSV успешно загружен")
 except Exception as e:

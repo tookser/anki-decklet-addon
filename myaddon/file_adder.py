@@ -1,11 +1,13 @@
 from anki.collection import ImportCsvRequest
-from anki.collection import Collection, Config, OpChanges, UndoStatus
+from anki.collection import Collection, OpChanges, UndoStatus
 from anki.decks_pb2 import DeckNameId
 from aqt.utils import showInfo, qconnect
 
 from aqt import mw
 from csv_stack_manager.settings_manager import SettingsManager
 
+
+from config import Config
 # col: Collection = mw.col
 
 # path: str = "test_csv_tab.csv"
@@ -31,4 +33,5 @@ def alert_all_decks() -> None:
         # str_ = f'{deck["name"]:30} ({deck["note_count"]} карточек) ({deck["id"]})\n'
         # result += str_
     result = f"{total} notes"
-    showInfo(result)
+    if Config().DEBUG:
+        showInfo(result)
