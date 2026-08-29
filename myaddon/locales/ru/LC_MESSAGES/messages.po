@@ -1,0 +1,37 @@
+# Russian translations
+msgid ""
+msgstr ""
+"Project-Id-Version: AnkiDecksUnpacker 0.1\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Hello world!"
+msgstr "Привет, Мир!"
+
+msgid "Hello, World!"
+msgstr "Привет, Мир!"
+
+# Tools menu
+
+msgid "Add stack from .csv file..."
+msgstr "Добавить стопку из файла .csv..."
+
+msgid "Add stack from clipboard"
+msgstr "Добавить стопку из буфера обмена"
+
+msgid "Add stack from text input..."
+msgstr "Добавить стопку из окна"
+
+msgid "Import stack to deck..."
+msgstr "Выбрать стопку для импорта"
+
+msgid "Import random stack to deck"
+msgstr "Импортировать случайную стопку"
+
+msgid "AnkiDecksUnpacker Settings..."
+msgstr "Настройки менеджера стопок..."
+
+msgid "Debug: deck stats"
+msgstr "Отладка: статистика колод"
+
+msgid "Debug: create debug stacks"
+msgstr "Отладка: создать отладочные стопки"

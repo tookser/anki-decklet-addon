@@ -9,17 +9,6 @@ from csv_stack_manager import StackManager
 from csv_stack_manager.settings_manager import SettingsManager
 
 
-# col: Collection = mw.col
-
-# path: str = "test_csv_tab.csv"
-# exit(1)
-
-
-# metadata = col.get_csv_metadata(path=path, delimiter=None)
-# request = ImportCsvRequest(path=path, metadata=metadata)
-# response = col.import_csv(request)
-# print(response.log.found_notes, list(response.log.updated), list(response.log.new))
-
 def alert_all_decks() -> None:
     """
     Отладка: статистика стопок

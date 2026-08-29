@@ -28,7 +28,7 @@ from aqt.qt import *
 from csv_stack_manager import StackManager
 from ui import AddStackDialog, SelectStackDialog, SettingsDialog, AddStackFromTextEditDialog
 from debug_commands import alert_all_decks, create_decks
-
+from localization import _
 
 def initialize_components() -> None:
     """
@@ -287,22 +287,26 @@ def show_settings() -> None:
 
 
 # Инициализация компонентов при загрузке дополнения
+
+
 try:
     logger.info("before initialization components")
     initialize_components()
     logger.info('after initialize components')
 
     # Добавление пунктов меню
-    add_menu("Добавить стопку из файла .csv", add_stack)
-    add_menu("Добавить стопку из буфера обмена", add_stack_from_clipboard)
-    add_menu("Добавить стопку из окна", add_stack_from_window)
-    add_menu("Выбрать стопку для импорта", select_and_import_stack)
-    add_menu("Импортировать случайную стопку", import_random_stack)
-    add_menu("Настройки менеджера стопок", show_settings)
+
+
+    add_menu(_("Add stack from .csv file..."), add_stack)
+    add_menu(_("Add stack from clipboard"), add_stack_from_clipboard)
+    add_menu(_("Add stack from text input..."), add_stack_from_window)
+    add_menu(_("Import stack to deck..."), select_and_import_stack)
+    add_menu(_("Import random stack to deck"), import_random_stack)
+    add_menu(_("AnkiDecksUnpacker Settings..."), show_settings)
 
     add_separator()
-    add_menu("Отладка: статистика колод", alert_all_decks)
-    add_menu("Отладка: создать отладочные колоды", create_decks)
+    add_menu(_("Debug: deck stats"), alert_all_decks)
+    add_menu(_("Debug: create debug stacks"), create_decks)
 
     logger.info("Менеджер стопок CSV успешно загружен")
 except Exception as e:
