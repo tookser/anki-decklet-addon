@@ -10,6 +10,7 @@ from anki.importing.noteimp import NoteImporter
 from anki.utils import tmpdir
 from aqt.importing import ImportDialog, onImport, importFile
 
+
 sys.path.extend([os.path.dirname(__file__)])
 
 from config import Config
@@ -31,7 +32,7 @@ from aqt.utils import showInfo, showWarning
 from aqt.qt import *
 # Импорты компонентов дополнения
 from csv_stack_manager import StackManager
-from ui import AddStackDialog, SelectStackDialog, SettingsDialog
+from ui import AddStackDialog, SelectStackDialog, SettingsDialog, AddStackFromTextEditDialog
 from file_adder import alert_all_decks
 
 
@@ -78,6 +79,31 @@ def add_stack() -> None:
     except Exception as e:
         showWarning(f"Ошибка при открытии диалога добавления стопки: {e}")
         logger.error(f"Ошибка при открытии диалога добавления стопки: {e}")
+
+def add_stack_from_window() -> None:
+    """
+    Открывает диалоговое окно для добавления стопки путём ввода текста
+    """
+    try:
+        stack_manager = StackManager(mw.col)
+        if not stack_manager:
+            showWarning("Менеджер стопок не инициализирован")
+            return
+
+        dialog = AddStackFromTextEditDialog(stack_manager, mw)
+
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            text = dialog.get_text()
+
+            try:
+                stack = stack_manager.add_stack_from_text(text)
+                showInfo(f"Стопка '{stack.name}' успешно добавлена")
+            except Exception as e:
+                showWarning(f"Ошибка при добавлении стопки: {e}")
+                logger.error(f"Ошибка при добавлении стопки: {e}")
+    except Exception as e:
+        showWarning(f"Ошибка при открытии диалога добавления стопки из окна: {e}")
+        logger.error(f"Ошибка при открытии диалога добавления стопки из окна: {e}")
 
 
 def select_and_import_stack() -> None:
@@ -265,13 +291,14 @@ try:
     logger.info('after initialize components')
 
     # Добавление пунктов меню
-    add_menu("Добавить стопку CSV", add_stack)
-    add_menu("Вставить csv из буфера обмена", add_stack_from_clipboard)
+    add_menu("Добавить стопку из файла .csv", add_stack)
+    add_menu("Добавить стопку из буфера обмена", add_stack_from_clipboard)
+    add_menu("Добавить стопку из окна", add_stack_from_window)
     add_menu("Выбрать стопку для импорта", select_and_import_stack)
     add_menu("Импортировать случайную стопку", import_random_stack)
     add_menu("Настройки менеджера стопок", show_settings)
 
-    add_menu("Test: Show deck stats", alert_all_decks)
+    add_menu("Тест: статистика колод", alert_all_decks)
 
     logger.info("Менеджер стопок CSV успешно загружен")
 except Exception as e:

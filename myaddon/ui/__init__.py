@@ -6,7 +6,7 @@
 from .dialogs import (
     AddStackDialog,
     SelectStackDialog,
-    SettingsDialog
+    SettingsDialog, AddStackFromTextEditDialog
 )
 
 # Импортируем виджеты
@@ -20,6 +20,7 @@ from .widgets import (
 __all__ = [
     # Диалоговые окна
     'AddStackDialog',
+    'AddStackFromTextEditDialog',
     'SelectStackDialog', 
     'SettingsDialog',
     
