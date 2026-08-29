@@ -1,15 +1,10 @@
 """
 Дополнение Anki "Менеджер стопок CSV" для управления и импорта CSV-файлов с карточками.
 """
-import logging
 import os.path
 import sys
 
-from anki.importing import Importer, Anki2Importer
-from anki.importing.noteimp import NoteImporter
 from anki.utils import tmpdir
-from aqt.importing import ImportDialog, onImport, importFile
-
 
 sys.path.extend([os.path.dirname(__file__)])
 
@@ -25,7 +20,6 @@ from logger_builder.logger_builder import get_logger
 # logging.disable(logging.CRITICAL)
 logger = get_logger("csv_stack_manager")
 
-from typing import Callable
 # Импорты из Anki
 from aqt import mw
 from aqt.utils import showInfo, showWarning
@@ -54,6 +48,7 @@ def add_menu(name: str, func: Callable) -> None:
     action = QAction(name, mw)
     qconnect(action.triggered, func)
     mw.form.menuTools.addAction(action)
+
 
 def add_separator() -> None:
     """
@@ -85,6 +80,7 @@ def add_stack() -> None:
     except Exception as e:
         showWarning(f"Ошибка при открытии диалога добавления стопки: {e}")
         logger.error(f"Ошибка при открытии диалога добавления стопки: {e}")
+
 
 def add_stack_from_window() -> None:
     """
@@ -158,7 +154,6 @@ def select_and_import_stack() -> None:
             from aqt import gui_hooks
 
             try:
-
 
                 gui_hooks.operation_did_execute.append(on_operation_did_execute)
 
@@ -260,7 +255,8 @@ def add_stack_from_clipboard() -> None:
         logger.debug("StackManager успешно инициализирован, вызываем add_stack_from_clipboard")
         try:
             stack = stack_manager.add_stack_from_clipboard()
-            logger.debug(f"Получена стопка из буфера обмена: name={stack.name}, id={stack.id}, card_count={stack.card_count}")
+            logger.debug(
+                f"Получена стопка из буфера обмена: name={stack.name}, id={stack.id}, card_count={stack.card_count}")
             showInfo(f"Стопка '{stack.name}' успешно добавлена\nКоличество карточек: {stack.card_count}")
             logger.info(f"Добавлена стопка из буфера обмена: {stack.name}, карточек: {stack.card_count}")
         except Exception as e:

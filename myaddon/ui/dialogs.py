@@ -264,6 +264,7 @@ class AddStackFromTextEditDialog(QDialog):
     def get_name(self) -> str:
         return self.name_edit.text()
 
+
 class SelectStackDialog(QDialog):
     """
     Dialog to select existing stack

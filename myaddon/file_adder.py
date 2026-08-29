@@ -1,14 +1,10 @@
-from anki.collection import ImportCsvRequest
-from anki.collection import Collection, OpChanges, UndoStatus
-from anki.decks_pb2 import DeckNameId
-from aqt.utils import showInfo, qconnect, showWarning
-
 from aqt import mw
-from csv_stack_manager.settings_manager import SettingsManager
+from aqt.utils import showInfo, showWarning
+
 from csv_stack_manager import StackManager
+from csv_stack_manager.settings_manager import SettingsManager
 
 
-from config import Config
 # col: Collection = mw.col
 
 # path: str = "test_csv_tab.csv"
@@ -26,7 +22,7 @@ def alert_all_decks() -> None:
     """
     settings_manager = SettingsManager(mw.col)
     decks = settings_manager.get_deck_list()
-    
+
     result = ''
     total = 0
     for deck in decks:
@@ -36,6 +32,7 @@ def alert_all_decks() -> None:
     result = f"{total} notes"
 
     showInfo(result)
+
 
 def create_decks() -> None:
     try:
