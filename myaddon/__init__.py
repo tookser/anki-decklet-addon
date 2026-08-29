@@ -27,7 +27,7 @@ from aqt.qt import *
 # Импорты компонентов дополнения
 from csv_stack_manager import StackManager
 from ui import AddStackDialog, SelectStackDialog, SettingsDialog, AddStackFromTextEditDialog
-from file_adder import alert_all_decks, create_decks
+from debug_commands import alert_all_decks, create_decks
 
 
 def initialize_components() -> None:

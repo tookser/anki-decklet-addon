@@ -1,3 +1,7 @@
+"""
+Debug commands
+"""
+
 from aqt import mw
 from aqt.utils import showInfo, showWarning
 
