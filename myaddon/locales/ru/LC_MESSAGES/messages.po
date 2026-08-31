@@ -112,8 +112,8 @@ msgstr "Ошибка при открытии диалога добавления
 msgid "Error opening the add stack from text input dialog: {error}"
 msgstr "Ошибка при открытии диалога добавления стопки из окна: {error}"
 
-msgid "Stack from text input"
-msgstr "Колода из окна"
+#msgid "Stack from text input"
+#msgstr "Стопка из окна"
 
 msgid "(stack from clipboard)"
 msgstr "(стопка из буфера обмена)"

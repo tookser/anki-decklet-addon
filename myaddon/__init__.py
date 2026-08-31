@@ -98,7 +98,7 @@ def add_stack_from_window() -> None:
             name = dialog.get_name()
             text = dialog.get_text()
             try:
-                stack = stack_manager.add_stack_from_text(name=_("Stack from text input"), text=text)
+                stack = stack_manager.add_stack_from_text(name=name, text=text)
                 showInfo(_("Stack '{name}' has been added successfully").format(name=stack.name))
             except Exception as e:
                 showWarning(_("Error adding stack: {error}").format(error=e))
