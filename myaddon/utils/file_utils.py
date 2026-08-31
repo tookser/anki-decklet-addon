@@ -3,6 +3,7 @@
 """
 import csv
 from typing import Tuple, Optional, List
+from localization import _
 from logger_builder.logger_builder import get_logger
 
 logger = get_logger("file_utils")
@@ -111,7 +112,7 @@ def read_csv_preview(file_path: str, max_lines: Optional[int] = None, encoding: 
                         break
                     preview_lines.append("\t".join(row))
         except Exception:
-            raise ValueError(f"Не удалось прочитать файл как CSV: {e}")
+            raise ValueError(_("Failed to read the file as CSV: {error}").format(error=e))
     
     return preview_lines
 
@@ -161,7 +162,7 @@ def count_csv_rows(file_path: str, encoding: Optional[str] = None, delimiter: Op
             logger.debug(f"Успешно подсчитано строк с кодировкой по умолчанию: {row_count}")
         except Exception as e2:
             logger.error(f"Не удалось прочитать файл как CSV: {e2}")
-            raise ValueError(f"Не удалось прочитать файл как CSV: {e}")
+            raise ValueError(_("Failed to read the file as CSV: {error}").format(error=e))
     
     return row_count
 
@@ -188,8 +189,8 @@ def validate_csv_file(file_path: str) -> Tuple[bool, str]:
             return True, ""
         else:
             # Возвращаем первую ошибку, если она есть
-            error_msg = result.errors[0] if result.errors else "Ошибка валидации CSV файла"
+            error_msg = result.errors[0] if result.errors else _("CSV file validation error")
             return False, error_msg
             
     except Exception as e:
-        return False, f"Ошибка при валидации CSV файла: {e}"
+        return False, _("Error validating the CSV file: {error}").format(error=e)

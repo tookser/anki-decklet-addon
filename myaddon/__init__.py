@@ -64,7 +64,7 @@ def add_stack() -> None:
     try:
         stack_manager = StackManager(mw.col)
         if not stack_manager:
-            showWarning("Менеджер стопок не инициализирован")
+            showWarning(_("Stack manager is not initialized"))
             return
 
         dialog = AddStackDialog(stack_manager, mw)
@@ -73,12 +73,12 @@ def add_stack() -> None:
 
             try:
                 stack = stack_manager.add_stack(name, file_path)
-                showInfo(f"Стопка '{stack.name}' успешно добавлена")
+                showInfo(_("Stack '{name}' has been added successfully").format(name=stack.name))
             except Exception as e:
-                showWarning(f"Ошибка при добавлении стопки: {e}")
+                showWarning(_("Error adding stack: {error}").format(error=e))
                 logger.error(f"Ошибка при добавлении стопки: {e}")
     except Exception as e:
-        showWarning(f"Ошибка при открытии диалога добавления стопки: {e}")
+        showWarning(_("Error opening the add stack dialog: {error}").format(error=e))
         logger.error(f"Ошибка при открытии диалога добавления стопки: {e}")
 
 
@@ -89,7 +89,7 @@ def add_stack_from_window() -> None:
     try:
         stack_manager = StackManager(mw.col)
         if not stack_manager:
-            showWarning("Менеджер стопок не инициализирован")
+            showWarning(_("Stack manager is not initialized"))
             return
 
         dialog = AddStackFromTextEditDialog(stack_manager, mw)
@@ -98,13 +98,13 @@ def add_stack_from_window() -> None:
             name = dialog.get_name()
             text = dialog.get_text()
             try:
-                stack = stack_manager.add_stack_from_text(name="Колода из окна", text=text)
-                showInfo(f"Стопка '{stack.name}' успешно добавлена")
+                stack = stack_manager.add_stack_from_text(name=_("Stack from text input"), text=text)
+                showInfo(_("Stack '{name}' has been added successfully").format(name=stack.name))
             except Exception as e:
-                showWarning(f"Ошибка при добавлении стопки: {e}")
+                showWarning(_("Error adding stack: {error}").format(error=e))
                 logger.error(f"Ошибка при добавлении стопки: {e}")
     except Exception as e:
-        showWarning(f"Ошибка при открытии диалога добавления стопки из окна: {e}")
+        showWarning(_("Error opening the add stack from text input dialog: {error}").format(error=e))
         logger.error(f"Ошибка при открытии диалога добавления стопки из окна: {e}")
 
 
@@ -115,12 +115,12 @@ def select_and_import_stack() -> None:
     try:
         stack_manager = StackManager(mw.col)
         if not stack_manager:
-            showWarning("Менеджер стопок не инициализирован")
+            showWarning(_("Stack manager is not initialized"))
             return
 
         # Проверяем, есть ли стопки
         if not stack_manager.stacks:
-            showWarning("Нет доступных стопок. Сначала добавьте стопку через меню 'Добавить стопку CSV'")
+            showWarning(_("No stacks available. Add a stack first using the 'Add stack from .csv file...' menu"))
             return
 
         dialog = SelectStackDialog(stack_manager, mw)
@@ -135,18 +135,18 @@ def select_and_import_stack() -> None:
                         showInfo(f"stack.content {stack.content}")
                 if delete_after_import:
                     if not stack_manager.remove_stack(stack_id):
-                        showInfo("Неизвестная ошибка")
+                        showInfo(_("Unknown error"))
             else:
-                showInfo("Unknown error")
+                showInfo(_("Unknown error"))
 
             def on_operation_did_execute(changes, handler):
                 # Проверяем, были ли изменения в заметках
                 if changes.note:
                     if Config().DEBUG:
-                        showWarning(f"Добавлено/изменено заметок: ?")
+                        showWarning(_("Notes added/changed: ?"))
                 if changes.card:
                     if Config().DEBUG:
-                        showWarning(f"Добавлено/изменено карточек: ?")
+                        showWarning(_("Cards added/changed: ?"))
 
             from aqt.import_export.import_dialog import ImportDialog, CsvArgs
             from aqt.main import gui_hooks
@@ -180,13 +180,13 @@ def select_and_import_stack() -> None:
                 #     if result.errors:
                 #         logger.error(f"Ошибки импорта: {result.errors}")
             except Exception as e:
-                showWarning(f"Ошибка при импорте стопки: {e}")
+                showWarning(_("Error importing stack: {error}").format(error=e))
                 logger.exception(f"Ошибка при импорте стопки: {e}", exc_info=e)
             finally:
                 gui_hooks.operation_did_execute.remove(on_operation_did_execute)
 
     except Exception as e:
-        showWarning(f"Ошибка при открытии диалога выбора стопки: {e}")
+        showWarning(_("Error opening the stack selection dialog: {error}").format(error=e))
         logger.error(f"Ошибка при открытии диалога выбора стопки: {e}")
 
 
@@ -197,20 +197,20 @@ def import_random_stack() -> None:
     try:
         stack_manager = StackManager(mw.col)
         if not stack_manager:
-            showWarning("Менеджер стопок не инициализирован")
+            showWarning(_("Stack manager is not initialized"))
             return
 
         # Получаем случайную стопку
         stack = stack_manager.get_random_stack()
         if not stack:
-            showWarning("Нет доступных стопок. Сначала добавьте стопку через меню 'Добавить стопку CSV'")
+            showWarning(_("No stacks available. Add a stack first using the 'Add stack from .csv file...' menu"))
             return
 
         # Подтверждение импорта
         reply = QMessageBox.question(
             mw,
-            "Импорт случайной стопки",
-            f"Импортировать стопку '{stack.name}' ({stack.card_count} карточек)?",
+            _("Import random stack"),
+            _("Import stack '{name}' ({count} cards)?").format(name=stack.name, count=stack.card_count),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
         )
 
@@ -219,23 +219,23 @@ def import_random_stack() -> None:
                 result = stack_manager.import_stack(stack.id)
 
                 if result.success:
-                    message = f"Импорт стопки '{stack.name}' выполнен успешно:\n"
-                    message += f"Добавлено: {result.imported_count} карточек\n"
+                    message = _("Stack '{name}' imported successfully:").format(name=stack.name) + "\n"
+                    message += _("Added: {count} cards").format(count=result.imported_count) + "\n"
                     if result.updated_count > 0:
-                        message += f"Обновлено: {result.updated_count} карточек\n"
+                        message += _("Updated: {count} cards").format(count=result.updated_count) + "\n"
                     if result.skipped_count > 0:
-                        message += f"Пропущено: {result.skipped_count} карточек"
+                        message += _("Skipped: {count} cards").format(count=result.skipped_count)
                     if Config().DEBUG:
                         showInfo(message)
                 else:
-                    showWarning(f"Ошибка при импорте: {result.message}")
+                    showWarning(_("Import error: {message}").format(message=result.message))
                     if result.errors:
                         logger.error(f"Ошибки импорта: {result.errors}")
             except Exception as e:
-                showWarning(f"Ошибка при импорте стопки: {e}")
+                showWarning(_("Error importing stack: {error}").format(error=e))
                 logger.error(f"Ошибка при импорте стопки: {e}")
     except Exception as e:
-        showWarning(f"Ошибка при импорте случайной стопки: {e}")
+        showWarning(_("Error importing random stack: {error}").format(error=e))
         logger.error(f"Ошибка при импорте случайной стопки: {e}")
 
 
@@ -249,7 +249,7 @@ def add_stack_from_clipboard() -> None:
         stack_manager = StackManager(mw.col)
         if not stack_manager:
             logger.error("StackManager не инициализирован")
-            showWarning("Менеджер стопок не инициализирован")
+            showWarning(_("Stack manager is not initialized"))
             return
 
         logger.debug("StackManager успешно инициализирован, вызываем add_stack_from_clipboard")
@@ -257,15 +257,18 @@ def add_stack_from_clipboard() -> None:
             stack = stack_manager.add_stack_from_clipboard()
             logger.debug(
                 f"Получена стопка из буфера обмена: name={stack.name}, id={stack.id}, card_count={stack.card_count}")
-            showInfo(f"Стопка '{stack.name}' успешно добавлена\nКоличество карточек: {stack.card_count}")
+            showInfo(
+                _("Stack '{name}' has been added successfully").format(name=stack.name)
+                + "\n" + _("Number of cards: {count}").format(count=stack.card_count)
+            )
             logger.info(f"Добавлена стопка из буфера обмена: {stack.name}, карточек: {stack.card_count}")
         except Exception as e:
             logger.exception(f"Исключение при добавлении стопки из буфера обмена: {e}", exc_info=True)
-            showWarning(f"Ошибка при добавлении стопки из буфера обмена: {e}")
+            showWarning(_("Error adding stack from clipboard: {error}").format(error=e))
             logger.error(f"Ошибка при добавлении стопки из буфера обмена: {e}")
     except Exception as e:
         logger.exception(f"Исключение при инициализации менеджера стопок: {e}", exc_info=True)
-        showWarning(f"Ошибка при инициализации менеджера стопок: {e}")
+        showWarning(_("Error initializing the stack manager: {error}").format(error=e))
         logger.error(f"Ошибка при инициализации менеджера стопок: {e}")
 
 
@@ -276,13 +279,13 @@ def show_settings() -> None:
     try:
         stack_manager = StackManager(mw.col)
         if not stack_manager:
-            showWarning("Менеджер стопок не инициализирован")
+            showWarning(_("Stack manager is not initialized"))
             return
 
         dialog = SettingsDialog(stack_manager, mw)
         dialog.exec()
     except Exception as e:
-        showWarning(f"Ошибка при открытии настроек: {e}")
+        showWarning(_("Error opening settings: {error}").format(error=e))
         logger.error(f"Ошибка при открытии настроек: {e}")
 
 
@@ -296,7 +299,7 @@ try:
 
     # Добавление пунктов меню
 
-
+    add_separator()
     add_menu(_("Add stack from .csv file..."), add_stack)
     add_menu(_("Add stack from clipboard"), add_stack_from_clipboard)
     add_menu(_("Add stack from text input..."), add_stack_from_window)
@@ -311,7 +314,7 @@ try:
     logger.info("Менеджер стопок CSV успешно загружен")
 except Exception as e:
     logger.error(f"Ошибка при загрузке менеджера стопок CSV: {e}")
-    showWarning(f"Ошибка при загрузке менеджера стопок CSV: {e}")
+    showWarning(_("Error loading the CSV stack manager: {error}").format(error=e))
 
 if __name__ == '__main__':
     ...

@@ -15,6 +15,7 @@ from aqt.utils import showInfo
 from config import Config
 from csv_stack_manager import AddonSettings
 from csv_stack_manager.stack_manager import StackManager
+from localization import _
 from ui.signals import Signals
 from ui.widgets import StackListWidget
 from utils.file_utils import read_csv_preview, validate_csv_file
@@ -43,7 +44,7 @@ class AddStackDialog(QDialog):
 
     def setup_ui(self):
         """Настройка пользовательского интерфейса."""
-        self.setWindowTitle("Добавить стопку CSV")
+        self.setWindowTitle(_("Add CSV stack"))
         self.setMinimumSize(600, 400)
         self.setModal(True)
 
@@ -55,29 +56,29 @@ class AddStackDialog(QDialog):
 
         # Поле для названия стопки
         self.name_edit = QLineEdit()
-        self.name_edit.setPlaceholderText("Введите название стопки")
-        form_layout.addRow("Название:", self.name_edit)
+        self.name_edit.setPlaceholderText(_("Enter stack name"))
+        form_layout.addRow(_("Name:"), self.name_edit)
 
         # Поле для выбора файла
         file_layout = QHBoxLayout()
         self.file_path_edit = QLineEdit()
         self.file_path_edit.setReadOnly(True)
-        self.file_path_edit.setPlaceholderText("Выберите CSV файл...")
-        self.browse_button = QPushButton("Обзор...")
+        self.file_path_edit.setPlaceholderText(_("Select a CSV file..."))
+        self.browse_button = QPushButton(_("Browse..."))
         file_layout.addWidget(self.file_path_edit)
         file_layout.addWidget(self.browse_button)
-        form_layout.addRow("Файл:", file_layout)
+        form_layout.addRow(_("File:"), file_layout)
 
         layout.addLayout(form_layout)
 
         # Группа предпросмотра
-        preview_group = QGroupBox("Предпросмотр")
+        preview_group = QGroupBox(_("Preview"))
         preview_layout = QVBoxLayout()
 
         self.preview_text = QTextEdit()
         self.preview_text.setReadOnly(True)
         self.preview_text.setMaximumHeight(200)
-        self.preview_text.setPlaceholderText("Предпросмотр первых строк CSV файла...")
+        self.preview_text.setPlaceholderText(_("Preview of the first lines of the CSV file..."))
         preview_layout.addWidget(self.preview_text)
 
         preview_group.setLayout(preview_layout)
@@ -87,10 +88,10 @@ class AddStackDialog(QDialog):
         buttons_layout = QHBoxLayout()
         buttons_layout.addStretch()
 
-        self.add_button = QPushButton("Добавить")
+        self.add_button = QPushButton(_("Add"))
         self.add_button.setEnabled(False)
 
-        self.cancel_button = QPushButton("Отмена")
+        self.cancel_button = QPushButton(_("Cancel"))
 
         buttons_layout.addWidget(self.add_button)
         buttons_layout.addWidget(self.cancel_button)
@@ -107,11 +108,11 @@ class AddStackDialog(QDialog):
 
     def browse_file(self):
         """Открывает диалог выбора файла."""
-        file_path, _ = QFileDialog.getOpenFileName(
+        file_path, _filter = QFileDialog.getOpenFileName(
             self,
-            "Выберите CSV файл",
+            _("Select a CSV file"),
             "",
-            "CSV файлы (*.csv);;Все файлы (*)"
+            _("CSV files (*.csv);;All files (*)")
         )
 
         if file_path:
@@ -147,7 +148,7 @@ class AddStackDialog(QDialog):
             # Валидация файла
             is_valid, error_message = validate_csv_file(self.selected_file_path)
             if not is_valid:
-                self.preview_text.setPlainText(f"Ошибка валидации CSV: {error_message}")
+                self.preview_text.setPlainText(_("CSV validation error: {error}").format(error=error_message))
                 return
 
             # Получение предпросмотра
@@ -159,10 +160,10 @@ class AddStackDialog(QDialog):
             if preview_lines:
                 self.preview_text.setPlainText("\n".join(preview_lines))
             else:
-                self.preview_text.setPlainText("Файл пуст или не содержит данных")
+                self.preview_text.setPlainText(_("The file is empty or contains no data"))
 
         except Exception as e:
-            self.preview_text.setPlainText(f"Ошибка при чтении файла: {str(e)}")
+            self.preview_text.setPlainText(_("Error reading file: {error}").format(error=str(e)))
 
     def get_stack_data(self) -> Tuple[str, str]:
         """
@@ -192,7 +193,7 @@ class AddStackFromTextEditDialog(QDialog):
 
     def setup_ui(self):
         """Настройка пользовательского интерфейса."""
-        self.setWindowTitle("Введите стопку в текстовое поле")
+        self.setWindowTitle(_("Enter a stack in the text field"))
         self.setMinimumSize(600, 400)
         self.setModal(True)
 
@@ -204,8 +205,8 @@ class AddStackFromTextEditDialog(QDialog):
 
         # Поле для названия стопки
         self.name_edit = QLineEdit()
-        self.name_edit.setPlaceholderText("Введите название стопки")
-        form_layout.addRow("Название:", self.name_edit)
+        self.name_edit.setPlaceholderText(_("Enter stack name"))
+        form_layout.addRow(_("Name:"), self.name_edit)
         layout.addLayout(form_layout)
 
         # Поле для выбора файла
@@ -220,7 +221,7 @@ class AddStackFromTextEditDialog(QDialog):
         # form_layout.addRow("Файл:", file_layout)
 
         # Группа предпросмотра
-        input_group = QGroupBox("Поле ввода")
+        input_group = QGroupBox(_("Input field"))
         input_layout = QVBoxLayout()
 
         self.input_text = QTextEdit()
@@ -236,10 +237,10 @@ class AddStackFromTextEditDialog(QDialog):
         buttons_layout = QHBoxLayout()
         buttons_layout.addStretch()
 
-        self.add_button = QPushButton("Добавить")
+        self.add_button = QPushButton(_("Add"))
         # self.add_button.setEnabled(False)
 
-        self.cancel_button = QPushButton("Отмена")
+        self.cancel_button = QPushButton(_("Cancel"))
 
         buttons_layout.addWidget(self.add_button)
         buttons_layout.addWidget(self.cancel_button)
@@ -287,7 +288,7 @@ class SelectStackDialog(QDialog):
 
     def setup_ui(self):
         """Настройка пользовательского интерфейса."""
-        self.setWindowTitle("Выбрать стопку для импорта")
+        self.setWindowTitle(_("Select stack to import"))
         self.setMinimumSize(1000, 600)
         self.setModal(True)
 
@@ -301,7 +302,7 @@ class SelectStackDialog(QDialog):
         left_widget = QFrame()
         left_layout = QVBoxLayout(left_widget)
 
-        stacks_label = QLabel("Доступные стопки:")
+        stacks_label = QLabel(_("Available stacks:"))
         left_layout.addWidget(stacks_label)
 
         self.stacks_list_widget = StackListWidget(self.stack_manager, self)
@@ -311,7 +312,7 @@ class SelectStackDialog(QDialog):
         right_widget = QFrame()
         right_layout = QVBoxLayout(right_widget)
 
-        preview_label = QLabel("Предпросмотр:")
+        preview_label = QLabel(_("Preview:"))
         right_layout.addWidget(preview_label)
 
         self.preview_text = QTextEdit()
@@ -335,7 +336,7 @@ class SelectStackDialog(QDialog):
         # form_layout.addRow("blabla", self.notetype_chooser)
 
         # Флажок удаления после импорта
-        self.delete_after_import_check = QCheckBox("Удалить после импорта")
+        self.delete_after_import_check = QCheckBox(_("Delete after import"))
         form_layout.addRow("", self.delete_after_import_check)
 
         layout.addLayout(form_layout)
@@ -344,10 +345,10 @@ class SelectStackDialog(QDialog):
         buttons_layout = QHBoxLayout()
         buttons_layout.addStretch()
 
-        self.import_button = QPushButton("Импортировать")
+        self.import_button = QPushButton(_("Import"))
         self.import_button.setEnabled(False)
 
-        self.cancel_button = QPushButton("Отмена")
+        self.cancel_button = QPushButton(_("Cancel"))
 
         buttons_layout.addWidget(self.import_button)
         buttons_layout.addWidget(self.cancel_button)
@@ -386,15 +387,15 @@ class SelectStackDialog(QDialog):
         # Обновляем предпросмотр
         stack = self.stack_manager.get_stack(self.selected_stack_id) if self.selected_stack_id else None
         if stack:
-            preview_text = f"Название: {stack.name}\n"
-            preview_text += f"Путь к файлу: {stack.file_path}\n"
-            preview_text += f"Количество карточек: {stack.card_count}\n"
-            preview_text += f"Дата добавления: {stack.added_date}\n"
+            preview_text = _("Name: {name}").format(name=stack.name) + "\n"
+            preview_text += _("File path: {path}").format(path=stack.file_path) + "\n"
+            preview_text += _("Number of cards: {count}").format(count=stack.card_count) + "\n"
+            preview_text += _("Date added: {date}").format(date=stack.added_date) + "\n"
 
             if stack.last_used:
-                preview_text += f"Дата последнего использования: {stack.last_used}\n"
+                preview_text += _("Date last used: {date}").format(date=stack.last_used) + "\n"
 
-            preview_text += "\n--- Предпросмотр содержимого ---\n\n"
+            preview_text += "\n--- " + _("Content preview") + " ---\n\n"
             preview_text += stack.preview
 
             self.preview_text.setPlainText(preview_text)
@@ -421,8 +422,9 @@ class SelectStackDialog(QDialog):
         # Показываем диалог подтверждения
         reply = QMessageBox.question(
             self,
-            "Подтверждение удаления",
-            f"Вы уверены, что хотите удалить стопку \"{stack.name}\"?\n\nЭто действие нельзя отменить.",
+            _("Confirm deletion"),
+            _("Are you sure you want to delete the stack \"{name}\"?\n\nThis action cannot be undone.").format(
+                name=stack.name),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No
         )
@@ -435,8 +437,8 @@ class SelectStackDialog(QDialog):
                 SIGNALS.SIGNAL_STACK_LIST_CHANGED.emit(self.selected_stack_id)
                 QMessageBox.information(
                     self,
-                    "Успешное удаление",
-                    f"Стопка \"{stack.name}\" успешно удалена."
+                    _("Deleted successfully"),
+                    _("Stack \"{name}\" has been deleted successfully.").format(name=stack.name)
                 )
 
 
@@ -444,8 +446,8 @@ class SelectStackDialog(QDialog):
                 # Показываем сообщение об ошибке
                 QMessageBox.warning(
                     self,
-                    "Ошибка удаления",
-                    f"Не удалось удалить стопку \"{stack.name}\"."
+                    _("Deletion error"),
+                    _("Failed to delete the stack \"{name}\".").format(name=stack.name)
                 )
 
     def on_delete_stack(self):
@@ -494,7 +496,7 @@ class SettingsDialog(QDialog):
 
     def setup_ui(self):
         """Настройка пользовательского интерфейса."""
-        self.setWindowTitle("Настройки менеджера стопок CSV")
+        self.setWindowTitle(_("CSV stack manager settings"))
         self.setMinimumSize(500, 300)
         self.setModal(True)
 
@@ -507,16 +509,16 @@ class SettingsDialog(QDialog):
         # Выбор целевой колоды по умолчанию
         self.deck_combo = QComboBox()
         self.deck_combo.setMinimumWidth(300)
-        form_layout.addRow("Колода по умолчанию:", self.deck_combo)
+        form_layout.addRow(_("Default deck:"), self.deck_combo)
 
         # Количество строк для предпросмотра
         self.preview_lines_spin = QComboBox()
         self.preview_lines_spin.setEditable(True)
         self.preview_lines_spin.addItems(["3", "5", "10", "15", "20"])
-        form_layout.addRow("Строк предпросмотра:", self.preview_lines_spin)
+        form_layout.addRow(_("Preview lines:"), self.preview_lines_spin)
 
         # Флажок автоматического резервного копирования
-        self.auto_backup_check = QCheckBox("Создавать резервные копии автоматически")
+        self.auto_backup_check = QCheckBox(_("Create backups automatically"))
         form_layout.addRow("", self.auto_backup_check)
 
         layout.addLayout(form_layout)
@@ -525,8 +527,8 @@ class SettingsDialog(QDialog):
         buttons_layout = QHBoxLayout()
         buttons_layout.addStretch()
 
-        self.save_button = QPushButton("Сохранить")
-        self.cancel_button = QPushButton("Отмена")
+        self.save_button = QPushButton(_("Save"))
+        self.cancel_button = QPushButton(_("Cancel"))
 
         buttons_layout.addWidget(self.save_button)
         buttons_layout.addWidget(self.cancel_button)
@@ -579,8 +581,8 @@ class SettingsDialog(QDialog):
                 else:
                     preview_lines = None
             except ValueError:
-                QMessageBox.warning(self, "Ошибка",
-                                    "Количество строк предпросмотра должно быть положительным числом")
+                QMessageBox.warning(self, _("Error"),
+                                    _("The number of preview lines must be a positive number"))
                 return
 
             # Создаем новые настройки
@@ -595,7 +597,7 @@ class SettingsDialog(QDialog):
             if self.stack_manager.update_settings(new_settings):
                 self.accept()
             else:
-                QMessageBox.warning(self, "Ошибка", "Не удалось сохранить настройки")
+                QMessageBox.warning(self, _("Error"), _("Failed to save settings"))
 
         except Exception as e:
-            QMessageBox.critical(self, "Ошибка", f"Ошибка при сохранении настроек: {str(e)}")
+            QMessageBox.critical(self, _("Error"), _("Error saving settings: {error}").format(error=str(e)))

@@ -7,6 +7,7 @@ from aqt.utils import showInfo, showWarning
 
 from csv_stack_manager import StackManager
 from csv_stack_manager.settings_manager import SettingsManager
+from localization import _
 
 
 def alert_all_decks() -> None:
@@ -22,7 +23,7 @@ def alert_all_decks() -> None:
         total += int(deck["note_count"])
         # str_ = f'{deck["name"]:30} ({deck["note_count"]} карточек) ({deck["id"]})\n'
         # result += str_
-    result = f"{total} notes"
+    result = _("{count} notes").format(count=total)
 
     showInfo(result)
 
@@ -39,6 +40,6 @@ def create_decks() -> None:
             "Стопка 1-карточная",
             "Lake,Озеро\n"
         )
-        showInfo("Две тестовых стопки созданы успешно!")
+        showInfo(_("Two test stacks created successfully!"))
     except Exception as e:
-        showWarning(f"error: {e}")
+        showWarning(_("Error: {error}").format(error=e))

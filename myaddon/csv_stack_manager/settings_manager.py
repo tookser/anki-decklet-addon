@@ -10,6 +10,7 @@ from anki.decks import DeckId
 from aqt.utils import showWarning
 
 from csv_stack_manager.addon_settings import AddonSettings
+from localization import _
 from logger_builder.logger_builder import get_logger
 
 
@@ -48,7 +49,7 @@ class SettingsValidator:
         if settings.target_deck_id <= 0:
             errors.append(SettingsValidationError(
                 field="target_deck_id",
-                message="ID колоды должен быть положительным числом"
+                message=_("The deck ID must be a positive number")
             ))
         else:
             # Проверяем, существует ли колода
@@ -57,13 +58,14 @@ class SettingsValidator:
                 if not deck:
                     errors.append(SettingsValidationError(
                         field="target_deck_id",
-                        message=f"Кода с ID {settings.target_deck_id} не существует"
+                        message=_("Deck with ID {deck_id} does not exist").format(
+                            deck_id=settings.target_deck_id)
                     ))
             except Exception as e:
                 self.logger.error(f"Ошибка при проверке существования колоды: {e}")
                 errors.append(SettingsValidationError(
                     field="target_deck_id",
-                    message="Не удалось проверить существование колоды"
+                    message=_("Failed to check whether the deck exists")
                 ))
         
         # Проверка режима импорта
@@ -71,19 +73,20 @@ class SettingsValidator:
         if settings.default_import_mode not in valid_modes:
             errors.append(SettingsValidationError(
                 field="default_import_mode",
-                message=f"Недопустимый режим импорта. Допустимые значения: {', '.join(valid_modes)}"
+                message=_("Invalid import mode. Valid values: {values}").format(
+                    values=', '.join(valid_modes))
             ))
         
         # Проверка количества строк для предпросмотра
         if settings.preview_lines is not None and settings.preview_lines <= 0:
             errors.append(SettingsValidationError(
                 field="preview_lines",
-                message="Количество строк для предпросмотра должно быть положительным числом"
+                message=_("The number of preview lines must be a positive number")
             ))
         elif settings.preview_lines is not None and settings.preview_lines > 50:
             errors.append(SettingsValidationError(
                 field="preview_lines",
-                message="Количество строк для предпросмотра не должно превышать 50"
+                message=_("The number of preview lines must not exceed 50")
             ))
         
         return errors
@@ -240,7 +243,7 @@ class SettingsManager:
                 errors = self.validator.validate(settings, self.collection)
                 if errors:
                     error_messages = [f"{error.field}: {error.message}" for error in errors]
-                    showWarning(f"Ошибки в настройках:\n" + "\n".join(error_messages))
+                    showWarning(_("Errors in settings:") + "\n" + "\n".join(error_messages))
                     return False
             
             # Сохраняем настройки
@@ -257,7 +260,7 @@ class SettingsManager:
             return True
         except Exception as e:
             self.logger.error(f"Ошибка при сохранении настроек: {e}")
-            showWarning(f"Не удалось сохранить настройки: {e}")
+            showWarning(_("Failed to save settings: {error}").format(error=e))
             return False
     
     def get_default_settings(self) -> AddonSettings:
@@ -415,5 +418,5 @@ class SettingsManager:
             return self.save_settings(imported_settings, validate)
         except Exception as e:
             self.logger.error(f"Ошибка при импорте настроек: {e}")
-            showWarning(f"Не удалось импортировать настройки: {e}")
+            showWarning(_("Failed to import settings: {error}").format(error=e))
             return False

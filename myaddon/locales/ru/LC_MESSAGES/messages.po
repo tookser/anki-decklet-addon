@@ -35,3 +35,434 @@ msgstr "Отладка: статистика колод"
 
 msgid "Debug: create debug stacks"
 msgstr "Отладка: создать отладочные стопки"
+
+# Common messages
+
+msgid "Unknown error"
+msgstr "Неизвестная ошибка"
+
+msgid "Error: {error}"
+msgstr "Ошибка: {error}"
+
+msgid "Error"
+msgstr "Ошибка"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Add"
+msgstr "Добавить"
+
+msgid "Delete"
+msgstr "Удалить"
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Import"
+msgstr "Импортировать"
+
+msgid "Preview"
+msgstr "Предпросмотр"
+
+msgid "Preview:"
+msgstr "Предпросмотр:"
+
+msgid "Name:"
+msgstr "Название:"
+
+msgid "File:"
+msgstr "Файл:"
+
+msgid "Name: {name}"
+msgstr "Название: {name}"
+
+msgid "File: {path}"
+msgstr "Файл: {path}"
+
+msgid "File path: {path}"
+msgstr "Путь к файлу: {path}"
+
+msgid "Number of cards: {count}"
+msgstr "Количество карточек: {count}"
+
+msgid "Date added: {date}"
+msgstr "Дата добавления: {date}"
+
+msgid "Date last used: {date}"
+msgstr "Дата последнего использования: {date}"
+
+msgid "Content preview"
+msgstr "Предпросмотр содержимого"
+
+# Stack manager messages (__init__.py, stack_manager.py)
+
+msgid "Stack manager is not initialized"
+msgstr "Менеджер стопок не инициализирован"
+
+msgid "Stack '{name}' has been added successfully"
+msgstr "Стопка '{name}' успешно добавлена"
+
+msgid "Error adding stack: {error}"
+msgstr "Ошибка при добавлении стопки: {error}"
+
+msgid "Error opening the add stack dialog: {error}"
+msgstr "Ошибка при открытии диалога добавления стопки: {error}"
+
+msgid "Error opening the add stack from text input dialog: {error}"
+msgstr "Ошибка при открытии диалога добавления стопки из окна: {error}"
+
+msgid "Stack from text input"
+msgstr "Колода из окна"
+
+msgid "(stack from clipboard)"
+msgstr "(стопка из буфера обмена)"
+
+msgid "No stacks available. Add a stack first using the 'Add stack from .csv file...' menu"
+msgstr ""
+"Нет доступных стопок. Сначала добавьте стопку через меню \"Добавить стопку из файла .csv...\""
+
+msgid "Notes added/changed: ?"
+msgstr "Добавлено/изменено заметок: ?"
+
+msgid "Cards added/changed: ?"
+msgstr "Добавлено/изменено карточек: ?"
+
+msgid "Error importing stack: {error}"
+msgstr "Ошибка при импорте стопки: {error}"
+
+msgid "Error opening the stack selection dialog: {error}"
+msgstr "Ошибка при открытии диалога выбора стопки: {error}"
+
+msgid "Import random stack"
+msgstr "Импорт случайной стопки"
+
+msgid "Import stack '{name}' ({count} cards)?"
+msgstr "Импортировать стопку '{name}' ({count} карточек)?"
+
+msgid "Stack '{name}' imported successfully:"
+msgstr "Импорт стопки '{name}' выполнен успешно:"
+
+msgid "Added: {count} cards"
+msgstr "Добавлено: {count} карточек"
+
+msgid "Updated: {count} cards"
+msgstr "Обновлено: {count} карточек"
+
+msgid "Skipped: {count} cards"
+msgstr "Пропущено: {count} карточек"
+
+msgid " ({count} cards)"
+msgstr " ({count} карточек)"
+
+msgid "Import error: {message}"
+msgstr "Ошибка при импорте: {message}"
+
+msgid "Error importing random stack: {error}"
+msgstr "Ошибка при импорте случайной стопки: {error}"
+
+msgid "Error adding stack from clipboard: {error}"
+msgstr "Ошибка при добавлении стопки из буфера обмена: {error}"
+
+msgid "Error initializing the stack manager: {error}"
+msgstr "Ошибка при инициализации менеджера стопок: {error}"
+
+msgid "Error opening settings: {error}"
+msgstr "Ошибка при открытии настроек: {error}"
+
+msgid "Error loading the CSV stack manager: {error}"
+msgstr "Ошибка при загрузке менеджера стопок CSV: {error}"
+
+msgid "Stack not found"
+msgstr "Стопка не найдена"
+
+msgid "Deck with ID {deck_id} does not exist or has been deleted"
+msgstr "Колода с ID {deck_id} не существует или была удалена"
+
+msgid "Unknown error during import from the clipboard"
+msgstr "Неизвестная ошибка при импорте из буфера обмена"
+
+# CSV importer messages
+
+msgid "Import has not started"
+msgstr "Импорт не начат"
+
+msgid "CSV content validation error"
+msgstr "Ошибка валидации CSV содержимого"
+
+msgid "Import completed successfully"
+msgstr "Импорт выполнен успешно"
+
+# Dialogs (AddStackDialog)
+
+msgid "Add CSV stack"
+msgstr "Добавить стопку CSV"
+
+msgid "Enter stack name"
+msgstr "Введите название стопки"
+
+msgid "Select a CSV file..."
+msgstr "Выберите CSV файл..."
+
+msgid "Browse..."
+msgstr "Обзор..."
+
+msgid "Preview of the first lines of the CSV file..."
+msgstr "Предпросмотр первых строк CSV файла..."
+
+msgid "Select a CSV file"
+msgstr "Выберите CSV файл"
+
+msgid "CSV files (*.csv);;All files (*)"
+msgstr "CSV файлы (*.csv);;Все файлы (*)"
+
+msgid "CSV validation error: {error}"
+msgstr "Ошибка валидации CSV: {error}"
+
+msgid "The file is empty or contains no data"
+msgstr "Файл пуст или не содержит данных"
+
+msgid "Error reading file: {error}"
+msgstr "Ошибка при чтении файла: {error}"
+
+# Dialogs (AddStackFromTextEditDialog)
+
+msgid "Enter a stack in the text field"
+msgstr "Введите стопку в текстовое поле"
+
+msgid "Input field"
+msgstr "Поле ввода"
+
+# Dialogs (SelectStackDialog)
+
+msgid "Select stack to import"
+msgstr "Выбрать стопку для импорта"
+
+msgid "Available stacks:"
+msgstr "Доступные стопки:"
+
+msgid "Delete after import"
+msgstr "Удалить после импорта"
+
+msgid "Confirm deletion"
+msgstr "Подтверждение удаления"
+
+msgid ""
+"Are you sure you want to delete the stack \"{name}\"?\n"
+"\n"
+"This action cannot be undone."
+msgstr ""
+"Вы уверены, что хотите удалить стопку \"{name}\"?\n"
+"\n"
+"Это действие нельзя отменить."
+
+msgid "Deleted successfully"
+msgstr "Успешное удаление"
+
+msgid "Stack \"{name}\" has been deleted successfully."
+msgstr "Стопка \"{name}\" успешно удалена."
+
+msgid "Deletion error"
+msgstr "Ошибка удаления"
+
+msgid "Failed to delete the stack \"{name}\"."
+msgstr "Не удалось удалить стопку \"{name}\"."
+
+# Dialogs (SettingsDialog)
+
+msgid "CSV stack manager settings"
+msgstr "Настройки менеджера стопок CSV"
+
+msgid "Default deck:"
+msgstr "Колода по умолчанию:"
+
+msgid "Preview lines:"
+msgstr "Строк предпросмотра:"
+
+msgid "Create backups automatically"
+msgstr "Создавать резервные копии автоматически"
+
+msgid "The number of preview lines must be a positive number"
+msgstr "Количество строк предпросмотра должно быть положительным числом"
+
+msgid "Failed to save settings"
+msgstr "Не удалось сохранить настройки"
+
+msgid "Error saving settings: {error}"
+msgstr "Ошибка при сохранении настроек: {error}"
+
+# Widgets (StackPreviewWidget)
+
+msgid "Stack preview"
+msgstr "Предпросмотр стопки"
+
+msgid "Select a stack to view"
+msgstr "Выберите стопку для просмотра"
+
+msgid "Stack content preview..."
+msgstr "Предпросмотр содержимого стопки..."
+
+msgid "Preview: {name}"
+msgstr "Предпросмотр: {name}"
+
+msgid "Last used: {date}"
+msgstr "Последнее использование: {date}"
+
+msgid "Preview is not available"
+msgstr "Предпросмотр недоступен"
+
+# Widgets (StackListWidget)
+
+msgid "Available stacks"
+msgstr "Доступные стопки"
+
+msgid "Delete this stack"
+msgstr "Удалить эту стопку"
+
+msgid "Total stacks: {count}"
+msgstr "Всего стопок: {count}"
+
+msgid "Used: {date}"
+msgstr "Использована: {date}"
+
+msgid "Delete stack"
+msgstr "Удалить стопку"
+
+# Widgets (StackInfoWidget)
+
+msgid "Stack information"
+msgstr "Информация о стопке"
+
+msgid "Information: {name}"
+msgstr "Информация: {name}"
+
+msgid "{count} bytes"
+msgstr "{count} байт"
+
+msgid "{size} KB"
+msgstr "{size} КБ"
+
+msgid "{size} MB"
+msgstr "{size} МБ"
+
+msgid "File size: {size}"
+msgstr "Размер файла: {size}"
+
+# Widgets (StackStatsWidget)
+
+msgid "Statistics"
+msgstr "Статистика"
+
+msgid "Total cards: {count}"
+msgstr "Всего карточек: {count}"
+
+msgid "Oldest: {name} ({date})"
+msgstr "Самая старая: {name} ({date})"
+
+msgid "Oldest: {name}"
+msgstr "Самая старая: {name}"
+
+msgid "Newest: {name} ({date})"
+msgstr "Самая новая: {name} ({date})"
+
+msgid "Newest: {name}"
+msgstr "Самая новая: {name}"
+
+# Debug commands
+
+msgid "{count} notes"
+msgstr "{count} заметок"
+
+msgid "Two test stacks created successfully!"
+msgstr "Две тестовых стопки созданы успешно!"
+
+# Settings validation
+
+msgid "The deck ID must be a positive number"
+msgstr "ID колоды должен быть положительным числом"
+
+msgid "Deck with ID {deck_id} does not exist"
+msgstr "Колода с ID {deck_id} не существует"
+
+msgid "Failed to check whether the deck exists"
+msgstr "Не удалось проверить существование колоды"
+
+msgid "Invalid import mode. Valid values: {values}"
+msgstr "Недопустимый режим импорта. Допустимые значения: {values}"
+
+msgid "The number of preview lines must not exceed 50"
+msgstr "Количество строк для предпросмотра не должно превышать 50"
+
+msgid "Errors in settings:"
+msgstr "Ошибки в настройках:"
+
+msgid "Failed to save settings: {error}"
+msgstr "Не удалось сохранить настройки: {error}"
+
+msgid "Failed to import settings: {error}"
+msgstr "Не удалось импортировать настройки: {error}"
+
+# CSV validation (utils/validation.py, utils/file_utils.py)
+
+msgid "File not found: {path}"
+msgstr "Файл не найден: {path}"
+
+msgid "The file must have the .csv extension"
+msgstr "Файл должен иметь расширение .csv"
+
+msgid "The file is not a valid CSV: {reason}"
+msgstr "Файл не является валидным CSV: {reason}"
+
+msgid "Failed to read the file contents: {error}"
+msgstr "Не удалось прочитать содержимое файла: {error}"
+
+msgid "File does not exist"
+msgstr "Файл не существует"
+
+msgid "The file is empty"
+msgstr "Файл пуст"
+
+msgid "The file contains no data"
+msgstr "Файл не содержит данных"
+
+msgid "Error validating file: {error}"
+msgstr "Ошибка при валидации файла: {error}"
+
+msgid "Too few columns: {count}. Minimum: {minimum}"
+msgstr "Слишком мало колонок: {count}. Минимум: {minimum}"
+
+msgid "Too many columns: {count}. Recommended: {maximum}"
+msgstr "Много колонок: {count}. Рекомендуется: {maximum}"
+
+msgid "Row {row}: The number of columns ({count}) differs from the first row ({first})"
+msgstr "Строка {row}: Количество колонок ({count}) отличается от первой строки ({first})"
+
+msgid "Failed to decode the file"
+msgstr "Не удалось декодировать файл"
+
+msgid "The content is empty"
+msgstr "Содержимое пустое"
+
+msgid "The content contains no data"
+msgstr "Содержимое не содержит данных"
+
+msgid "Error validating content: {error}"
+msgstr "Ошибка при валидации содержимого: {error}"
+
+msgid "Row {row}: Empty cells in columns: {columns}"
+msgstr "Строка {row}: Пустые ячейки в колонках: {columns}"
+
+msgid "Row {row}, column {column}: Unclosed HTML tags detected"
+msgstr "Строка {row}, колонка {column}: Обнаружены незакрытые HTML теги"
+
+msgid "Row {row}, column {column}: Potentially problematic characters detected"
+msgstr "Строка {row}, колонка {column}: Обнаружены потенциально проблемные символы"
+
+msgid "Failed to read the file as CSV: {error}"
+msgstr "Не удалось прочитать файл как CSV: {error}"
+
+msgid "CSV file validation error"
+msgstr "Ошибка валидации CSV файла"
+
+msgid "Error validating the CSV file: {error}"
+msgstr "Ошибка при валидации CSV файла: {error}"

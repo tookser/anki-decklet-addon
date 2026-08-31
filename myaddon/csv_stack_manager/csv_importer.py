@@ -15,6 +15,7 @@ from aqt.utils import showInfo, showWarning
 from aqt.qt import QApplication
 
 from logger_builder import get_logger
+from localization import _
 from utils.file_utils import detect_encoding, detect_delimiter, detect_delimiter_from_content, read_csv_preview, count_csv_rows
 from utils.validation import CSVValidator, ValidationResult
 from csv_stack_manager.settings_manager import SettingsManager
@@ -127,7 +128,7 @@ class CSVImporter:
         Returns:
             Результат импорта
         """
-        result = ImportResult(success=False, message="Импорт не начат")
+        result = ImportResult(success=False, message=_("Import has not started"))
         
         try:
             # Если содержимое не передано, проверяем существование файла
@@ -168,7 +169,7 @@ class CSVImporter:
             # Валидируем содержимое
             validation_result = self.validator.validate_content(content)
             if not validation_result.is_valid:
-                result.message = "Ошибка валидации CSV содержимого"
+                result.message = _("CSV content validation error")
                 result.errors = validation_result.errors
                 return result
 
@@ -199,7 +200,7 @@ class CSVImporter:
 
             # Формируем результат
             result.success = True
-            result.message = "Импорт выполнен успешно"
+            result.message = _("Import completed successfully")
 
             result.imported_count = int(response.log.NEW_FIELD_NUMBER)
             result.updated_count = int(response.log.UPDATED_FIELD_NUMBER)
@@ -214,7 +215,7 @@ class CSVImporter:
             
         except Exception as e:
             result.success = False
-            result.message = f"Ошибка при импорте: {str(e)}"
+            result.message = _("Import error: {error}").format(error=str(e))
             if result.errors is None:
                 result.errors = []
             result.errors.append(str(e))

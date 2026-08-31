@@ -13,6 +13,7 @@ from csv_stack_manager.csv_importer import CSVImporter, ImportOptions, ImportRes
     get_clipboard
 from csv_stack_manager.settings_manager import SettingsManager
 from csv_stack_manager.stack_info import StackInfo
+from localization import _
 from utils.file_utils import count_csv_rows, validate_csv_file, detect_encoding
 from logger_builder.logger_builder import get_logger
 
@@ -144,16 +145,16 @@ class StackManager:
             ValueError: Если файл не является валидным CSV
         """
         if not os.path.exists(file_path):
-            raise FileNotFoundError(f"Файл не найден: {file_path}")
+            raise FileNotFoundError(_("File not found: {path}").format(path=file_path))
 
         # Проверка, что это CSV файл
         if not file_path.lower().endswith('.csv'):
-            raise ValueError("Файл должен иметь расширение .csv")
+            raise ValueError(_("The file must have the .csv extension"))
 
         # Валидация файла
         is_valid, error_message = validate_csv_file(file_path)
         if not is_valid:
-            raise ValueError(f"Файл не является валидным CSV: {error_message}")
+            raise ValueError(_("The file is not a valid CSV: {reason}").format(reason=error_message))
 
         # Создание предпросмотра и подсчет карточек
         # preview_lines, _, _ = read_csv_preview(file_path, max_lines=self.settings.preview_lines)
@@ -166,7 +167,7 @@ class StackManager:
             with open(file_path, 'r', encoding=encoding) as file:
                 content = file.read()
         except Exception as e:
-            raise ValueError(f"Не удалось прочитать содержимое файла: {e}")
+            raise ValueError(_("Failed to read the file contents: {error}").format(error=e))
 
         # Создание новой стопки
         stack = StackInfo(
@@ -298,7 +299,7 @@ class StackManager:
         """
         stack = self.get_stack(stack_id)
         if not stack:
-            return ImportResult(success=False, message="Стопка не найдена")
+            return ImportResult(success=False, message=_("Stack not found"))
 
         # Проверяем наличие содержимого в объекте StackInfo
         content = stack.content
@@ -312,7 +313,7 @@ class StackManager:
         if deck_name is None:
             return ImportResult(
                 success=False,
-                message=f"Колода с ID {deck_id} не существует или была удалена"
+                message=_("Deck with ID {deck_id} does not exist or has been deleted").format(deck_id=deck_id)
             )
 
         # Создаем импортер и опции
@@ -393,7 +394,7 @@ class StackManager:
 
         if clipboard_content is None:
             logger.error("Не удалось получить данные из буфера обмена")
-            raise ValueError("Неизвестная ошибка при импорте из буфера обмена")
+            raise ValueError(_("Unknown error during import from the clipboard"))
 
         logger.debug(f"Получено содержимое из буфера обмена, длина: {len(clipboard_content)} символов")
         logger.debug(f"Первые 100 символов из буфера обмена: {clipboard_content[:100]}")
@@ -412,7 +413,7 @@ class StackManager:
                 logger.debug(f"Количество карточек в буфере обмена: {card_count}")
                 
                 logger.debug("Добавление стопки из временного файла")
-                stack_info = self.add_stack("(стопка из буфера обмена)", temp_file_path)
+                stack_info = self.add_stack(_("(stack from clipboard)"), temp_file_path)
                 logger.debug(f"Создана стопка: name={stack_info.name}, id={stack_info.id}, card_count={stack_info.card_count}")
 
         except Exception as e:

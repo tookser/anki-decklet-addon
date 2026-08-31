@@ -12,6 +12,7 @@ from aqt.qt import (
 
 from csv_stack_manager.stack_info import StackInfo
 from csv_stack_manager.stack_manager import StackManager
+from localization import _
 from ui.signals import Signals
 
 SIGNALS = Signals()
@@ -41,12 +42,12 @@ class StackPreviewWidget(QWidget):
         layout = QVBoxLayout(self)
 
         # Заголовок
-        self.title_label = QLabel("Предпросмотр стопки")
+        self.title_label = QLabel(_("Stack preview"))
         self.title_label.setStyleSheet("font-weight: bold; font-size: 12px;")
         layout.addWidget(self.title_label)
 
         # Информация о стопке
-        self.info_label = QLabel("Выберите стопку для просмотра")
+        self.info_label = QLabel(_("Select a stack to view"))
         self.info_label.setWordWrap(True)
         layout.addWidget(self.info_label)
 
@@ -59,7 +60,7 @@ class StackPreviewWidget(QWidget):
         # Предпросмотр содержимого
         self.preview_text = QTextEdit()
         self.preview_text.setReadOnly(True)
-        self.preview_text.setPlaceholderText("Предпросмотр содержимого стопки...")
+        self.preview_text.setPlaceholderText(_("Stack content preview..."))
         self.preview_text.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         layout.addWidget(self.preview_text)
 
@@ -73,21 +74,21 @@ class StackPreviewWidget(QWidget):
         self.stack = stack
 
         if not stack:
-            self.title_label.setText("Предпросмотр стопки")
-            self.info_label.setText("Выберите стопку для просмотра")
+            self.title_label.setText(_("Stack preview"))
+            self.info_label.setText(_("Select a stack to view"))
             self.preview_text.clear()
             return
 
         # Обновляем заголовок
-        self.title_label.setText(f"Предпросмотр: {stack.name}")
+        self.title_label.setText(_("Preview: {name}").format(name=stack.name))
 
         # Формируем информацию о стопке
-        info_text = f"Файл: {os.path.basename(stack.file_path)}\n"
-        info_text += f"Количество карточек: {stack.card_count}\n"
-        info_text += f"Дата добавления: {stack.added_date[:10]}"  # Только дата
+        info_text = _("File: {path}").format(path=os.path.basename(stack.file_path)) + "\n"
+        info_text += _("Number of cards: {count}").format(count=stack.card_count) + "\n"
+        info_text += _("Date added: {date}").format(date=stack.added_date[:10])  # Только дата
 
         if stack.last_used:
-            info_text += f"\nПоследнее использование: {stack.last_used[:10]}"
+            info_text += "\n" + _("Last used: {date}").format(date=stack.last_used[:10])
 
         self.info_label.setText(info_text)
 
@@ -95,7 +96,7 @@ class StackPreviewWidget(QWidget):
         if stack.preview:
             self.preview_text.setPlainText(stack.preview)
         else:
-            self.preview_text.setPlainText("Предпросмотр недоступен")
+            self.preview_text.setPlainText(_("Preview is not available"))
 
     def clear(self):
         """Очищает виджет."""
@@ -128,7 +129,7 @@ class StackListWidget(QWidget):
 
         # Заголовок - текст-заголовок, кнопка удаления
         header_layout = QHBoxLayout()
-        self.title_label = QLabel("Доступные стопки")
+        self.title_label = QLabel(_("Available stacks"))
         self.title_label.setStyleSheet("font-weight: bold; font-size: 12px;")
         header_layout.addWidget(self.title_label)
 
@@ -141,8 +142,8 @@ class StackListWidget(QWidget):
             self.delete_button.setIcon(delete_icon)
         except Exception:
             # Если не удалось, используем текст
-            self.delete_button.setText("Delete")
-        self.delete_button.setToolTip("Delete this stack")
+            self.delete_button.setText(_("Delete"))
+        self.delete_button.setToolTip(_("Delete this stack"))
         self.delete_button.setEnabled(False)
         header_layout.addWidget(self.delete_button)
 
@@ -155,7 +156,7 @@ class StackListWidget(QWidget):
         layout.addWidget(self.stacks_list)
 
         # Информация о количестве
-        self.count_label = QLabel("Всего стопок: 0")
+        self.count_label = QLabel(_("Total stacks: {count}").format(count=0))
         self.count_label.setStyleSheet("font-style: italic; color: gray;")
         layout.addWidget(self.count_label)
 
@@ -184,7 +185,7 @@ class StackListWidget(QWidget):
 
             # Добавляем количество карточек
             if stack.card_count:
-                item_text += f" ({stack.card_count} карточек)"
+                item_text += _(" ({count} cards)").format(count=stack.card_count)
 
             # Добавляем дату последнего использования
             if stack.last_used:
@@ -192,7 +193,7 @@ class StackListWidget(QWidget):
                 try:
                     from datetime import datetime
                     last_used_date = datetime.fromisoformat(stack.last_used).date()
-                    item_text += f"\nИспользована: {last_used_date.strftime('%d.%m.%Y')}"
+                    item_text += "\n" + _("Used: {date}").format(date=last_used_date.strftime('%d.%m.%Y'))
                 except:
                     pass
 
@@ -204,7 +205,7 @@ class StackListWidget(QWidget):
             self.stacks_list.addItem(item)
 
         # Обновляем счетчик
-        self.count_label.setText(f"Всего стопок: {len(stacks)}")
+        self.count_label.setText(_("Total stacks: {count}").format(count=len(stacks)))
 
         # Выбираем первый элемент, если есть, иначе деактивируем кнопку удаления
         if self.stacks_list.count() == 0:
@@ -287,7 +288,7 @@ class StackListWidget(QWidget):
         menu = QMenu(self)
 
         # Добавляем действие "Удалить стопку"
-        delete_action = menu.addAction("Удалить стопку")
+        delete_action = menu.addAction(_("Delete stack"))
 
         # Показываем меню и получаем выбранное действие
         action = menu.exec(self.stacks_list.mapToGlobal(position))
@@ -319,7 +320,7 @@ class StackInfoWidget(QWidget):
         layout = QVBoxLayout(self)
 
         # Заголовок
-        self.title_label = QLabel("Информация о стопке")
+        self.title_label = QLabel(_("Stack information"))
         self.title_label.setStyleSheet("font-weight: bold; font-size: 12px;")
         layout.addWidget(self.title_label)
 
@@ -339,33 +340,33 @@ class StackInfoWidget(QWidget):
         self.stack = stack
 
         if not stack:
-            self.title_label.setText("Информация о стопке")
+            self.title_label.setText(_("Stack information"))
             self.info_text.clear()
             return
 
         # Обновляем заголовок
-        self.title_label.setText(f"Информация: {stack.name}")
+        self.title_label.setText(_("Information: {name}").format(name=stack.name))
 
         # Формируем информацию о стопке
-        info_text = f"Название: {stack.name}\n"
-        info_text += f"Файл: {stack.file_path}\n"
-        info_text += f"Количество карточек: {stack.card_count}\n"
-        info_text += f"Дата добавления: {stack.added_date}\n"
+        info_text = _("Name: {name}").format(name=stack.name) + "\n"
+        info_text += _("File: {path}").format(path=stack.file_path) + "\n"
+        info_text += _("Number of cards: {count}").format(count=stack.card_count) + "\n"
+        info_text += _("Date added: {date}").format(date=stack.added_date) + "\n"
 
         if stack.last_used:
-            info_text += f"Дата последнего использования: {stack.last_used}\n"
+            info_text += _("Date last used: {date}").format(date=stack.last_used) + "\n"
 
         # Добавляем размер файла
         try:
             file_size = os.path.getsize(stack.file_path)
             if file_size < 1024:
-                size_str = f"{file_size} байт"
+                size_str = _("{count} bytes").format(count=file_size)
             elif file_size < 1024 * 1024:
-                size_str = f"{file_size / 1024:.1f} КБ"
+                size_str = _("{size} KB").format(size=f"{file_size / 1024:.1f}")
             else:
-                size_str = f"{file_size / (1024 * 1024):.1f} МБ"
+                size_str = _("{size} MB").format(size=f"{file_size / (1024 * 1024):.1f}")
 
-            info_text += f"Размер файла: {size_str}\n"
+            info_text += _("File size: {size}").format(size=size_str) + "\n"
         except:
             pass
 
@@ -401,7 +402,7 @@ class StackStatsWidget(QWidget):
         layout = QVBoxLayout(self)
 
         # Заголовок
-        self.title_label = QLabel("Статистика")
+        self.title_label = QLabel(_("Statistics"))
         self.title_label.setStyleSheet("font-weight: bold; font-size: 12px;")
         layout.addWidget(self.title_label)
 
@@ -429,23 +430,25 @@ class StackStatsWidget(QWidget):
             newest_stack = sorted_stacks[-1]
 
         # Формируем текст статистики
-        stats_text = f"Всего стопок: {total_stacks}\n"
-        stats_text += f"Всего карточек: {total_cards}\n"
+        stats_text = _("Total stacks: {count}").format(count=total_stacks) + "\n"
+        stats_text += _("Total cards: {count}").format(count=total_cards) + "\n"
 
         if oldest_stack:
             try:
                 from datetime import datetime
                 oldest_date = datetime.fromisoformat(oldest_stack.added_date).date()
-                stats_text += f"Самая старая: {oldest_stack.name} ({oldest_date.strftime('%d.%m.%Y')})\n"
+                stats_text += _("Oldest: {name} ({date})").format(
+                    name=oldest_stack.name, date=oldest_date.strftime('%d.%m.%Y')) + "\n"
             except:
-                stats_text += f"Самая старая: {oldest_stack.name}\n"
+                stats_text += _("Oldest: {name}").format(name=oldest_stack.name) + "\n"
 
         if newest_stack:
             try:
                 from datetime import datetime
                 newest_date = datetime.fromisoformat(newest_stack.added_date).date()
-                stats_text += f"Самая новая: {newest_stack.name} ({newest_date.strftime('%d.%m.%Y')})"
+                stats_text += _("Newest: {name} ({date})").format(
+                    name=newest_stack.name, date=newest_date.strftime('%d.%m.%Y'))
             except:
-                stats_text += f"Самая новая: {newest_stack.name}"
+                stats_text += _("Newest: {name}").format(name=newest_stack.name)
 
         self.stats_text.setPlainText(stats_text)
