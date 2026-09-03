@@ -8,18 +8,15 @@ subprocess.check_call(["pip3", "install", "--upgrade", "pip"])
 subprocess.check_call(["pip3", "install", "mypy", "aqt[qt6]"])
 ```
 
-Модель импорта:
+## User help draft
 
-Файл
-Разделитель полей
-Allow HTML in fields (да/нет)
+### Glossary:
 
-Note type
-Deck
-Existing notes (Duplicate/Update/...)
-Match Scope (?)
-Tag all notes
-Tag updated notes
+- **stack** - a `csv`/`tsv`/`dsv` file with data to import. Stack is stored in configuration. **Note:** "stack" is not an Anki deck.
+- **add stack** - add a stack to the list of stacks. No deck is modified.
+- **import stack** - use one of the stacks to import its data into a deck (the standard import dialog).
 
-Field mapping
-mapping поля/tags -> колонка (или None), колонки могут дублироваться
+### Why?
+
+So you can add data to an intermediate storage first, instead of importing it directly to a deck. This can be useful,
+for example, for studying foreign language word sets one by one.
