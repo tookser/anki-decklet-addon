@@ -9,7 +9,7 @@ from anki.utils import tmpdir
 sys.path.extend([os.path.dirname(__file__)])
 
 from config import Config
-
+Config().initialize_language()
 from logger_builder.logger_builder import get_logger
 
 # logging.basicConfig(
