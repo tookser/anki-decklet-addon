@@ -8,7 +8,13 @@ class Config:
 
     @classmethod
     def initialize_language(cls):
-        if lang.current_lang in cls.AVAILABLE_LANGUAGES:
-            cls.LANGUAGE = lang.current_lang[:2]  # TODO improve
+        if len(lang.current_lang) in [2, 5]:
+            current_lang = lang.current_lang[:2]
+        else:  # not 5/2 letters codes
+            cls.LANGUAGE = "en"
+            return
+
+        if current_lang in cls.AVAILABLE_LANGUAGES:
+            cls.LANGUAGE = current_lang  # TODO improve
         else:
             cls.LANGUAGE = "en"
