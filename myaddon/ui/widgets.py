@@ -20,87 +20,87 @@ SIGNALS = Signals()
 STACK_ID_ROLE: int = 1
 
 
-class StackPreviewWidget(QWidget):
-    """
-    Виджет для предпросмотра содержимого стопки.
-    """
-
-    def __init__(self, parent=None):
-        """
-        Инициализация виджета предпросмотра стопки.
-        
-        Args:
-            parent: Родительский виджет
-        """
-        super().__init__(parent)
-        self.stack = None
-        self.setup_ui()
-
-    def setup_ui(self):
-        """Настройка пользовательского интерфейса."""
-        # Основной layout
-        layout = QVBoxLayout(self)
-
-        # Заголовок
-        self.title_label = QLabel(_("Stack preview"))
-        self.title_label.setStyleSheet("font-weight: bold; font-size: 12px;")
-        layout.addWidget(self.title_label)
-
-        # Информация о стопке
-        self.info_label = QLabel(_("Select a stack to view"))
-        self.info_label.setWordWrap(True)
-        layout.addWidget(self.info_label)
-
-        # Разделитель
-        line = QFrame()
-        line.setFrameShape(QFrame.Shape.HLine)
-        line.setFrameShadow(QFrame.Shadow.Sunken)
-        layout.addWidget(line)
-
-        # Предпросмотр содержимого
-        self.preview_text = QTextEdit()
-        self.preview_text.setReadOnly(True)
-        self.preview_text.setPlaceholderText(_("Stack content preview..."))
-        self.preview_text.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        layout.addWidget(self.preview_text)
-
-    def set_stack(self, stack: Optional[StackInfo]):
-        """
-        Устанавливает стопку для предпросмотра.
-        
-        Args:
-            stack: Информация о стопке
-        """
-        self.stack = stack
-
-        if not stack:
-            self.title_label.setText(_("Stack preview"))
-            self.info_label.setText(_("Select a stack to view"))
-            self.preview_text.clear()
-            return
-
-        # Обновляем заголовок
-        self.title_label.setText(_("Preview: {name}").format(name=stack.name))
-
-        # Формируем информацию о стопке
-        info_text = _("File: {path}").format(path=os.path.basename(stack.file_path)) + "\n"
-        info_text += _("Number of cards: {count}").format(count=stack.card_count) + "\n"
-        info_text += _("Date added: {date}").format(date=stack.added_date[:10])  # Только дата
-
-        if stack.last_used:
-            info_text += "\n" + _("Last used: {date}").format(date=stack.last_used[:10])
-
-        self.info_label.setText(info_text)
-
-        # Отображаем предпросмотр содержимого
-        if stack.preview:
-            self.preview_text.setPlainText(stack.preview)
-        else:
-            self.preview_text.setPlainText(_("Preview is not available"))
-
-    def clear(self):
-        """Очищает виджет."""
-        self.set_stack(None)
+# class StackPreviewWidget(QWidget):
+#     """
+#     Виджет для предпросмотра содержимого стопки.
+#     """
+#
+#     def __init__(self, parent=None):
+#         """
+#         Инициализация виджета предпросмотра стопки.
+#
+#         Args:
+#             parent: Родительский виджет
+#         """
+#         super().__init__(parent)
+#         self.stack = None
+#         self.setup_ui()
+#
+#     def setup_ui(self):
+#         """Настройка пользовательского интерфейса."""
+#         # Основной layout
+#         layout = QVBoxLayout(self)
+#
+#         # Заголовок
+#         self.title_label = QLabel(_("Stack preview"))
+#         self.title_label.setStyleSheet("font-weight: bold; font-size: 12px;")
+#         layout.addWidget(self.title_label)
+#
+#         # Информация о стопке
+#         self.info_label = QLabel(_("Select a stack to view"))
+#         self.info_label.setWordWrap(True)
+#         layout.addWidget(self.info_label)
+#
+#         # Разделитель
+#         line = QFrame()
+#         line.setFrameShape(QFrame.Shape.HLine)
+#         line.setFrameShadow(QFrame.Shadow.Sunken)
+#         layout.addWidget(line)
+#
+#         # Предпросмотр содержимого
+#         self.preview_text = QTextEdit()
+#         self.preview_text.setReadOnly(True)
+#         self.preview_text.setPlaceholderText(_("Stack content preview..."))
+#         self.preview_text.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+#         layout.addWidget(self.preview_text)
+#
+#     def set_stack(self, stack: Optional[StackInfo]):
+#         """
+#         Устанавливает стопку для предпросмотра.
+#
+#         Args:
+#             stack: Информация о стопке
+#         """
+#         self.stack = stack
+#
+#         if not stack:
+#             self.title_label.setText(_("Stack preview"))
+#             self.info_label.setText(_("Select a stack to view"))
+#             self.preview_text.clear()
+#             return
+#
+#         # Обновляем заголовок
+#         self.title_label.setText(_("Preview: {name}").format(name=stack.name))
+#
+#         # Формируем информацию о стопке
+#         info_text = _("File: {path}").format(path=os.path.basename(stack.file_path)) + "\n"
+#         info_text += _("Number of cards: {count}").format(count=stack.card_count) + "\n"
+#         info_text += _("Date added: {date}").format(date=stack.added_date[:10])  # Только дата
+#
+#         if stack.last_used:
+#             info_text += "\n" + _("Last used: {date}").format(date=stack.last_used[:10])
+#
+#         self.info_label.setText(info_text)
+#
+#         # Отображаем предпросмотр содержимого
+#         if stack.preview:
+#             self.preview_text.setPlainText(stack.preview)
+#         else:
+#             self.preview_text.setPlainText(_("Preview is not available"))
+#
+#     def clear(self):
+#         """Очищает виджет."""
+#         self.set_stack(None)
 
 
 class StackListWidget(QWidget):
@@ -297,84 +297,95 @@ class StackListWidget(QWidget):
         if action == delete_action:
             SIGNALS.SIGNAL_STACK_DELETE_REQUESTED.emit(stack_id)
 
+class DefaultLabel(QLabel):
+    """Label with default text"""
+    def __init__(self, default_text=''):
+        super().__init__(default_text)
+        self.default_text = default_text
 
-class StackInfoWidget(QWidget):
-    """
-    Виджет для отображения детальной информации о стопке.
-    """
+    def set_default_text(self):
+        self.setText(self.default_text)
 
-    def __init__(self, parent=None):
-        """
-        Инициализация виджета информации о стопке.
-        
-        Args:
-            parent: Родительский виджет
-        """
-        super().__init__(parent)
-        self.stack = None
-        self.setup_ui()
-
-    def setup_ui(self):
-        """Настройка пользовательского интерфейса."""
-        # Основной layout
-        layout = QVBoxLayout(self)
-
-        # Заголовок
-        self.title_label = QLabel(_("Stack information"))
-        self.title_label.setStyleSheet("font-weight: bold; font-size: 12px;")
-        layout.addWidget(self.title_label)
-
-        # Информация о стопке
-        self.info_text = QTextEdit()
-        self.info_text.setReadOnly(True)
-        self.info_text.setMaximumHeight(150)
-        layout.addWidget(self.info_text)
-
-    def set_stack(self, stack: Optional[StackInfo]):
-        """
-        Устанавливает стопку для отображения информации.
-        
-        Args:
-            stack: Информация о стопке
-        """
-        self.stack = stack
-
-        if not stack:
-            self.title_label.setText(_("Stack information"))
-            self.info_text.clear()
-            return
-
-        # Обновляем заголовок
-        self.title_label.setText(_("Information: {name}").format(name=stack.name))
-
-        # Формируем информацию о стопке
-        info_text = _("Name: {name}").format(name=stack.name) + "\n"
-        info_text += _("File: {path}").format(path=stack.file_path) + "\n"
-        info_text += _("Number of cards: {count}").format(count=stack.card_count) + "\n"
-        info_text += _("Date added: {date}").format(date=stack.added_date) + "\n"
-
-        if stack.last_used:
-            info_text += _("Date last used: {date}").format(date=stack.last_used) + "\n"
-
-        # Добавляем размер файла
-        try:
-            file_size = os.path.getsize(stack.file_path)
-            if file_size < 1024:
-                size_str = _("{count} bytes").format(count=file_size)
-            elif file_size < 1024 * 1024:
-                size_str = _("{size} KB").format(size=f"{file_size / 1024:.1f}")
-            else:
-                size_str = _("{size} MB").format(size=f"{file_size / (1024 * 1024):.1f}")
-
-            info_text += _("File size: {size}").format(size=size_str) + "\n"
-        except:
-            pass
-
-        self.info_text.setPlainText(info_text)
-
-    def clear(self):
-        """Очищает виджет."""
-        self.set_stack(None)
+# class StackInfoWidget(QWidget):
+#     """
+#     Виджет для отображения детальной информации о стопке.
+#     """
+#
+#     def __init__(self, parent=None):
+#         """
+#         Инициализация виджета информации о стопке.
+#
+#         Args:
+#             parent: Родительский виджет
+#         """
+#         super().__init__(parent)
+#         self.stack = None
+#         self.setup_ui()
+#
+#     def setup_ui(self):
+#         """Настройка пользовательского интерфейса."""
+#         # Основной layout
+#         layout = QVBoxLayout(self)
+#
+#         # Заголовок
+#         self.title_label = QLabel(_("Stack information"))
+#         self.title_label.setStyleSheet("font-weight: bold; font-size: 12px;")
+#         layout.addWidget(self.title_label)
+#
+#         # Информация о стопке
+#         self.info_text = QTextEdit()
+#         self.info_text.setReadOnly(True)
+#         self.info_text.setMaximumHeight(150)
+#         layout.addWidget(self.info_text)
+#
+#     def set_stack(self, stack: Optional[StackInfo]):
+#         """
+#         Устанавливает стопку для отображения информации.
+#
+#         Args:
+#             stack: Информация о стопке
+#         """
+#         self.stack = stack
+#
+#         if not stack:
+#             self.title_label.setText(_("Stack information"))
+#             self.info_text.clear()
+#             return
+#
+#         # Обновляем заголовок
+#         self.title_label.setText(
+#             _("Stack: {name}").format(name=stack.name) + " " +
+#             _("({strings}) strings").format(strings=stack.card_count)  # TODO refactor
+#         )
+#
+#         # Формируем информацию о стопке
+#         # info_text = _("Name: {name}").format(name=stack.name) + "\n"
+#         # info_text += _("File: {path}").format(path=stack.file_path) + "\n"
+#         # info_text += _("Number of cards: {count}").format(count=stack.card_count) + "\n"
+#         info_text = _("Added: {date}").format(date=stack.added_date_iso) + "\n"
+#
+#         # if stack.last_used:
+#         #     info_text += _("Date last used: {date}").format(date=stack.last_used) + "\n"
+#
+#         # file size
+#         # try:
+#         #     file_size = os.path.getsize(stack.file_path)
+#         #     if file_size < 1024:
+#         #         size_str = _("{count} bytes").format(count=file_size)
+#         #     elif file_size < 1024 * 1024:
+#         #         size_str = _("{size} KB").format(size=f"{file_size / 1024:.1f}")
+#         #     else:
+#         #         size_str = _("{size} MB").format(size=f"{file_size / (1024 * 1024):.1f}")
+#         #
+#         #     info_text += _("File size: {size}").format(size=size_str) + "\n"
+#         # except:
+#         #     pass
+#
+#         self.info_text.setPlainText(info_text)
+#
+#     def clear(self):
+#         """Очищает виджет."""
+#         self.set_stack(None)
 
 
 # what is it

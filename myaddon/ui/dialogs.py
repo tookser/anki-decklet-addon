@@ -17,7 +17,7 @@ from csv_stack_manager import AddonSettings
 from csv_stack_manager.stack_manager import StackManager
 from localization import _
 from ui.signals import Signals
-from ui.widgets import StackListWidget
+from ui.widgets import StackListWidget, DefaultLabel
 from utils.file_utils import read_csv_preview, validate_csv_file
 
 SIGNALS = Signals()
@@ -266,7 +266,7 @@ class AddStackFromTextEditDialog(QDialog):
         return self.name_edit.text()
 
 
-class SelectStackDialog(QDialog):
+class ImportStackDialog(QDialog):
     """
     Dialog to select existing stack
     """
@@ -302,8 +302,8 @@ class SelectStackDialog(QDialog):
         left_widget = QFrame()
         left_layout = QVBoxLayout(left_widget)
 
-        stacks_label = QLabel(_("Available stacks:"))
-        left_layout.addWidget(stacks_label)
+        self.stacks_label = QLabel(_("Available stacks:"))
+        left_layout.addWidget(self.stacks_label)
 
         self.stacks_list_widget = StackListWidget(self.stack_manager, self)
         left_layout.addWidget(self.stacks_list_widget)
@@ -312,8 +312,8 @@ class SelectStackDialog(QDialog):
         right_widget = QFrame()
         right_layout = QVBoxLayout(right_widget)
 
-        preview_label = QLabel(_("Preview:"))
-        right_layout.addWidget(preview_label)
+        self.preview_label = DefaultLabel(_("Preview:"))
+        right_layout.addWidget(self.preview_label)
 
         self.preview_text = QTextEdit()
         self.preview_text.setReadOnly(True)
@@ -387,20 +387,28 @@ class SelectStackDialog(QDialog):
         # Обновляем предпросмотр
         stack = self.stack_manager.get_stack(self.selected_stack_id) if self.selected_stack_id else None
         if stack:
-            preview_text = _("Name: {name}").format(name=stack.name) + "\n"
-            preview_text += _("File path: {path}").format(path=stack.file_path) + "\n"
-            preview_text += _("Number of cards: {count}").format(count=stack.card_count) + "\n"
-            preview_text += _("Date added: {date}").format(date=stack.added_date) + "\n"
+            self.preview_label.setText(
+                _('Stack "{name}"').format(name=stack.name) + ' ' +
+                _("({lines} lines)").format(lines=stack.card_count) + ' ' +
+                # str(stack.added_date_date)
+                stack.added_date_date.strftime("%Y-%m-%d %H:%M")
+            )
+            # preview_text = _("Name: {name}").format(name=stack.name) + "\n"
+            # preview_text += _("File path: {path}").format(path=stack.file_path) + "\n"
+            # preview_text += _("Number of cards: {count}").format(count=stack.card_count) + "\n"
+            preview_text = ''
+            # preview_text += _("Date added: {date}").format(date=stack.added_date) + "\n"
 
             if stack.last_used:
                 preview_text += _("Date last used: {date}").format(date=stack.last_used) + "\n"
+                preview_text += '==='
 
-            preview_text += "\n--- " + _("Content preview") + " ---\n\n"
-            preview_text += stack.preview
+            preview_text += stack.content
 
             self.preview_text.setPlainText(preview_text)
             self.import_button.setEnabled(True)
         else:
+            self.preview_label.set_default_text()
             self.preview_text.clear()
             self.import_button.setEnabled(False)
 
@@ -457,6 +465,7 @@ class SelectStackDialog(QDialog):
 
         # Сбрасываем выбор
         self.selected_stack_id = None
+        self.preview_label.set_default_text()
         self.preview_text.clear()
         self.import_button.setEnabled(False)
 

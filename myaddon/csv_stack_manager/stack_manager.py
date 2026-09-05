@@ -1,9 +1,11 @@
 """
 Менеджер стопок CSV для дополнения Anki.
 """
+import datetime
 import random
 import os
 import tempfile
+import uuid
 from typing import List, Optional, Dict, Any
 
 from anki.utils import tmpfile
@@ -171,10 +173,13 @@ class StackManager:
 
         # Создание новой стопки
         stack = StackInfo(
+            id=str(uuid.uuid4()),
             name=name,
             file_path=file_path,
             content=content,
-            card_count=card_count
+            card_count=card_count,
+            added_date=datetime.datetime.now().isoformat(),
+            added_date_date=datetime.datetime.now(),
         )
 
         # Добавление в список и сохранение

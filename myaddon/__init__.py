@@ -26,7 +26,7 @@ from aqt.utils import showInfo, showWarning
 from aqt.qt import *
 # Импорты компонентов дополнения
 from csv_stack_manager import StackManager
-from ui import AddStackDialog, SelectStackDialog, SettingsDialog, AddStackFromTextEditDialog
+from ui import AddStackDialog, ImportStackDialog, SettingsDialog, AddStackFromTextEditDialog
 from debug_commands import alert_all_decks, create_decks
 from localization import _
 
@@ -123,7 +123,7 @@ def select_and_import_stack() -> None:
             showWarning(_("No stacks available. Add a stack first using the 'Add stack from .csv file...' menu"))
             return
 
-        dialog = SelectStackDialog(stack_manager, mw)
+        dialog = ImportStackDialog(stack_manager, mw)
         if dialog.exec() == QDialog.DialogCode.Accepted:
             stack_id, deck_id, delete_after_import = dialog.get_selected_data()
             stack = stack_manager.get_stack(stack_id)
