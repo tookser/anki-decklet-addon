@@ -23,6 +23,8 @@ from utils.ui_utils import set_dialog_size
 
 SIGNALS = Signals()
 
+BIG_DIALOG_SIZE = (1000, 700)
+SMALL_DIALOG_SIZE = (800, 600)
 
 class AddStackDialog(QDialog):
     """
@@ -46,7 +48,7 @@ class AddStackDialog(QDialog):
     def setup_ui(self, *, parent: QWidget):
         """Настройка пользовательского интерфейса."""
         self.setWindowTitle(_("Add CSV stack"))
-        set_dialog_size(self, parent=parent)
+        set_dialog_size(self, parent=parent, initial_size=SMALL_DIALOG_SIZE)
         # self.setMinimumSize(600, 400)
         self.setModal(True)
 
@@ -196,7 +198,7 @@ class AddStackFromTextEditDialog(QDialog):
     def setup_ui(self, parent: QWidget):
         """Настройка пользовательского интерфейса."""
         self.setWindowTitle(_("Enter a stack in the text field"))
-        set_dialog_size(self, parent=parent)
+        set_dialog_size(self, parent=parent, initial_size=SMALL_DIALOG_SIZE)
         self.setModal(True)
 
         # Основной layout
@@ -292,7 +294,7 @@ class ImportStackDialog(QDialog):
         """Настройка пользовательского интерфейса."""
         self.setWindowTitle(_("Select stack to import"))
         # self.setMinimumSize(1000, 600)
-        set_dialog_size(self, parent=parent)
+        set_dialog_size(self, parent=parent, initial_size=BIG_DIALOG_SIZE)
         self.setModal(True)
 
         # Основной layout
@@ -509,7 +511,7 @@ class SettingsDialog(QDialog):
     def setup_ui(self, parent: QWidget):
         """Настройка пользовательского интерфейса."""
         self.setWindowTitle(_("CSV stack manager settings"))
-        set_dialog_size(self, parent=parent)
+        set_dialog_size(self, parent=parent, initial_size=SMALL_DIALOG_SIZE)
         # self.setMinimumSize(500, 300)
         self.setModal(True)
 

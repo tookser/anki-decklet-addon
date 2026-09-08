@@ -5,9 +5,11 @@ from aqt.qt import QGuiApplication, QWidget
 
 def set_dialog_size(dialog,
                     parent: QWidget,
-                    width: Optional[float] = 0.8, height: Optional[float] = 0.8,
-                    initial_size: Tuple[int, int] = (600, 400)) -> None:
-    """set screen-specific dialog size"""
+                    initial_size: Tuple[int, int],
+                    width: Optional[float] = 0.8, height: Optional[float] = 0.8) -> None:
+    """set screen-specific dialog size
+
+    It"""
     if width is None:
         width = 0.8
     if height is None:
@@ -32,3 +34,9 @@ def set_dialog_size(dialog,
         dialog_rect.moveCenter(parent_rect.center())
 
         dialog.move(dialog_rect.topLeft())
+    else:
+        dialog.setMaximumSize(
+            800,
+            600
+        )
+        dialog.resize(800, 600)
