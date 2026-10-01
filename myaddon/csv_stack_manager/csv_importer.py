@@ -16,7 +16,7 @@ from aqt.qt import QApplication
 
 from logger_builder import get_logger
 from localization import _
-from utils.file_utils import detect_encoding, detect_delimiter, detect_delimiter_from_content, read_csv_preview, count_csv_rows
+from utils.file_utils import detect_encoding, detect_delimiter, read_csv_preview
 from utils.validation import CSVValidator, ValidationResult
 from csv_stack_manager.settings_manager import SettingsManager
 
@@ -164,15 +164,6 @@ class CSVImporter:
             #     response = self.collection.import_csv(request)
             # else:
             # Работаем с переданным содержимым
-            # Определяем разделитель, если он не указан
-
-            # Валидируем содержимое
-            validation_result = self.validator.validate_content(content)
-            if not validation_result.is_valid:
-                result.message = _("CSV content validation error")
-                result.errors = validation_result.errors
-                return result
-
             # Создаем временный файл для импорта
             with tempfile.NamedTemporaryFile(mode='w', suffix='.csv', delete=False, encoding='utf-8') as temp_file:
                 temp_file.write(content)
@@ -347,9 +338,9 @@ def get_clipboard() -> Optional[str]:
         logger.debug("Валидация содержимого буфера обмена как CSV")
         validator = CSVValidator()
         validation_result = validator.validate_content(clipboard_text)
-        
+
         if not validation_result.is_valid:
-            error_message = "Данные в буфере обмена не являются корректными CSV-данными"
+            error_message = _("The clipboard data is not valid CSV")
             if validation_result.errors:
                 error_message += f": {validation_result.errors[0]}"
             logger.error(f"Ошибка валидации: {error_message}")

@@ -3,6 +3,7 @@
 """
 import os.path
 import sys
+from typing import Optional, List
 
 from anki.utils import tmpdir
 
@@ -57,6 +58,14 @@ def add_separator() -> None:
     mw.form.menuTools.addSeparator()
 
 
+def show_stack_creation_warnings(warnings: Optional[List[str]]) -> None:
+    """
+    Показывает предупреждения валидации, возникшие при создании стопки.
+    """
+    if warnings:
+        showWarning(_("Warnings") + ":\n" + "\n".join(warnings))
+
+
 def add_stack() -> None:
     """
     Открывает диалоговое окно для добавления новой стопки CSV.
@@ -72,8 +81,10 @@ def add_stack() -> None:
             name, file_path = dialog.get_stack_data()
 
             try:
-                stack = stack_manager.add_stack(name, file_path)
+                stack_decorated = stack_manager.add_stack(name, file_path)
+                stack, warnings = stack_decorated.stack_info, stack_decorated.warnings
                 showInfo(_("Stack '{name}' has been added successfully").format(name=stack.name))
+                show_stack_creation_warnings(warnings)
             except Exception as e:
                 showWarning(_("Error adding stack: {error}").format(error=e))
                 logger.error(f"Ошибка при добавлении стопки: {e}")
@@ -98,8 +109,10 @@ def add_stack_from_window() -> None:
             name = dialog.get_name()
             text = dialog.get_text()
             try:
-                stack = stack_manager.add_stack_from_text(name=name, text=text)
+                stack_decorated = stack_manager.add_stack_from_text(name=name, text=text)
+                stack, warnings = stack_decorated.stack_info, stack_decorated.warnings
                 showInfo(_("Stack '{name}' has been added successfully").format(name=stack.name))
+                show_stack_creation_warnings(warnings)
             except Exception as e:
                 showWarning(_("Error adding stack: {error}").format(error=e))
                 logger.error(f"Ошибка при добавлении стопки: {e}")
@@ -254,13 +267,15 @@ def add_stack_from_clipboard() -> None:
 
         logger.debug("StackManager успешно инициализирован, вызываем add_stack_from_clipboard")
         try:
-            stack = stack_manager.add_stack_from_clipboard()
+            stack_decorated = stack_manager.add_stack_from_clipboard()
+            stack, warnings = stack_decorated.stack_info, stack_decorated.warnings
             logger.debug(
                 f"Получена стопка из буфера обмена: name={stack.name}, id={stack.id}, card_count={stack.card_count}")
             showInfo(
                 _("Stack '{name}' has been added successfully").format(name=stack.name)
                 + "\n" + _("Number of cards: {count}").format(count=stack.card_count)
             )
+            show_stack_creation_warnings(warnings)
             logger.info(f"Добавлена стопка из буфера обмена: {stack.name}, карточек: {stack.card_count}")
         except Exception as e:
             logger.exception(f"Исключение при добавлении стопки из буфера обмена: {e}", exc_info=True)
@@ -297,20 +312,22 @@ try:
     initialize_components()
     logger.info('after initialize components')
 
-    # Добавление пунктов меню
+    if mw is not None:
+        # Добавление пунктов меню
 
-    add_separator()
-    add_menu(_("Add stack from .csv file..."), add_stack)
-    add_menu(_("Add stack from clipboard"), add_stack_from_clipboard)
-    add_menu(_("Add stack from text input..."), add_stack_from_window)
-    add_menu(_("Import stack to deck..."), select_and_import_stack)
-    add_menu(_("Import random stack to deck"), import_random_stack)
-    add_menu(_("AnkiDecksUnpacker Settings..."), show_settings)
+        add_separator()
+        add_menu(_("Add stack from .csv file..."), add_stack)
+        add_menu(_("Add stack from clipboard"), add_stack_from_clipboard)
+        add_menu(_("Add stack from text input..."), add_stack_from_window)
+        add_menu(_("Import stack to deck..."), select_and_import_stack)
+        add_menu(_("Import random stack to deck"), import_random_stack)
+        add_menu(_("AnkiDecksUnpacker Settings..."), show_settings)
 
-    add_separator()
-    add_menu(_("Debug: deck stats"), alert_all_decks)
-    add_menu(_("Debug: create debug stacks"), create_decks)
-
+        add_separator()
+        add_menu(_("Debug: deck stats"), alert_all_decks)
+        add_menu(_("Debug: create debug stacks"), create_decks)
+    else:
+        raise Exception("MW was not initialized")
     logger.info("Менеджер стопок CSV успешно загружен")
 except Exception as e:
     logger.error(f"Ошибка при загрузке менеджера стопок CSV: {e}")

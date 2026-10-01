@@ -472,3 +472,24 @@ msgstr "Ошибка валидации CSV файла"
 
 msgid "Error validating the CSV file: {error}"
 msgstr "Ошибка при валидации CSV файла: {error}"
+
+msgid "The data is not valid text (unsupported encoding or binary data)"
+msgstr "Данные не являются корректным текстом (неподдерживаемая кодировка или бинарные данные)"
+
+msgid "The text contains control characters"
+msgstr "Текст содержит управляющие символы"
+
+msgid "Warning: rows {rows} have a different number of columns than the first row"
+msgstr "Внимание: в строках {rows} число колонок отличается от первой строки"
+
+msgid "Warning: empty cells in rows {rows}"
+msgstr "Внимание: пустые ячейки в строках {rows}"
+
+msgid "Warning: the separator was not detected, ',' assumed. If this is plain text, the import will be incorrect"
+msgstr "Внимание: разделитель не определён, предполагается \",\". Если это просто текст, импорт будет некорректным"
+
+msgid "Warnings"
+msgstr "Предупреждения"
+
+msgid "The clipboard data is not valid CSV"
+msgstr "Данные в буфере обмена не являются корректными CSV-данными"

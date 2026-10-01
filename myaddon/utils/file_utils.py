@@ -1,73 +1,143 @@
 """
 Утилиты для работы с файлами CSV.
 """
+import codecs
 import csv
+import re
 from typing import Tuple, Optional, List
+
+import chardet
+
 from localization import _
 from logger_builder.logger_builder import get_logger
 
 logger = get_logger("file_utils")
 
-def detect_encoding(file_path: str) -> str:
+_ENCODING_SNIFF_SIZE = 65536
+_SHORT_CONTENT_LENGTH = 2000
+_MAX_SNIFF_LINES = 20
+_SNIFF_DELIMITERS = ',;\t|'
+
+_CONTROL_CHARS_RE = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f]')
+
+_BOM_ENCODINGS = (
+    (codecs.BOM_UTF32_LE, "utf-32"),
+    (codecs.BOM_UTF32_BE, "utf-32"),
+    (codecs.BOM_UTF16_LE, "utf-16"),
+    (codecs.BOM_UTF16_BE, "utf-16"),
+    (codecs.BOM_UTF8, "utf-8-sig"),
+)
+
+
+def detect_encoding_from_bytes(raw: bytes) -> Optional[str]:
     """
-    Определяет кодировку файла.
-    
+    Определяет кодировку по байтам содержимого.
+
+    Порядок: BOM → utf-8 (strict) → chardet с проверкой strict-декодирования
+    и отсутствия контрольных символов в результате.
+
+    Args:
+        raw: Байты содержимого
+
+    Returns:
+        Кодировка (например, 'utf-8', 'windows-1251') или None,
+        если данные не являются декодируемым текстом
+    """
+    candidates: List[str] = []
+    for bom, encoding in _BOM_ENCODINGS:
+        if raw.startswith(bom):
+            candidates.append(encoding)
+            break
+    candidates.append("utf-8")
+
+    for encoding in candidates:
+        try:
+            raw.decode(encoding)
+            return encoding
+        except (UnicodeDecodeError, LookupError):
+            continue
+
+    detected = chardet.detect(raw).get("encoding")
+    if detected:
+        try:
+            text = raw.decode(detected)
+        except (UnicodeDecodeError, LookupError):
+            return None
+        if _CONTROL_CHARS_RE.search(text) is None:
+            return detected
+    return None
+
+
+def detect_encoding(file_path: str) -> Optional[str]:
+    """
+    Определяет кодировку файла по первым 64 КБ.
+
     Args:
         file_path: Путь к файлу
-        
+
     Returns:
-        Кодировка файла (например, 'utf-8', 'cp1251')
+        Кодировка или None, если определить не удалось
     """
     try:
         with open(file_path, 'rb') as file:
-            # raw_data = file.read(10240)  # Читаем первые 10 КБ
-            # result = chardet.detect(raw_data)
-            # return result['encoding'] or 'utf-8'
-            return 'utf-8'
+            raw = file.read(_ENCODING_SNIFF_SIZE)
+        return detect_encoding_from_bytes(raw)
     except Exception:
-        # В случае ошибки возвращаем кодировку по умолчанию
-        return 'utf-8'
+        logger.warning(f"Не удалось определить кодировку файла: {file_path}")
+        return None
 
 
 def detect_delimiter(file_path: str, encoding: Optional[str] = None) -> str:
     """
     Определяет разделитель в CSV файле.
-    
+
     Args:
         file_path: Путь к файлу
         encoding: Кодировка файла (если None, будет определена автоматически)
-        
+
     Returns:
-        Разделитель (например, ',', ';', '\t')
+        Разделитель (например, ',', ';', '\t'); ',' если определить не удалось
     """
     if encoding is None:
-        encoding = detect_encoding(file_path)
+        encoding = detect_encoding(file_path) or 'utf-8'
 
     with open(file_path, 'r', encoding=encoding) as file:
-        # Читаем небольшую часть файла для анализа
         sample = file.read(1024)
-        # file.seek(0)
 
-        return detect_delimiter_from_content(sample)
+    return detect_delimiter_from_content(sample) or ','
 
 
-def detect_delimiter_from_content(content: str) -> str:
+def detect_delimiter_from_content(content: str) -> Optional[str]:
     """
     Определяет разделитель в CSV содержимом.
-    
+
+    Сниффает строки по отдельности: первые ~20 непустых строк для длинного
+    содержимого или все строки, если оно короче 2000 символов. Разделитель
+    возвращается, только если все успешные сниффы согласованы и их хотя бы один.
+
     Args:
         content: Содержимое CSV в виде строки
-        
+
     Returns:
-        Разделитель (например, ',', ';', '\t')
+        Разделитель (например, ',', ';', '\t') или None, если разделитель не определён
     """
-    try:
-        # Пытаемся определить диалект CSV
-        dialect = csv.Sniffer().sniff(content, delimiters=',;\t|')
-        return dialect.delimiter
-    except csv.Error as e:
-        # Если не удалось определить разделитель, используем запятую по умолчанию
-        return ','
+    lines = content.splitlines()
+    if len(content) >= _SHORT_CONTENT_LENGTH:
+        lines = [line for line in lines if line.strip()][:_MAX_SNIFF_LINES]
+
+    delimiters: List[str] = []
+    for line in lines:
+        if not line.strip():
+            continue
+        try:
+            dialect = csv.Sniffer().sniff(line, delimiters=_SNIFF_DELIMITERS)
+        except csv.Error:
+            continue
+        delimiters.append(dialect.delimiter)
+
+    if delimiters and len(set(delimiters)) == 1:
+        return delimiters[0]
+    return None
 
 
 def read_csv_preview(file_path: str, max_lines: Optional[int] = None, encoding: Optional[str] = None, delimiter: Optional[str] = None) -> List[str]:
@@ -81,10 +151,10 @@ def read_csv_preview(file_path: str, max_lines: Optional[int] = None, encoding: 
         delimiter: Разделитель (если None, будет определен автоматически)
         
     Returns:
-        Кортеж (список строк превью, кодировка, разделитель)
+        Список строк превью
     """
     if encoding is None:
-        encoding = detect_encoding(file_path)
+        encoding = detect_encoding(file_path) or 'utf-8'
     
     if delimiter is None:
         delimiter = detect_delimiter(file_path)
@@ -101,8 +171,6 @@ def read_csv_preview(file_path: str, max_lines: Optional[int] = None, encoding: 
                 preview_lines.append("\t".join(row))
                 
     except Exception as e:
-        # Если не удалось прочитать файл с определенными параметрами,
-        # пробуем с кодировкой по умолчанию
         try:
             with open(file_path, 'r', encoding='utf-8') as file:
                 reader = csv.reader(file)
@@ -133,7 +201,7 @@ def count_csv_rows(file_path: str, encoding: Optional[str] = None, delimiter: Op
     logger.debug(f"Начало подсчета строк в файле: {file_path}")
     
     if encoding is None:
-        encoding = detect_encoding(file_path)
+        encoding = detect_encoding(file_path) or 'utf-8'
         logger.debug(f"Определена кодировка файла: {encoding}")
     
     if delimiter is None:
@@ -151,8 +219,6 @@ def count_csv_rows(file_path: str, encoding: Optional[str] = None, delimiter: Op
         logger.debug(f"Успешно подсчитано строк: {row_count}")
     except Exception as e:
         logger.warning(f"Не удалось прочитать файл с кодировкой {encoding}: {e}")
-        # Если не удалось прочитать файл с определенными параметрами,
-        # пробуем с кодировкой по умолчанию
         try:
             logger.debug("Попытка чтения файла с кодировкой по умолчанию (utf-8)")
             with open(file_path, 'r', encoding='utf-8') as file:
@@ -177,20 +243,16 @@ def validate_csv_file(file_path: str) -> Tuple[bool, str]:
     Returns:
         Кортеж (валиден ли файл, сообщение об ошибке)
     """
-    # TODO убрать это
     try:
-        # Импортируем и используем базовую валидацию из validation.py
         from utils.validation import CSVValidator
-        
+
         validator = CSVValidator()
-        result = validator.validate_file_basic(file_path)
-        
+        result = validator.validate_file(file_path)
+
         if result.is_valid:
             return True, ""
-        else:
-            # Возвращаем первую ошибку, если она есть
-            error_msg = result.errors[0] if result.errors else _("CSV file validation error")
-            return False, error_msg
-            
+        error_msg = result.errors[0] if result.errors else _("CSV file validation error")
+        return False, error_msg
+
     except Exception as e:
         return False, _("Error validating the CSV file: {error}").format(error=e)
