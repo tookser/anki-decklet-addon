@@ -233,6 +233,9 @@ msgstr "Введите стопку в текстовое поле"
 msgid "Input field"
 msgstr "Поле ввода"
 
+msgid "Anonymous stack"
+msgstr "Стопка без имени"
+
 # Dialogs (SelectStackDialog)
 
 msgid "Select stack to import"
