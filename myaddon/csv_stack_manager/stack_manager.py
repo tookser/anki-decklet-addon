@@ -20,6 +20,7 @@ from localization import _
 from utils.file_utils import count_csv_rows, detect_encoding
 from utils.validation import CSVValidator
 from logger_builder.logger_builder import get_logger
+from config import Config
 
 logger = get_logger("stack_manager")
 
@@ -192,7 +193,7 @@ class StackManager:
         """
 
         temp_file_name: str = tmpfile(suffix='stacklet_from_text.csv')
-        with open(temp_file_name, 'w') as file:
+        with open(temp_file_name, 'w', encoding=Config().INTERNAL_ENCODING) as file:
             file.write(text)
         return self.add_stack(name, temp_file_name)
 

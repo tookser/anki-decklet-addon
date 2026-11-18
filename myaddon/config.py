@@ -5,6 +5,7 @@ class Config:
     DEBUG = False
     LANGUAGE = "en"
     AVAILABLE_LANGUAGES = ["ru", "ru_RU", "en", "en_US", "en_UK"]
+    INTERNAL_ENCODING = 'utf-8'  # encoding for internal files
 
     @classmethod
     def initialize_language(cls):

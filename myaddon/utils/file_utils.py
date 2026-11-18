@@ -6,7 +6,7 @@ import csv
 import re
 from typing import Tuple, Optional, List
 
-import chardet
+# import chardet
 
 from localization import _
 from logger_builder.logger_builder import get_logger
@@ -31,41 +31,15 @@ _BOM_ENCODINGS = (
 
 def detect_encoding_from_bytes(raw: bytes) -> Optional[str]:
     """
-    Определяет кодировку по байтам содержимого.
-
-    Порядок: BOM → utf-8 (strict) → chardet с проверкой strict-декодирования
-    и отсутствия контрольных символов в результате.
+    STUB! Determine encoding
 
     Args:
-        raw: Байты содержимого
+        raw: bytes of content
 
     Returns:
-        Кодировка (например, 'utf-8', 'windows-1251') или None,
-        если данные не являются декодируемым текстом
+        None if can't determine
     """
-    candidates: List[str] = []
-    for bom, encoding in _BOM_ENCODINGS:
-        if raw.startswith(bom):
-            candidates.append(encoding)
-            break
-    candidates.append("utf-8")
-
-    for encoding in candidates:
-        try:
-            raw.decode(encoding)
-            return encoding
-        except (UnicodeDecodeError, LookupError):
-            continue
-
-    detected = chardet.detect(raw).get("encoding")
-    if detected:
-        try:
-            text = raw.decode(detected)
-        except (UnicodeDecodeError, LookupError):
-            return None
-        if _CONTROL_CHARS_RE.search(text) is None:
-            return detected
-    return None
+    return 'utf-8'  # TODO better encoding stuff
 
 
 def detect_encoding(file_path: str) -> Optional[str]:

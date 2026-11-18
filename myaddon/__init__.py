@@ -142,7 +142,7 @@ def select_and_import_stack() -> None:
             stack = stack_manager.get_stack(stack_id)
             temp_file_name: str = os.path.join(tmpdir(), 'temp_csv.csv')
             if stack:
-                with open(temp_file_name, 'w') as f:
+                with open(temp_file_name, 'w', encoding=Config().INTERNAL_ENCODING) as f:
                     f.write(stack.content)
                     if Config().DEBUG:
                         showInfo(f"stack.content {stack.content}")
