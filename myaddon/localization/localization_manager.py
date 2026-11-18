@@ -3,10 +3,9 @@ from pathlib import Path
 
 from config import Config
 
-# Путь к папке locales
 LOCALES_DIR = Path(__file__).parent.parent / "locales"
 print(LOCALES_DIR)
-DOMAIN = "messages"  # Имя вашего .mo файла (без расширения)
+DOMAIN = "messages"  # file .mo (no extension)
 
 class Translator:
     def __init__(self, lang='ru'):
@@ -25,13 +24,12 @@ class Translator:
 _translator = Translator()
 _translator.set_lang(Config().LANGUAGE)
 
-#
 _ = _translator.translator.gettext
 _n = _translator.translator.ngettext
 if __name__ == '__main__':
     # 1. gettext
     print(_("Hello world!"))  # Выведет: Привет, Мир!
-    assert _("Hello world!") == "Привет, Мир!"
+    assert _("Hello world!") == "Привет, Мир!"  # works when ru set in config
 
     for count in [1, 2, 5]:
         text = _n(
