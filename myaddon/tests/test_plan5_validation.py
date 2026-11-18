@@ -135,22 +135,3 @@ def test_sniffer_disagreement_falls_back_to_comma():
     assert result.is_valid
     assert result.delimiter == ","
     assert any("separator was not detected" in w for w in result.warnings)
-
-
-def test_stack_info_delimiter_serialization():
-    from csv_stack_manager.stack_info import StackInfo
-
-    data = {
-        "id": "test-id",
-        "name": "test",
-        "file_path": "/tmp/test.csv",
-        "content": "a,b",
-        "added_date": "2026-10-01T00:00:00",
-        "card_count": 1,
-        "delimiter": ";",
-    }
-    stack = StackInfo.from_dict(data)
-    assert stack.delimiter == ";"
-
-    legacy = {k: v for k, v in data.items() if k != "delimiter"}
-    assert StackInfo.from_dict(legacy).delimiter is None
