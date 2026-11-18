@@ -71,3 +71,4 @@
 - [x] двойной клик в списке стопок - переход к диалогу импорта
 - [x] если не ввести название стопки, будет Anonymous stack
 - [x] better encoding stuff for compatibility with Windows
+- [x] создана папка user_files
