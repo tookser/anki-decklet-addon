@@ -267,7 +267,7 @@ class AddStackFromTextEditDialog(QDialog):
         return self.input_text.toPlainText()
 
     def get_name(self) -> str:
-        return self.name_edit.text()
+        return self.name_edit.text().strip() or _("Anonymous stack")
 
 
 class ImportStackDialog(QDialog):
@@ -367,6 +367,7 @@ class ImportStackDialog(QDialog):
         SIGNALS.SIGNAL_STACK_LIST_CHANGED.connect(self.on_delete_stack)
         self.import_button.clicked.connect(self.accept)
         self.cancel_button.clicked.connect(self.reject)
+        self.stacks_list_widget.stacks_list.itemDoubleClicked.connect(self.accept)
 
     def load_stacks(self):
         """Загружает список стопок."""
