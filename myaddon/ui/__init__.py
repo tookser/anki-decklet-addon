@@ -6,8 +6,9 @@
 from .dialogs import (
     AddStackDialog,
     ImportStackDialog,
-    SettingsDialog, AddStackFromTextEditDialog
+    AddStackFromTextEditDialog
 )
+from .settings_dialog import SettingsDialog
 
 # Импортируем виджеты
 from .widgets import (

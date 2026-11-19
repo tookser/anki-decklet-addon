@@ -217,3 +217,7 @@ __marimo__/
 
 
 .cursor/
+
+
+# Anki Addon specific
+meta.json

@@ -112,6 +112,9 @@ msgstr "Ошибка при открытии диалога добавления
 msgid "Error opening the add stack from text input dialog: {error}"
 msgstr "Ошибка при открытии диалога добавления стопки из окна: {error}"
 
+msgid "No deck ID provided"
+msgstr "Не был указан deck ID"
+
 #msgid "Stack from text input"
 #msgstr "Стопка из окна"
 
@@ -299,6 +302,9 @@ msgstr "Не удалось сохранить настройки"
 
 msgid "Error saving settings: {error}"
 msgstr "Ошибка при сохранении настроек: {error}"
+
+msgid "Debug mode"
+msgstr "Режим отладки"
 
 # Widgets (StackPreviewWidget)
 

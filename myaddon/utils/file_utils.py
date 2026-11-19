@@ -120,7 +120,7 @@ def read_csv_preview(file_path: str, max_lines: Optional[int] = None, encoding: 
     
     Args:
         file_path: Путь к файлу
-        max_lines: Максимальное количество строк для превью
+        max_lines: Максимальное количество строк для превью (None если все)
         encoding: Кодировка файла (если None, будет определена автоматически)
         delimiter: Разделитель (если None, будет определен автоматически)
         
@@ -188,7 +188,7 @@ def count_csv_rows(file_path: str, encoding: Optional[str] = None, delimiter: Op
         logger.debug(f"Попытка чтения файла с кодировкой {encoding} и разделителем {delimiter}")
         with open(file_path, 'r', encoding=encoding) as file:
             reader = csv.reader(file, delimiter=delimiter)
-            for _ in reader:
+            for row in reader:
                 row_count += 1
         logger.debug(f"Успешно подсчитано строк: {row_count}")
     except Exception as e:
@@ -197,7 +197,7 @@ def count_csv_rows(file_path: str, encoding: Optional[str] = None, delimiter: Op
             logger.debug("Попытка чтения файла с кодировкой по умолчанию (utf-8)")
             with open(file_path, 'r', encoding='utf-8') as file:
                 reader = csv.reader(file)
-                for _ in reader:
+                for row in reader:
                     row_count += 1
             logger.debug(f"Успешно подсчитано строк с кодировкой по умолчанию: {row_count}")
         except Exception as e2:

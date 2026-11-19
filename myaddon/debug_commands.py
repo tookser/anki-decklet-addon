@@ -1,22 +1,51 @@
 """
 Debug commands
 """
+from typing import List, Dict, Any
 
 from aqt import mw
 from aqt.utils import showInfo, showWarning
 
 from csv_stack_manager import StackManager
-from csv_stack_manager.settings_manager import SettingsManager
 from localization import _
+from logger_builder import get_logger
 
 
 def alert_all_decks() -> None:
     """
-    Отладка: статистика стопок
+    Debug command: alert total number of notes
     """
-    settings_manager = SettingsManager(mw.col)
-    decks = settings_manager.get_deck_list()
 
+    def get_deck_list() -> List[Dict[str, Any]]:
+        """
+        Получает список всех колод Anki.
+
+        Returns:
+            Список колод с информацией о них
+        """
+        decks = []
+        collection = mw.col
+        try:
+            for deck in collection.decks.all_names_and_ids():  # type: ignore
+                deck_info = {
+                    "id": deck.id,
+                    "name": deck.name
+                }
+
+                # Добавляем количество карточек в колоде
+                try:
+                    from anki.decks import DeckId
+                    note_count = collection.decks.card_count(DeckId(deck.id), include_subdecks=True)  # type: ignore
+                    deck_info["note_count"] = note_count
+                except Exception:
+                    deck_info["note_count"] = 0
+
+                decks.append(deck_info)
+        except Exception as e:
+            get_logger('debug_commands').error(f"Ошибка при получении списка колод: {e}")
+
+        return decks
+    decks = get_deck_list()
     result = ''
     total = 0
     for deck in decks:

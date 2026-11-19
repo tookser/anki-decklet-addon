@@ -10,6 +10,7 @@ from anki.utils import tmpdir
 sys.path.extend([os.path.dirname(__file__)])
 
 from config import Config
+
 Config().initialize_language()
 from logger_builder.logger_builder import get_logger
 
@@ -27,15 +28,16 @@ from aqt.utils import showInfo, showWarning
 from aqt.qt import *
 # Импорты компонентов дополнения
 from csv_stack_manager import StackManager
-from ui import AddStackDialog, ImportStackDialog, SettingsDialog, AddStackFromTextEditDialog
+from ui import AddStackDialog, ImportStackDialog, AddStackFromTextEditDialog, SettingsDialog
 from debug_commands import alert_all_decks, create_decks
 from localization import _
+
 
 def initialize_components() -> None:
     """
     Инициализация глобальных компонентов дополнения.
     """
-    pass
+    Config().mw = mw
 
 
 def add_menu(name: str, func: Callable) -> None:
@@ -229,7 +231,8 @@ def import_random_stack() -> None:
 
         if reply == QMessageBox.StandardButton.Yes:
             try:
-                result = stack_manager.import_stack(stack.id)
+                raise NotImplementedError
+                result = stack_manager.import_stack(stack.id)  # TODO fix ERROR
 
                 if result.success:
                     message = _("Stack '{name}' imported successfully:").format(name=stack.name) + "\n"
@@ -246,10 +249,10 @@ def import_random_stack() -> None:
                         logger.error(f"Ошибки импорта: {result.errors}")
             except Exception as e:
                 showWarning(_("Error importing stack: {error}").format(error=e))
-                logger.error(f"Ошибка при импорте стопки: {e}")
+                logger.error(f"Error importing stack: {e}")
     except Exception as e:
         showWarning(_("Error importing random stack: {error}").format(error=e))
-        logger.error(f"Ошибка при импорте случайной стопки: {e}")
+        logger.error(f"Error importing random stack: {e}")
 
 
 def add_stack_from_clipboard() -> None:
@@ -306,14 +309,13 @@ def show_settings() -> None:
 
 # Инициализация компонентов при загрузке дополнения
 
-
 try:
     logger.info("before initialization components")
     initialize_components()
     logger.info('after initialize components')
 
     if mw is not None:
-        # Добавление пунктов меню
+        # Menu item's adding
 
         add_separator()
         add_menu(_("Add stack from .csv file..."), add_stack)
@@ -323,14 +325,15 @@ try:
         add_menu(_("Import random stack to deck"), import_random_stack)
         add_menu(_("AnkiDecksUnpacker Settings..."), show_settings)
 
-        add_separator()
-        add_menu(_("Debug: deck stats"), alert_all_decks)
-        add_menu(_("Debug: create debug stacks"), create_decks)
+        if Config().DEBUG:  # menu items for debug mode
+            add_separator()
+            add_menu(_("Debug: deck stats"), alert_all_decks)
+            add_menu(_("Debug: create debug stacks"), create_decks)
     else:
         raise Exception("MW was not initialized")
-    logger.info("Менеджер стопок CSV успешно загружен")
+    logger.info("Stack manager CSV load success")
 except Exception as e:
-    logger.error(f"Ошибка при загрузке менеджера стопок CSV: {e}")
+    logger.error(f"Error loading the CSV stack manager: {e}")
     showWarning(_("Error loading the CSV stack manager: {error}").format(error=e))
 
 if __name__ == '__main__':

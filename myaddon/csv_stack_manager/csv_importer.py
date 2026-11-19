@@ -1,33 +1,29 @@
 """
 Модуль для импорта CSV файлов в Anki.
 """
-import csv
-import logging
 import os
 import tempfile
-from typing import List, Optional, Dict, Any, Tuple, Union
 from dataclasses import dataclass
 from enum import Enum
+from typing import List, Optional, Dict, Any, Tuple
 
-from anki.collection import ImportCsvRequest, Collection, CsvMetadata
+from anki.collection import ImportCsvRequest, Collection
 # from anki.import_export_pb2 import CsvMetadata
-from aqt.utils import showInfo, showWarning
 from aqt.qt import QApplication
 
-from logger_builder import get_logger
 from localization import _
+from logger_builder import get_logger
 from utils.file_utils import detect_encoding, detect_delimiter, read_csv_preview
 from utils.validation import CSVValidator, ValidationResult
-from csv_stack_manager.settings_manager import SettingsManager
 
 logger = get_logger("csv_importer")
+
 
 class ImportMode(Enum):  # TODO deprecate
     """Режимы импорта CSV."""
     APPEND = "append"  # Добавлять к существующим карточкам
     UPDATE = "update"  # Обновлять существующие карточки
     REPLACE = "replace"  # Заменять существующие карточки
-
 
 
 @dataclass
@@ -41,7 +37,7 @@ class ImportOptions:  # TODO deprecate
     allow_duplicates: bool = False  # Разрешать дубликаты
     update_existing: bool = True  # Обновлять существующие карточки
     tags: Optional[List[str]] = None  # Теги для добавления к карточкам
-    
+
     def __post_init__(self):
         """Инициализация полей по умолчанию."""
         if self.tags is None:
@@ -58,11 +54,13 @@ class ImportResult:
     skipped_count: int = 0
     error_count: int = 0
     errors: Optional[List[str]] = None
-    
+
     def __post_init__(self):
         """Инициализация полей по умолчанию."""
         if self.errors is None:
             self.errors = []
+
+
 # CsvMetadata.
 # t = CsvMetadata(
 #     delimiter=CsvMetadata.Delimiter.TAB,
@@ -93,7 +91,7 @@ class CSVImporter:
     """
     Класс для импорта CSV файлов в Anki.
     """
-    
+
     def __init__(self, collection: Collection):
         """
         Инициализация импортера.
@@ -103,8 +101,7 @@ class CSVImporter:
         """
         self.collection = collection
         self.validator = CSVValidator()
-        self.settings_manager = SettingsManager(collection)
-    
+
     def validate_file(self, file_path: str) -> ValidationResult:
         """
         Валидирует CSV файл.
@@ -116,7 +113,7 @@ class CSVImporter:
             Результат валидации
         """
         return self.validator.validate_file(file_path)
-    
+
     def import_csv(self, options: ImportOptions, content: str) -> ImportResult:
         """
         Импортирует CSV файл в Anki.
@@ -129,7 +126,7 @@ class CSVImporter:
             Результат импорта
         """
         result = ImportResult(success=False, message=_("Import has not started"))
-        
+
         try:
             # Если содержимое не передано, проверяем существование файла
             # if content is None:
@@ -203,18 +200,19 @@ class CSVImporter:
             # Добавляем теги к импортированным карточкам
             if options.tags:
                 self._add_tags_to_imported_cards(options.tags, response.log.new)
-            
+
         except Exception as e:
             result.success = False
             result.message = _("Import error: {error}").format(error=str(e))
             if result.errors is None:
                 result.errors = []
-            result.errors.append(str(e))
+            result.errors.append(str(e))  # type: ignore
             logger.exception('exception', exc_info=e)
-        
+
         return result
-    
-    def preview_import(self, file_path: str, options: ImportOptions, content: Optional[str] = None, max_preview_lines: Optional[int] = None) -> Tuple[List[str], ValidationResult]:
+
+    def preview_import(self, file_path: str, options: ImportOptions, content: Optional[str] = None,
+                       max_preview_lines: Optional[int] = None) -> Tuple[List[str], ValidationResult]:
         """
         Создает предпросмотр импорта.
         
@@ -232,7 +230,7 @@ class CSVImporter:
             # Определяем кодировку и разделитель
             encoding = options.encoding or detect_encoding(file_path)
             delimiter = options.delimiter or detect_delimiter(file_path, encoding)
-            
+
             # Получаем предпросмотр
             preview_lines = read_csv_preview(
                 file_path,
@@ -240,14 +238,14 @@ class CSVImporter:
                 encoding=encoding,
                 delimiter=delimiter
             )
-            
+
             # Валидируем файл
             validation_result = self.validate_file(file_path)
         else:
             # Работаем с переданным содержимым
             # Определяем разделитель
             delimiter = options.delimiter or detect_delimiter(content)
-            
+
             # Получаем предпросмотр из содержимого
             preview_lines = []
             if content:
@@ -257,12 +255,12 @@ class CSVImporter:
                 for i, line in enumerate(lines):
                     if line.strip():
                         preview_lines.append(line)
-            
+
             # Валидируем содержимое
             validation_result = self.validator.validate_content(content)
-        
+
         return preview_lines, validation_result
-    
+
     def get_deck_info(self, deck_id: int) -> Optional[Dict[str, Any]]:
         """
         Получает информацию о колоде.
@@ -273,12 +271,13 @@ class CSVImporter:
         Returns:
             Информация о колоде или None если колода не найдена
         """
+        raise NotImplementedError
         deck_list = self.settings_manager.get_deck_list()
         for deck in deck_list:
             if deck["id"] == deck_id:
                 return deck
         return None
-    
+
     def get_all_decks(self) -> List[Dict[str, Any]]:
         """
         Получает список всех колод.
@@ -286,8 +285,9 @@ class CSVImporter:
         Returns:
             Список колод
         """
+        raise NotImplementedError
         return self.settings_manager.get_deck_list()
-    
+
     def _add_tags_to_imported_cards(self, tags: List[str], note_ids: List[int]) -> None:
         """
         Добавляет теги к импортированным карточкам.
@@ -323,17 +323,17 @@ def get_clipboard() -> Optional[str]:
         if clipboard is None:
             logger.error("Не удалось получить доступ к буферу обмена")
             return None
-        
+
         logger.debug("Доступ к буферу обмена получен, получение текста")
         # Получаем текст из буфера обмена
         clipboard_text = clipboard.text()
         if not clipboard_text or not clipboard_text.strip():
             logger.warning("Буфер обмена пуст или содержит только пробельные символы")
             return None
-        
+
         logger.debug(f"Получен текст из буфера обмена, длина: {len(clipboard_text)} символов")
         logger.debug(f"Первые 100 символов из буфера обмена: {clipboard_text[:100]}")
-        
+
         # Проверяем, что это корректные CSV-данные
         logger.debug("Валидация содержимого буфера обмена как CSV")
         validator = CSVValidator()
@@ -346,11 +346,11 @@ def get_clipboard() -> Optional[str]:
             logger.error(f"Ошибка валидации: {error_message}")
             logger.debug(f"Ошибки валидации: {validation_result.errors}")
             return None
-        
+
         logger.debug("Валидация содержимого буфера обмена пройдена успешно")
         # Если все проверки пройдены, возвращаем данные
         return clipboard_text
-        
+
     except Exception as e:
         logger.exception(f"Исключение при получении данных из буфера обмена: {e}", exc_info=True)
         logger.error(f"Ошибка при импорте из буфера обмена: {e}")

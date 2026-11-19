@@ -2,25 +2,23 @@
 Менеджер стопок CSV для дополнения Anki.
 """
 import datetime
-import random
 import os
+import random
 import tempfile
 import uuid
-from typing import List, Optional, Dict, Any
+from typing import List, Optional
 
 from anki.utils import tmpfile
 
-from csv_stack_manager import AddonSettings
+from config import Config
 from csv_stack_manager.csv_importer import CSVImporter, ImportOptions, ImportResult, ImportMode, \
     get_clipboard
-from csv_stack_manager.settings_manager import SettingsManager
 from csv_stack_manager.stack_info import StackInfo
 from csv_stack_manager.stack_info_decorated import StackInfoDecorated
 from localization import _
+from logger_builder.logger_builder import get_logger
 from utils.file_utils import count_csv_rows, detect_encoding
 from utils.validation import CSVValidator
-from logger_builder.logger_builder import get_logger
-from config import Config
 
 logger = get_logger("stack_manager")
 
@@ -78,7 +76,6 @@ class StackManager:
         """
         self.collection = collection
         self.storage = StackStorage(collection)
-        self.settings_manager = SettingsManager(collection)
         self._stacks = self.storage.load_stacks()
 
     @property
@@ -91,48 +88,48 @@ class StackManager:
         """
         return self._stacks
 
-    @property
-    def settings(self) -> AddonSettings:
-        """
-        Возвращает настройки дополнения.
-        
-        Returns:
-            Настройки дополнения
-        """
-        return self.settings_manager.settings
+    # @property
+    # def settings(self) -> AddonSettings:
+    #     """
+    #     Возвращает настройки дополнения.
+    #
+    #     Returns:
+    #         Настройки дополнения
+    #     """
+    #     return self.settings_manager.settings
 
-    def update_settings(self, settings: AddonSettings) -> bool:
-        """
-        Обновляет настройки дополнения.
-        
-        Args:
-            settings: Новые настройки
-            
-        Returns:
-            True если настройки успешно обновлены
-        """
-        return self.settings_manager.save_settings(settings)
+    # def update_settings(self, settings: AddonSettings) -> bool:
+    #     """
+    #     Обновляет настройки дополнения.
+    #
+    #     Args:
+    #         settings: Новые настройки
+    #
+    #     Returns:
+    #         True если настройки успешно обновлены
+    #     """
+    #     return self.settings_manager.save_settings(settings)
 
-    def get_deck_list(self) -> List[Dict[str, Any]]:
-        """
-        Получает список всех колод Anki.
-        
-        Returns:
-            Список колод с информацией о них
-        """
-        return self.settings_manager.get_deck_list()
+    # def get_deck_list(self) -> List[Dict[str, Any]]:
+    #     """
+    #     Получает список всех колод Anki.
+    #
+    #     Returns:
+    #         Список колод с информацией о них
+    #     """
+    #     return self.settings_manager.get_deck_list()
 
-    def get_deck_name(self, deck_id: int) -> Optional[str]:
-        """
-        Получает название колоды по её ID.
-        
-        Args:
-            deck_id: ID колоды
-            
-        Returns:
-            Название колоды или None если колода не найдена
-        """
-        return self.settings_manager.get_deck_name(deck_id)
+    # def get_deck_name(self, deck_id: int) -> Optional[str]:
+    #     """
+    #     Получает название колоды по её ID.
+    #
+    #     Args:
+    #         deck_id: ID колоды
+    #
+    #     Returns:
+    #         Название колоды или None если колода не найдена
+    #     """
+    #     return self.settings_manager.get_deck_name(deck_id)
 
     def add_stack(self, name: str, file_path: str) -> StackInfoDecorated:
         """
@@ -196,8 +193,6 @@ class StackManager:
         with open(temp_file_name, 'w', encoding=Config().INTERNAL_ENCODING) as file:
             file.write(text)
         return self.add_stack(name, temp_file_name)
-
-
 
     def remove_stack(self, stack_id: str) -> bool:
         """
@@ -287,20 +282,21 @@ class StackManager:
 
         return True
 
-    def import_stack(self, stack_id: str, deck_id: Optional[int] = None, import_mode: ImportMode = ImportMode.APPEND,
+    def import_stack(self, stack_id: str, deck_id: int, import_mode: ImportMode = ImportMode.APPEND,
                      delete_after_import: bool = False) -> ImportResult:
         """
         Импортирует стопку в указанную колоду.
         
         Args:
             stack_id: ID стопки
-            deck_id: ID колоды (если None, используется из настроек)
+            deck_id: ID колоды
             import_mode: Режим импорта
             delete_after_import: Удалить стопку после успешного импорта
             
         Returns:
             Результат импорта
         """
+        raise NotImplementedError("not implemented yet")
         stack = self.get_stack(stack_id)
         if not stack:
             return ImportResult(success=False, message=_("Stack not found"))
@@ -308,9 +304,12 @@ class StackManager:
         # Проверяем наличие содержимого в объекте StackInfo
         content = stack.content
 
-        # Используем ID колоды из настроек, если не указан
-        if deck_id is None:
-            deck_id = self.settings.target_deck_id
+        # if deck_id is None:
+        #     # deck_id = self.settings.target_deck_id
+        #     return ImportResult(
+        #         success=False,
+        #         message=_("No deck ID provided")
+        #     )
 
         # Проверяем существование колоды
         deck_name = self.settings_manager.get_deck_name(deck_id)
@@ -412,7 +411,8 @@ class StackManager:
 
             logger.debug("Добавление стопки из временного файла")
             stack_info_decorated = self.add_stack(_("(stack from clipboard)"), temp_file_path)
-            logger.debug(f"Создана стопка: name={stack_info_decorated.stack_info.name}, id={stack_info_decorated.stack_info.id}, card_count={stack_info_decorated.stack_info.card_count}")
+            logger.debug(
+                f"Создана стопка: name={stack_info_decorated.stack_info.name}, id={stack_info_decorated.stack_info.id}, card_count={stack_info_decorated.stack_info.card_count}")
             return stack_info_decorated
         finally:
             if temp_file_path and os.path.exists(temp_file_path):

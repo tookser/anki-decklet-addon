@@ -8,7 +8,7 @@ from typing import Optional, Dict, Any
 
 from aqt import mw
 
-from csv_stack_manager.settings_manager import SettingsManager
+# from csv_stack_manager.settings_manager import SettingsManager
 
 
 @dataclass
@@ -35,7 +35,7 @@ class StackInfo:
             "id": self.id,
             "name": self.name,
             "file_path": self.file_path,
-            "preview": self.preview,
+            # "preview": self.preview,
             "content": self.content,
             "added_date": self.added_date,
             "added_date_date": self.added_date_date,
@@ -58,10 +58,10 @@ class StackInfo:
             card_count=data.get("card_count", 0),
         )
 
-    @property
-    def preview(self) -> str:
-        settings = SettingsManager(collection=mw.col)
-        if settings.settings.preview_lines is not None:
-            return '\n'.join(self.content.split('\n')[:settings.settings.preview_lines])
-        else:
-            return self.content
+    # @property
+    # def preview(self) -> str:
+    #     settings = SettingsManager(collection=mw.col)
+    #     if settings.settings.preview_lines is not None:
+    #         return '\n'.join(self.content.split('\n')[:settings.settings.preview_lines])
+    #     else:
+    #         return self.content

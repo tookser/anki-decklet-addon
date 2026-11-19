@@ -14,7 +14,7 @@ subprocess.check_call(["pip3", "install", "mypy", "aqt[qt6]"])
 
 - **stack** - a `csv`/`tsv`/`dsv` file with data to import. Stack is stored in configuration. **Note:** "stack" is not an Anki deck.
 - **add stack** - add a stack to the list of stacks. No deck is modified.
-- **import stack** - use one of the stacks to import its data into a deck (the standard import dialog).
+- **import stack** - use one of the stacks to import its data into a deck (with the standard import dialog).
 
 ### Why?
 

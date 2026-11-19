@@ -1,12 +1,11 @@
 """
 Reusable Widgets
 """
-import os
 from typing import Optional
 
 from aqt.qt import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QTextEdit,
-    QListWidget, QListWidgetItem, QFrame, QSizePolicy, QMenu, Qt,
+    QListWidget, QListWidgetItem, QSizePolicy, QMenu, Qt,
     QPushButton
 )
 
@@ -297,14 +296,17 @@ class StackListWidget(QWidget):
         if action == delete_action:
             SIGNALS.SIGNAL_STACK_DELETE_REQUESTED.emit(stack_id)
 
+
 class DefaultLabel(QLabel):
     """Label with default text"""
+
     def __init__(self, default_text=''):
         super().__init__(default_text)
         self.default_text = default_text
 
     def set_default_text(self):
         self.setText(self.default_text)
+
 
 # class StackInfoWidget(QWidget):
 #     """
