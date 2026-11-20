@@ -6,8 +6,8 @@
   - [ ] preview lines
   - [ ] auto backup (он ничего не делает)
   - [ ] миграции старые; сохранить поле "версия"
-  - [ ] хранить конфиги как тут: https://docs.ankiweb.net/addons/addon-config (config.json, обновляемый хранится в meta.json, через специальное апи)
-  - [ ] добавить режим отладки
+  - [x] хранить конфиги как тут: https://docs.ankiweb.net/addons/addon-config (config.json, обновляемый хранится в meta.json, через специальное апи)
+    - [x] добавить режим отладки
 - [ ] Хранить файлы для импорта - как указано в https://docs.ankiweb.net/addons/addon-config
 - [ ] "накатить" плагин с чистого хранилища и посмотреть базовые тесты
   - [ ] добавление стопки
@@ -101,3 +101,4 @@
 - [x] better encoding stuff for compatibility with Windows
 - [x] создана папка user_files
 - [x] temporarily blocked "import random deck" option
+- [x] разнообразный рефакторинг
