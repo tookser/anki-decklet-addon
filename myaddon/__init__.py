@@ -140,7 +140,7 @@ def select_and_import_stack() -> None:
 
         dialog = ImportStackDialog(stack_manager, mw)
         if dialog.exec() == QDialog.DialogCode.Accepted:
-            stack_id, deck_id, delete_after_import = dialog.get_selected_data()
+            stack_id, delete_after_import = dialog.get_selected_data()
             stack = stack_manager.get_stack(stack_id)
             temp_file_name: str = os.path.join(tmpdir(), 'temp_csv.csv')
             if stack:

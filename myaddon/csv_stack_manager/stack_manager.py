@@ -6,7 +6,7 @@ import os
 import random
 import tempfile
 import uuid
-from typing import List, Optional
+from typing import List, Optional, Dict, Any
 
 from anki.utils import tmpfile
 
@@ -118,6 +118,17 @@ class StackManager:
     #         Список колод с информацией о них
     #     """
     #     return self.settings_manager.get_deck_list()
+
+    def get_stack_list(self) -> List[Dict[str, Any]]:
+        """
+        get list of stacks
+
+        Returns:
+            list of stacks
+
+        """
+        raise NotImplementedError
+        return []
 
     # def get_deck_name(self, deck_id: int) -> Optional[str]:
     #     """

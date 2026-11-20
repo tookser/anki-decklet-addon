@@ -289,7 +289,7 @@ class ImportStackDialog(QDialog):
         self.selected_stack_id = None
         self.setup_ui(parent=parent)
         self.setup_connections()
-        self.load_stacks()
+        # self.load_stacks()
 
     def setup_ui(self, parent: QWidget):
         """Настройка пользовательского интерфейса."""
@@ -332,12 +332,13 @@ class ImportStackDialog(QDialog):
 
         layout.addWidget(splitter)
 
-        # Форма для выбора колоды
+        # form for _deck_ choosing
         form_layout = QFormLayout()
         # self.notetype_chooser = NotetypeChooser(mw=mw, widget=self, starting_notetype_id=NotetypeId(list(mw.col.models.all_names_and_ids())[0].id))
         # self.import_form = ImportDialog(mw=mw, args=ImportArgs('smth'))  # doesnt work
-        self.deck_combo = QComboBox()
-        self.deck_combo.setMinimumWidth(400)
+
+        # self.deck_combo = QComboBox()  # disabled for now
+        # self.deck_combo.setMinimumWidth(400)
         # form_layout.addRow("Целевая колода:", self.deck_combo)
         # form_layout.addRow("blabla", self.notetype_chooser)
 
@@ -372,11 +373,12 @@ class ImportStackDialog(QDialog):
 
     def load_stacks(self):
         """Load stacks."""
-        raise NotImplementedError
-        self.deck_combo.clear()
-        decks = self.stack_manager.get_deck_list()
-        for deck in decks:
-            self.deck_combo.addItem(deck["name"], deck["id"])
+
+        # raise NotImplementedError
+        # self.deck_combo.clear()
+        # decks = self.stack_manager.get_stack_list()
+        # for deck in decks:
+        #     self.deck_combo.addItem(deck["name"], deck["id"])
 
         # Выбираем колоду по умолчанию из настроек
         # default_deck_id = self.stack_manager.settings.target_deck_id
@@ -468,7 +470,7 @@ class ImportStackDialog(QDialog):
     def on_delete_stack(self):
         """When stack deleted"""
         # Обновляем список стопок
-        self.load_stacks()
+        # self.load_stacks()
 
         # Сбрасываем выбор
         self.selected_stack_id = None
@@ -476,17 +478,17 @@ class ImportStackDialog(QDialog):
         self.preview_text.clear()
         self.import_button.setEnabled(False)
 
-    def get_selected_data(self) -> Tuple[str, int, bool]:
+    def get_selected_data(self) -> Tuple[str, bool]:
         """
         Возвращает данные выбранной стопки.
         
         Returns:
-            Кортеж (ID стопки, ID колоды, флаг удаления после импорта)
+            Кортеж (ID стопки, флаг удаления после импорта)
         """
-        deck_id = self.deck_combo.currentData()
+        # deck_id = self.deck_combo.currentData()
         delete_after_import = self.delete_after_import_check.isChecked()
         if self.selected_stack_id is None:
-            return "", deck_id, delete_after_import
-        return self.selected_stack_id, deck_id, delete_after_import
+            return "", delete_after_import
+        return self.selected_stack_id, delete_after_import
 
 
