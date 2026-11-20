@@ -55,6 +55,12 @@ class Config:
         else:
             return False
 
+    @DEBUG.setter
+    def DEBUG(self, val: bool):
+        if not isinstance(val, bool):
+            raise Exception("DEBUG setting error")
+        self.mw.addonManager.writeConfig(self.ADDON_FOLDER_NAME, {"debug": val})
+
     @property
     def ADDON_FOLDER_PATH(self) -> str:
         """absolute path to addon folder"""
@@ -66,9 +72,3 @@ class Config:
         """absolute path to user folder"""
         addon_folder_path = Path(self.mw.addonManager.addonsFolder()) / self.ADDON_FOLDER_NAME / 'user_files'
         return str(addon_folder_path)
-
-    @DEBUG.setter
-    def DEBUG(self, val: bool):
-        if not isinstance(val, bool):
-            raise Exception("DEBUG setting error")
-        self.mw.addonManager.writeConfig(self.ADDON_FOLDER_NAME, {"debug": val})
