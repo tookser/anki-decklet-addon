@@ -1,0 +1,1 @@
+Set `debug: true` to enable debug mode (few debug commands in menu, some debug alert windows). 
