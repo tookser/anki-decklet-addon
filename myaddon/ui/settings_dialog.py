@@ -1,11 +1,12 @@
-from PyQt6.QtWidgets import QDialog, QWidget, QVBoxLayout, QFormLayout, QComboBox, QHBoxLayout, QPushButton, \
+from PyQt6.QtWidgets import QDialog, QWidget, QVBoxLayout, QFormLayout, QHBoxLayout, QPushButton, \
     QMessageBox, QCheckBox
 
+from config import Config
 from csv_stack_manager import StackManager
 from localization import _
 from ui.dialogs import SMALL_DIALOG_SIZE
 from utils.ui_utils import set_dialog_size
-from config import Config
+
 
 class SettingsDialog(QDialog):
     """

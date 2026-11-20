@@ -6,8 +6,7 @@ from typing import Tuple
 
 from aqt.qt import (
     QDialog, QVBoxLayout, QHBoxLayout, QFormLayout,
-    QLabel, QLineEdit, QTextEdit, QPushButton, QComboBox,
-    QCheckBox, QFileDialog, QMessageBox, QGroupBox,
+    QLabel, QLineEdit, QTextEdit, QPushButton, QCheckBox, QFileDialog, QMessageBox, QGroupBox,
     QSplitter, QFrame, QWidget
 )
 from aqt.utils import showInfo

@@ -1,12 +1,15 @@
+from pathlib import Path
+
 from anki import lang
 
 
 class Config:
     ADDON_NAME = "AnkiDecklets"
-    ADDON_FOLDER = 'myaddon'
+    ADDON_FOLDER_NAME = 'myaddon'
     LANGUAGE = "en"
     AVAILABLE_LANGUAGES = ["ru", "ru_RU", "en", "en_US", "en_UK"]
     INTERNAL_ENCODING = 'utf-8'  # encoding for internal files
+    CONFIG_KEY = "csv_stack_manager"  # key for config
     _instance = None
 
     def __new__(cls, *args, **kwargs):
@@ -47,13 +50,25 @@ class Config:
 
     @property
     def DEBUG(self) -> bool:
-        if self.mw.addonManager.getConfig(self.ADDON_FOLDER).get("debug", False):
+        if self.mw.addonManager.getConfig(self.ADDON_FOLDER_NAME).get("debug", False):
             return True
         else:
             return False
+
+    @property
+    def ADDON_FOLDER_PATH(self) -> str:
+        """absolute path to addon folder"""
+        addon_folder_path = Path(self.mw.addonManager.addonsFolder()) / self.ADDON_FOLDER_NAME
+        return str(addon_folder_path)
+
+    @property
+    def USER_FILES_FOLDER(self) -> str:
+        """absolute path to user folder"""
+        addon_folder_path = Path(self.mw.addonManager.addonsFolder()) / self.ADDON_FOLDER_NAME / 'user_files'
+        return str(addon_folder_path)
 
     @DEBUG.setter
     def DEBUG(self, val: bool):
         if not isinstance(val, bool):
             raise Exception("DEBUG setting error")
-        self.mw.addonManager.writeConfig(self.ADDON_FOLDER, {"debug": val})
+        self.mw.addonManager.writeConfig(self.ADDON_FOLDER_NAME, {"debug": val})

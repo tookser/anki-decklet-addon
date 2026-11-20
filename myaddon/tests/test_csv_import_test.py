@@ -1,15 +1,15 @@
 """
 Тестовый скрипт для проверки модуля импорта CSV.
 """
-import sys
 import os
+import sys
 
 # Добавляем путь к модулю дополнения
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from utils.file_utils import detect_encoding, detect_delimiter, read_csv_preview, count_csv_rows, validate_csv_file
 from utils.validation import CSVValidator
-from csv_stack_manager.csv_importer import CSVImporter, ImportOptions, ImportMode
+
 
 def test_file_utils():
     """Тестирование утилит для работы с файлами."""
