@@ -36,6 +36,9 @@ msgstr "Отладка: статистика колод"
 msgid "Debug: create debug stacks"
 msgstr "Отладка: создать отладочные стопки"
 
+msgid "Debug: clean config"
+msgstr "Отладка: сбросить настройки"
+
 # Common messages
 
 msgid "Unknown error"
@@ -303,8 +306,8 @@ msgstr "Не удалось сохранить настройки"
 msgid "Error saving settings: {error}"
 msgstr "Ошибка при сохранении настроек: {error}"
 
-msgid "Debug mode"
-msgstr "Режим отладки"
+msgid "Debug mode (you'll need to restart Anki)"
+msgstr "Режим отладки (вам потребуется перезапустить Анки)"
 
 # Widgets (StackPreviewWidget)
 

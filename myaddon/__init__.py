@@ -29,7 +29,7 @@ from aqt.qt import *
 # Импорты компонентов дополнения
 from csv_stack_manager import StackManager
 from ui import AddStackDialog, ImportStackDialog, AddStackFromTextEditDialog, SettingsDialog
-from debug_commands import alert_all_decks, create_decks
+from debug_commands import alert_all_decks, create_decks, clean_config
 from localization import _
 
 
@@ -134,7 +134,7 @@ def select_and_import_stack() -> None:
             return
 
         # Проверяем, есть ли стопки
-        if not stack_manager.stacks:
+        if not stack_manager.repository.has_stacks():
             showWarning(_("No stacks available. Add a stack first using the 'Add stack from .csv file...' menu"))
             return
 
@@ -149,7 +149,7 @@ def select_and_import_stack() -> None:
                     if Config().DEBUG:
                         showInfo(f"stack.content {stack.content}")
                 if delete_after_import:
-                    if not stack_manager.remove_stack(stack_id):
+                    if not stack_manager.repository.remove_stack(stack_id):
                         showInfo(_("Unknown error"))
             else:
                 showInfo(_("Unknown error"))
@@ -203,6 +203,7 @@ def select_and_import_stack() -> None:
     except Exception as e:
         showWarning(_("Error opening the stack selection dialog: {error}").format(error=e))
         logger.error(f"Ошибка при открытии диалога выбора стопки: {e}")
+        raise
 
 
 def import_random_stack() -> None:
@@ -328,6 +329,7 @@ try:
         if Config().DEBUG:  # menu items for debug mode
             add_separator()
             add_menu(_("Debug: deck stats"), alert_all_decks)
+            add_menu(_("Debug: clean config"), clean_config)
             add_menu(_("Debug: create debug stacks"), create_decks)
     else:
         raise Exception("MW was not initialized")

@@ -1,1 +1,1 @@
-Here are user files of the addon (primaraily so-called "stacks").
+Here are user files of the addon (primarily so-called "stacks").

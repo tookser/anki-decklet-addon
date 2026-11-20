@@ -47,8 +47,8 @@ class SettingsDialog(QDialog):
         # form_layout.addRow(_("Default deck:"), self.deck_combo)
 
         # Debug mode
-        self.debug_mode = QCheckBox(_("Debug mode"))
-        form_layout.addRow(_("Debug mode:"), self.debug_mode)
+        self.debug_mode = QCheckBox(_("Debug mode (you'll need to restart Anki):"))
+        form_layout.addRow(_("Debug mode (you'll need to restart Anki):"), self.debug_mode)
 
         # Количество строк для предпросмотра
         # self.preview_lines_spin = QComboBox()

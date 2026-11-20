@@ -173,7 +173,7 @@ class StackListWidget(QWidget):
         """Обновляет список стопок."""
         self.stacks_list.clear()
 
-        stacks = self.stack_manager.stacks
+        stacks = self.stack_manager.repository.get_list_stacks()
 
         # Сортируем стопки по дате добавления (новые сверху)
         sorted_stacks = sorted(stacks, key=lambda s: s.added_date, reverse=True)
@@ -427,7 +427,7 @@ class StackStatsWidget(QWidget):
 
     def update_stats(self):
         """Обновляет статистику."""
-        stacks = self.stack_manager.stacks
+        stacks = self.stack_manager.repository.get_list_stacks()
 
         # Подсчитываем статистику
         total_stacks = len(stacks)

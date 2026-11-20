@@ -9,6 +9,7 @@ from aqt.utils import showInfo, showWarning
 from csv_stack_manager import StackManager
 from localization import _
 from logger_builder import get_logger
+from config import Config
 
 
 def alert_all_decks() -> None:
@@ -72,3 +73,10 @@ def create_decks() -> None:
         showInfo(_("Two test stacks created successfully!"))
     except Exception as e:
         showWarning(_("Error: {error}").format(error=e))
+
+
+def clean_config():
+    """clean config
+    [%CONFIG_KEY%]={}
+    """
+    mw.col.set_config(Config().CONFIG_KEY, {})

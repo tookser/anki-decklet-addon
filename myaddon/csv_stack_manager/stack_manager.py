@@ -7,205 +7,29 @@ import os
 import random
 import tempfile
 import uuid
-from pathlib import Path
-from typing import List, Optional, Dict, Any
+from typing import List, Optional
 
 from anki.collection import Collection
 from anki.utils import tmpfile
-from aqt import mw
 
 from config import Config
 from csv_stack_manager.csv_importer import CSVImporter, ImportOptions, ImportResult, ImportMode, \
     get_clipboard
 from csv_stack_manager.stack_info import StackInfo
 from csv_stack_manager.stack_info_decorated import StackInfoDecorated
+from csv_stack_manager.stack_repository import StackRepository
 from localization import _
 from logger_builder.logger_builder import get_logger
-from utils.file_utils import count_csv_rows, detect_encoding
+from utils.file_utils import detect_encoding
 from utils.validation import CSVValidator
 
 logger = get_logger("stack_manager")
 
 
-class StackStorage:
-    """
-    additional class
-    todo eliminate
-    """
-
-    def __init__(self, collection):
-        """
-        Инициализация хранилища.
-        
-        Args:
-            collection: Коллекция Anki для сохранения настроек
-        """
-        self.collection = collection
-        self.config_key = Config().CONFIG_KEY
-
-    def save_stack(self, stack: StackInfo) -> None:
-        """
-        save stack to the configuration
-
-        Args:
-            stacks: Список стопок для сохранения
-        """
-        stacks_data = [stack.to_dict() for stack in stacks]
-        config = self.collection.get_config(self.config_key, {})
-        config["stacks"] = stacks_data
-        self.collection.set_config(self.config_key, config)
-
-    def load_stacks(self) -> List[StackInfo]:
-        """
-        Загружает список стопок из конфигурации.
-        
-        Returns:
-            Список загруженных стопок
-        """
-        # config = self.collection.get_config(self.config_key, {})
-        # stacks_data = config.get("stacks", [])
-        return [StackInfo.from_dict(stack_data) for stack_data in stacks_data]
-
-
-
-
-class StackRepository:
-    """
-    Class for stack management (CRUD)
-    """
-
-    def __init__(self, collection):
-        """
-        Инициализация менеджера стопок.
-        
-        Args:
-            collection: Коллекция Anki
-        """
-        # pass
-        self.col = collection
-        # self.storage = StackStorage(collection)
-        # self._stacks = self.storage.load_stacks()
-
-
-    def _get_all_meta(self) -> list:
-        """load all metadata"""
-        return self.col.conf.get(Config().CONFIG_KEY, [])
-
-    def _save_all_meta(self, meta_dict: list) -> None:
-        """save all metadata"""
-        self.col.conf[Config().CONFIG_KEY] = meta_dict
-        self.col.set_modified()
-
-    def _get_filename_by_id(self, id: str) -> str:
-        return str(Path(Config().USER_FILES_FOLDER) / (id+'.csv'))
-
-    def _get_content_by_id(self, id: str) -> str:
-        """get content by id"""
-        try:
-            with open(
-                    self._get_filename_by_id(id),
-                      encoding=Config().INTERNAL_ENCODING) as f:
-                content = f.read()
-            return content
-        except FileNotFoundError:
-            raise ValueError("no such file")
-
-
-    def get_list_stacks(self) -> List[StackInfo]:
-        """
-        Возвращает список всех стопок.
-        
-        Returns:
-            Список стопок
-        """
-        meta = self._get_all_meta()
-        for stck in meta:
-            stck['content'] = self._get_content_by_id(stck['id'])
-        return [StackInfo.from_dict(stck) for stck in meta]
-
-    def get_stack_by_id(self, id: str) -> Optional[StackInfo]:
-        """
-        get stack info
-
-        Args:
-            id:
-
-        Returns: StackInfo or None
-        """
-        stacks = self.get_list_stacks()
-        for stck in stacks:
-            if stck.id == id:
-                return stck
-        else:
-            return None
-
-    def add_stack(self, stack: StackInfo):
-        """
-        save new stack
-
-        Args:
-            stack: stackinfo
-        """
-        if self.get_stack_by_id(stack.id) is not None:
-            raise ValueError('duplicated ids')
-        data = self._get_all_meta()
-        data.append(stack.to_dict_without_content())
-
-        with open(self._get_filename_by_id(stack.id),
-                  "w",
-                  encoding=Config().INTERNAL_ENCODING) as f:
-            f.write(stack.content)
-
-    def remove_stack(self, stack_id: str) -> bool:
-        """
-        remove stack by id
-
-        Args:
-            stack_id: stack id
-
-        Returns:
-            True if deleted, False if not found
-        """
-        meta = self._get_all_meta()
-        for i, stack in enumerate(meta):
-            if stack['id'] == stack_id:
-                del meta[i]
-                os.remove(self._get_filename_by_id(stack_id))
-                self._save_all_meta(meta)
-                return True
-        return False
-
-    def _get_stack_position(self, id: str) -> Optional[int]:
-        stacks = self.get_list_stacks()
-        for i in range(len(stacks)):
-            if stacks[i].id == id:
-                return i
-        else:
-            return None
-
-    def update_stack(self, stack):
-        stack_existed = self.get_stack_by_id(stack.id)
-        if stack_existed is None:
-            raise ValueError("stack with this id doesn't exist")
-
-        stack_position = self._get_stack_position(stack.id)
-        if stack_position is None:
-            raise ValueError("Strange error")
-
-        meta = self._get_all_meta()
-        meta[stack_position] = stack.to_dict_without_content()
-        self._save_all_meta(meta)
-
-        with open(self._get_filename_by_id(stack.id),
-                  "w",
-                  encoding=Config().INTERNAL_ENCODING) as f:
-            f.write(stack.content)
-
-
 class StackManager:
-    def __init__(self, col: Collection, repository: StackRepository):
+    def __init__(self, col: Collection):
         self.col = col
-        self.repository = repository
+        self.repository = StackRepository(col)
 
     def add_stack(self, name: str, file_path: str) -> StackInfoDecorated:
         """
@@ -268,7 +92,6 @@ class StackManager:
             file.write(text)
         return self.add_stack(name, temp_file_name)
 
-
     def get_stack(self, stack_id: str) -> Optional[StackInfo]:
         """
         Возвращает стопку по ID.
@@ -310,33 +133,6 @@ class StackManager:
             return None
 
         return random.choice(self.repository.get_list_stacks())
-
-    # def refresh_stack_preview(self, stack_id: str) -> bool:
-    #     """
-    #     Обновляет предпросмотр и количество карточек для стопки.
-    #
-    #     Args:
-    #         stack_id: ID стопки
-    #
-    #     Returns:
-    #         True если данные были обновлены, False если стопка не найдена
-    #     """
-    #     stack = self.get_stack(stack_id)
-    #     if not stack:
-    #         return False
-    #
-    #     if not os.path.exists(stack.file_path):
-    #         return False
-    #
-    #     # Создание предпросмотра и подсчет карточек
-    #     # preview_lines, _, _ = read_csv_preview(stack.file_path, max_lines=self.settings.preview_lines)
-    #
-    #     card_count = count_csv_rows(stack.file_path)
-    #
-    #     stack.card_count = card_count
-    #     self.storage.save_stacks(self._stacks)
-    #
-    #     return True
 
     def import_stack(self, stack_id: str, deck_id: int, import_mode: ImportMode = ImportMode.APPEND,
                      delete_after_import: bool = False) -> ImportResult:

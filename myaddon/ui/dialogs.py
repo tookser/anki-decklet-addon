@@ -447,7 +447,7 @@ class ImportStackDialog(QDialog):
 
         if reply == QMessageBox.StandardButton.Yes:
             # Удаляем стопку
-            success = self.stack_manager.remove_stack(self.selected_stack_id)
+            success = self.stack_manager.repository.remove_stack(self.selected_stack_id)
             if success:
                 # Показываем сообщение об успешном удалении
                 SIGNALS.SIGNAL_STACK_LIST_CHANGED.emit(self.selected_stack_id)
