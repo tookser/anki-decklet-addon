@@ -50,18 +50,18 @@ class AddStackDialog(QDialog):
         # self.setMinimumSize(600, 400)
         self.setModal(True)
 
-        # Основной layout
+        # Main layout
         layout = QVBoxLayout(self)
 
-        # Форма для ввода данных
+        # Input form
         form_layout = QFormLayout()
 
-        # Поле для названия стопки
+        # Field for stack name
         self.name_edit = QLineEdit()
         self.name_edit.setPlaceholderText(_("Enter stack name"))
         form_layout.addRow(_("Name:"), self.name_edit)
 
-        # Поле для выбора файла
+        # Field for file select
         file_layout = QHBoxLayout()
         self.file_path_edit = QLineEdit()
         self.file_path_edit.setReadOnly(True)
@@ -73,7 +73,7 @@ class AddStackDialog(QDialog):
 
         layout.addLayout(form_layout)
 
-        # Группа предпросмотра
+        # Preview group
         preview_group = QGroupBox(_("Preview"))
         preview_layout = QVBoxLayout()
 
@@ -86,7 +86,7 @@ class AddStackDialog(QDialog):
         preview_group.setLayout(preview_layout)
         layout.addWidget(preview_group)
 
-        # Кнопки управления
+        # Control buttons
         buttons_layout = QHBoxLayout()
         buttons_layout.addStretch()
 
@@ -101,7 +101,7 @@ class AddStackDialog(QDialog):
         layout.addLayout(buttons_layout)
 
     def setup_connections(self):
-        """Настройка соединений сигналов и слотов."""
+        """setup signals and slots connections"""
         self.browse_button.clicked.connect(self.browse_file)
         self.file_path_edit.textChanged.connect(self.on_file_path_changed)
         self.name_edit.textChanged.connect(self.on_form_changed)
@@ -109,7 +109,7 @@ class AddStackDialog(QDialog):
         self.cancel_button.clicked.connect(self.reject)
 
     def browse_file(self):
-        """Открывает диалог выбора файла."""
+        """Open file select dialog."""
         file_path, _filter = QFileDialog.getOpenFileName(
             self,
             _("Select a CSV file"),
@@ -121,13 +121,13 @@ class AddStackDialog(QDialog):
             self.selected_file_path = file_path
             self.file_path_edit.setText(file_path)
 
-            # Автоматически заполняем название на основе имени файла
+            # Automatically fills by file name
             if not self.name_edit.text():
                 file_name = os.path.basename(file_path)
                 name_without_ext = os.path.splitext(file_name)[0]
                 self.name_edit.setText(name_without_ext)
 
-            # Показываем предпросмотр
+            # Show preview
             self.update_preview()
 
     def on_file_path_changed(self):

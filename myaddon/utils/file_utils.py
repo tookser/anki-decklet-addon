@@ -1,5 +1,5 @@
 """
-Утилиты для работы с файлами CSV.
+CSV utils
 """
 import codecs
 import csv
@@ -44,33 +44,33 @@ def detect_encoding_from_bytes(raw: bytes) -> Optional[str]:
 
 def detect_encoding(file_path: str) -> Optional[str]:
     """
-    Определяет кодировку файла по первым 64 КБ.
+    determine encoding by 64 kb
 
     Args:
-        file_path: Путь к файлу
+        file_path: path to file
 
     Returns:
-        Кодировка или None, если определить не удалось
+        Encoding/None if can't determine
     """
     try:
         with open(file_path, 'rb') as file:
             raw = file.read(_ENCODING_SNIFF_SIZE)
         return detect_encoding_from_bytes(raw)
     except Exception:
-        logger.warning(f"Не удалось определить кодировку файла: {file_path}")
+        logger.warning(f"Couldn't determine encoding {file_path}")
         return None
 
 
 def detect_delimiter(file_path: str, encoding: Optional[str] = None) -> str:
     """
-    Определяет разделитель в CSV файле.
+    Determine separator in CSV-file
 
     Args:
-        file_path: Путь к файлу
-        encoding: Кодировка файла (если None, будет определена автоматически)
+        file_path: path to file
+        encoding: file encoding (detect automatically if None)
 
     Returns:
-        Разделитель (например, ',', ';', '\t'); ',' если определить не удалось
+        Separator (e.g. ',', ';', '\t'); ',' if couldn't determine
     """
     if encoding is None:
         encoding = detect_encoding(file_path) or 'utf-8'
@@ -209,13 +209,13 @@ def count_csv_rows(file_path: str, encoding: Optional[str] = None, delimiter: Op
 
 def validate_csv_file(file_path: str) -> Tuple[bool, str]:
     """
-    Проверяет, является ли файл валидным CSV.
+    check if file is valid csv
     
     Args:
-        file_path: Путь к файлу
+        file_path: path to file
         
     Returns:
-        Кортеж (валиден ли файл, сообщение об ошибке)
+        Tuple[is_file_valid, error_msg]
     """
     try:
         from utils.validation import CSVValidator

@@ -35,18 +35,18 @@ from localization import _
 
 def initialize_components() -> None:
     """
-    Инициализация глобальных компонентов дополнения.
+    Initialize global components
     """
     Config().mw = mw
 
 
 def add_menu(name: str, func: Callable) -> None:
     """
-    Добавляет пункт меню в меню Tools.
+    add menu item to Tools menu.
     
     Args:
-        name: Название пункта меню
-        func: Функция-обработчик
+        name: name of menu item
+        func: function-processor
     """
     action = QAction(name, mw)
     qconnect(action.triggered, func)
@@ -55,7 +55,7 @@ def add_menu(name: str, func: Callable) -> None:
 
 def add_separator() -> None:
     """
-    Добавляет разделитель в меню Tools
+    Add separator in the Tools menu
     """
     mw.form.menuTools.addSeparator()
 
@@ -282,13 +282,13 @@ def add_stack_from_clipboard() -> None:
             show_stack_creation_warnings(warnings)
             logger.info(f"Добавлена стопка из буфера обмена: {stack.name}, карточек: {stack.card_count}")
         except Exception as e:
-            logger.exception(f"Исключение при добавлении стопки из буфера обмена: {e}", exc_info=True)
+            logger.exception(f"Error adding stack from clipboard: {e}", exc_info=True)
             showWarning(_("Error adding stack from clipboard: {error}").format(error=e))
-            logger.error(f"Ошибка при добавлении стопки из буфера обмена: {e}")
+            logger.error(f"Error adding stack from clipboard: {e}")
     except Exception as e:
-        logger.exception(f"Исключение при инициализации менеджера стопок: {e}", exc_info=True)
+        logger.exception(f"Exception initializing the stack manager: {e}", exc_info=True)
         showWarning(_("Error initializing the stack manager: {error}").format(error=e))
-        logger.error(f"Ошибка при инициализации менеджера стопок: {e}")
+        logger.error(f"Exception initializing the stack manager: {e}")
 
 
 def show_settings() -> None:
@@ -308,7 +308,7 @@ def show_settings() -> None:
         logger.error(f"Ошибка при открытии настроек: {e}")
 
 
-# Инициализация компонентов при загрузке дополнения
+# components initialization
 
 try:
     logger.info("before initialization components")

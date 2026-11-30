@@ -104,16 +104,16 @@ STACK_ID_ROLE: int = 1
 
 class StackListWidget(QWidget):
     """
-    Виджет для отображения списка стопок.
+    Widget for list of stacks
     """
 
     def __init__(self, stack_manager: StackManager, parent=None):
         """
-        Инициализация виджета списка стопок.
+        Initialization
         
         Args:
-            stack_manager: Менеджер стопок
-            parent: Родительский виджет
+            stack_manager: StackManager
+            parent: parent widget
         """
         super().__init__(parent)
         self.stack_manager = stack_manager
@@ -123,10 +123,10 @@ class StackListWidget(QWidget):
         self._refresh_stacks()
 
     def _setup_ui(self):
-        # Основной layout
+        # main layout
         layout = QVBoxLayout(self)
 
-        # Заголовок - текст-заголовок, кнопка удаления
+        # header - text-header, delete button
         header_layout = QHBoxLayout()
         self.title_label = QLabel(_("Available stacks"))
         self.title_label.setStyleSheet("font-weight: bold; font-size: 12px;")
