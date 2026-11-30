@@ -24,3 +24,7 @@ subprocess.check_call(["pip3", "install", "mypy", "aqt[qt6]"])
 
 So you can add data to an intermediate storage first, instead of importing it directly to a deck. This can be useful,
 for example, for studying foreign language word sets one by one.
+
+## AI usage declaration
+
+AI/LLM was used to create early prototype of this program, and to translate comments etc. into English. Some traces of it can be seen in the `csv_stack_manager/` folder, beware.
