@@ -1,77 +1,77 @@
 """
-Упрощенный тестовый скрипт для проверки утилит работы с CSV.
+Simplified test script for checking CSV utilities.
 """
 import sys
 import os
 
-# Добавляем путь к модулю дополнения
+# Add the addon module path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from utils.file_utils import detect_encoding, detect_delimiter, read_csv_preview, count_csv_rows, validate_csv_file
 from utils.validation import CSVValidator
 
 def test_file_utils(file_path, file_name):
-    """Тестирование утилит для работы с файлами."""
+    """Test file utilities."""
     
-    print(f"=== Тестирование файла: {file_name} ===")
+    print(f"=== Testing file: {file_name} ===")
     
-    # Определение кодировки
+    # Encoding detection
     encoding = detect_encoding(file_path)
-    print(f"Кодировка: {encoding}")
+    print(f"Encoding: {encoding}")
     
-    # Определение разделителя
+    # Delimiter detection
     delimiter = detect_delimiter(file_path)
-    print(f"Разделитель: '{delimiter}'")
+    print(f"Delimiter: '{delimiter}'")
     
-    # Чтение предпросмотра
+    # Reading the preview
     preview_lines, enc, delim = read_csv_preview(file_path, max_lines=5)
-    print(f"Предпросмотр ({enc}, '{delim}'):")
+    print(f"Preview ({enc}, '{delim}'):")
     for i, line in enumerate(preview_lines, 1):
         print(f"  {i}: {line}")
     
-    # Подсчет строк
+    # Counting rows
     row_count = count_csv_rows(file_path)
-    print(f"Количество строк: {row_count}")
+    print(f"Row count: {row_count}")
     
-    # Валидация файла
+    # File validation
     is_valid, message = validate_csv_file(file_path)
-    print(f"Валидация: {'Успешно' if is_valid else 'Ошибка'}")
+    print(f"Validation: {'Success' if is_valid else 'Error'}")
     if not is_valid:
-        print(f"  Сообщение: {message}")
+        print(f"  Message: {message}")
     
     print()
 
 def test_validation(file_path, file_name):
-    """Тестирование валидации."""
+    """Test validation."""
     
-    print(f"=== Тестирование валидации: {file_name} ===")
+    print(f"=== Testing validation: {file_name} ===")
     
     validator = CSVValidator()
     result = validator.validate_file(file_path)
     
-    print(f"Валидация: {'Успешно' if result.is_valid else 'Ошибка'}")
-    print(f"Кодировка: {result.encoding}")
-    print(f"Разделитель: '{result.delimiter}'")
-    print(f"Количество строк: {result.row_count}")
-    print(f"Количество колонок: {result.column_count}")
+    print(f"Validation: {'Success' if result.is_valid else 'Error'}")
+    print(f"Encoding: {result.encoding}")
+    print(f"Delimiter: '{result.delimiter}'")
+    print(f"Row count: {result.row_count}")
+    print(f"Column count: {result.column_count}")
     
     if result.errors:
-        print("Ошибки:")
+        print("Errors:")
         for error in result.errors:
             print(f"  - {error}")
     
     if result.warnings:
-        print("Предупреждения:")
+        print("Warnings:")
         for warning in result.warnings:
             print(f"  - {warning}")
     
     print()
 
 if __name__ == "__main__":
-    # Тестирование файла с табуляцией
+    # Test the tab-separated file
     test_file_utils("../test_csv_tab.csv", "test_csv_tab.csv")
     test_validation("../test_csv_tab.csv", "test_csv_tab.csv")
     
-    # Тестирование файла с запятой
+    # Test the comma-separated file
     test_file_utils("../test_csv_comma.csv", "test_csv_comma.csv")
     test_validation("../test_csv_comma.csv", "test_csv_comma.csv")

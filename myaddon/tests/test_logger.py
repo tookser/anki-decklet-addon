@@ -1,43 +1,43 @@
 #!/usr/bin/env python3
 """
-Простой тест для проверки работы логгера.
+A simple test for checking that the logger works.
 """
 
 import sys
 import os
 
-# Добавляем путь к myaddon в sys.path
+# Add the myaddon path to sys.path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 from logger_builder.logger_builder import get_logger
 
 
 def test_logger():
-    """Тестируем работу логгера."""
-    # Создаем логгер
+    """Test the logger's operation."""
+    # Create the logger
     logger = get_logger("test_logger")
     
-    # Проверяем, что логгер создан
-    assert logger is not None, "Логгер не был создан"
-    assert  "test_logger" in logger.name, f"Имя логгера неверно: {logger.name}"
+    # Check that the logger was created
+    assert logger is not None, "Logger was not created"
+    assert  "test_logger" in logger.name, f"Logger name is incorrect: {logger.name}"
     
-    # Проверяем, что у логгера есть обработчик
-    assert len(logger.handlers) > 0, "У логгера нет обработчиков"
+    # Check that the logger has a handler
+    assert len(logger.handlers) > 0, "Logger has no handlers"
 
-    # Проверяем, что обработчик выводит в stdout
+    # Check that the handler writes to stdout
     handler = logger.handlers[0]
     import sys
     from logging import StreamHandler
-    assert isinstance(handler, StreamHandler), "Обработчик не является StreamHandler"
-    assert handler.stream == sys.stdout, "Обработчик не выводит в stdout"
+    assert isinstance(handler, StreamHandler), "Handler is not a StreamHandler"
+    assert handler.stream == sys.stdout, "Handler does not write to stdout"
     
-    # Тестируем логирование
-    print("\nТестирование логгера:")
-    logger.info("Информационное сообщение")
-    logger.warning("Предупреждение")
-    logger.error("Сообщение об ошибке")
+    # Test logging
+    print("\nLogger testing:")
+    logger.info("Informational message")
+    logger.warning("Warning")
+    logger.error("Error message")
     
-    print("\nЛоггер работает корректно!")
+    print("\nLogger works correctly!")
 
 
 if __name__ == "__main__":

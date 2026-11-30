@@ -1,5 +1,5 @@
 """
-Тесты PLAN-5: валидация CSV при создании стопки.
+PLAN-5 tests: CSV validation when creating a deck.
 """
 import os
 import sys
