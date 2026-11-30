@@ -1,5 +1,5 @@
 # """
-# Модуль для управления настройками дополнения "Менеджер стопок CSV".
+# Module for managing the settings of the "CSV Stack Manager" addon.
 # """
 # import logging
 # from typing import Dict, List, Optional, Any, Tuple
@@ -16,7 +16,7 @@
 # @dataclass
 # class SettingsValidationError:
 #     """
-#     Ошибка валидации настроек.
+#     Settings validation error.
 #     """
 #     field: str
 #     message: str
@@ -24,34 +24,34 @@
 #
 # class SettingsValidator:
 #     """
-#     Класс для валидации настроек дополнения.
+#     Class for validating the addon settings.
 #     """
 #
 #     def __init__(self):
-#         """Инициализация валидатора."""
+#         """Initialize the validator."""
 #         self.logger = get_logger("settings_validator")
 #
 #     def validate(self, settings: AddonSettings, collection: Collection) -> List[SettingsValidationError]:
 #         """
-#         Валидирует настройки.
+#         Validates the settings.
 #
 #         Args:
-#             settings: Настройки для валидации
-#             collection: Коллекция Anki для проверки существования колод
+#             settings: Settings to validate
+#             collection: Anki collection for checking deck existence
 #
 #         Returns:
-#             Список ошибок валидации
+#             List of validation errors
 #         """
 #         errors = []
 #
-#         # Проверка ID целевой колоды
+#         # Check the target deck ID
 #         if settings.target_deck_id <= 0:
 #             errors.append(SettingsValidationError(
 #                 field="target_deck_id",
 #                 message=_("The deck ID must be a positive number")
 #             ))
 #         else:
-#             # Проверяем, существует ли колода
+#             # Check whether the deck exists
 #             try:
 #                 deck = collection.decks.get(DeckId(settings.target_deck_id))
 #                 if not deck:
@@ -61,13 +61,13 @@
 #                             deck_id=settings.target_deck_id)
 #                     ))
 #             except Exception as e:
-#                 self.logger.error(f"Ошибка при проверке существования колоды: {e}")
+#                 self.logger.error(f"Error while checking whether the deck exists: {e}")
 #                 errors.append(SettingsValidationError(
 #                     field="target_deck_id",
 #                     message=_("Failed to check whether the deck exists")
 #                 ))
 #
-#         # Проверка режима импорта
+#         # Check the import mode
 #         valid_modes = ["append", "update", "replace"]
 #         if settings.default_import_mode not in valid_modes:
 #             errors.append(SettingsValidationError(
@@ -76,7 +76,7 @@
 #                     values=', '.join(valid_modes))
 #             ))
 #
-#         # Проверка количества строк для предпросмотра
+#         # Check the number of preview lines
 #         if settings.preview_lines is not None and settings.preview_lines <= 0:
 #             errors.append(SettingsValidationError(
 #                 field="preview_lines",
@@ -93,74 +93,74 @@
 #
 # class SettingsMigrator:
 #     """
-#     Класс для миграции настроек между версиями.
+#     Class for migrating settings between versions.
 #     """
 #
 #     CURRENT_VERSION = 1
 #
 #     def __init__(self):
-#         """Инициализация мигратора."""
+#         """Initialize the migrator."""
 #         self.logger = get_logger("settings_migrator")
 #
 #     def migrate(self, settings_data: Dict[str, Any], from_version: Optional[int] = None) -> Dict[str, Any]:
 #         """
-#         Выполняет миграцию настроек до текущей версии.
+#         Migrates settings to the current version.
 #
 #         Args:
-#             settings_data: Данные настроек
-#             from_version: Версия, из которой выполняется миграция
+#             settings_data: Settings data
+#             from_version: Version to migrate from
 #
 #         Returns:
-#             Обновленные данные настроек
+#             Updated settings data
 #         """
 #         if from_version is None:
-#             # Пытаемся определить версию по структуре данных
+#             # Try to detect the version from the data structure
 #             from_version = self._detect_version(settings_data)
 #
-#         # Выполняем миграции по порядку
+#         # Perform migrations in order
 #         for version in range(from_version, self.CURRENT_VERSION):
-#             self.logger.info(f"Выполняем миграцию с версии {version} на {version + 1}")
+#             self.logger.info(f"Migrating from version {version} to {version + 1}")
 #             settings_data = self._migrate_to_version(settings_data, version + 1)
 #
-#         # Добавляем информацию о версии
+#         # Add version information
 #         settings_data["version"] = self.CURRENT_VERSION
 #
 #         return settings_data
 #
 #     def _detect_version(self, settings_data: Dict[str, Any]) -> int:
 #         """
-#         Определяет версию настроек по их структуре.
+#         Detects the settings version from its structure.
 #
 #         Args:
-#             settings_data: Данные настроек
+#             settings_data: Settings data
 #
 #         Returns:
-#             Версия настроек
+#             Settings version
 #         """
-#         # Если версия указана явно
+#         # If the version is specified explicitly
 #         if "version" in settings_data:
 #             return settings_data["version"]
 #
-#         # Версия 0: нет поля auto_backup
+#         # Version 0: no auto_backup field
 #         if "auto_backup" not in settings_data:
 #             return 0
 #
-#         # Версия 1: все поля присутствуют
+#         # Version 1: all fields present
 #         return 1
 #
 #     def _migrate_to_version(self, settings_data: Dict[str, Any], to_version: int) -> Dict[str, Any]:
 #         """
-#         Выполняет миграцию до указанной версии.
+#         Migrates to the specified version.
 #
 #         Args:
-#             settings_data: Данные настроек
-#             to_version: Версия, до которой выполняется миграция
+#             settings_data: Settings data
+#             to_version: Version to migrate to
 #
 #         Returns:
-#             Обновленные данные настроек
+#             Updated settings data
 #         """
 #         if to_version == 1:
-#             # Миграция с версии 0 на 1: добавляем поле auto_backup
+#             # Migration from version 0 to 1: add the auto_backup field
 #             if "auto_backup" not in settings_data:
 #                 settings_data["auto_backup"] = True
 #
@@ -169,14 +169,14 @@
 #
 # class SettingsManager:
 #     """
-#     Класс для управления настройками дополнения.
+#     Class for managing the addon settings.
 #     """
 #     def __init__(self, collection: Collection):
 #         """
-#         Инициализация менеджера настроек.
+#         Initialize the settings manager.
 #
 #         Args:
-#             collection: Коллекция Anki
+#             collection: Anki collection
 #         """
 #         self.collection = collection
 #         self.config_key = "csv_stack_manager"
@@ -184,59 +184,59 @@
 #         self.validator = SettingsValidator()
 #         self.migrator = SettingsMigrator()
 #
-#         # Загружаем настройки при инициализации
+#         # Load settings on initialization
 #         self._settings = self.load_settings()
 #
 #     @property
 #     def settings(self) -> AddonSettings:
 #         """
-#         Возвращает текущие настройки.
+#         Returns the current settings.
 #
 #         Returns:
-#             Текущие настройки
+#             Current settings
 #         """
 #         return self._settings
 #
 #     def load_settings(self) -> AddonSettings:
 #         """
-#         Загружает настройки из конфигурации Anki.
+#         Loads settings from the Anki configuration.
 #
 #         Returns:
-#             Загруженные настройки или настройки по умолчанию
+#             Loaded settings or default settings
 #         """
 #         try:
 #             config = self.collection.get_config(self.config_key, {})
 #             settings_data = config.get("settings", {})
 #
-#             # Выполняем миграцию настроек
+#             # Perform settings migration
 #             from_version = settings_data.get("version")
 #             settings_data = self.migrator.migrate(settings_data, from_version)
 #
-#             # Сохраняем обновленные настройки (если была миграция)
+#             # Save the updated settings (if there was a migration)
 #             if from_version != settings_data.get("version"):
 #                 config["settings"] = settings_data
 #                 self.collection.set_config(self.config_key, config)
-#                 self.logger.info(f"Настройки мигрированы с версии {from_version} на {settings_data.get('version')}")
+#                 self.logger.info(f"Settings migrated from version {from_version} to {settings_data.get('version')}")
 #
 #             return AddonSettings.from_dict(settings_data)
 #         except Exception as e:
-#             self.logger.error(f"Ошибка при загрузке настроек: {e}")
-#             # Возвращаем настройки по умолчанию
+#             self.logger.error(f"Error while loading settings: {e}")
+#             # Return default settings
 #             return self.get_default_settings()
 #
 #     def save_settings(self, settings: AddonSettings, validate: bool = True) -> bool:
 #         """
-#         Сохраняет настройки в конфигурацию Anki.
+#         Saves settings to the Anki configuration.
 #
 #         Args:
-#             settings: Настройки для сохранения
-#             validate: Выполнять ли валидацию перед сохранением
+#             settings: Settings to save
+#             validate: Whether to validate before saving
 #
 #         Returns:
-#             True если настройки успешно сохранены
+#             True if the settings were saved successfully
 #         """
 #         try:
-#             # Валидация настроек
+#             # Validate the settings
 #             if validate:
 #                 errors = self.validator.validate(settings, self.collection)
 #                 if errors:
@@ -244,38 +244,38 @@
 #                     showWarning(_("Errors in settings:") + "\n" + "\n".join(error_messages))
 #                     return False
 #
-#             # Сохраняем настройки
+#             # Save the settings
 #             config = self.collection.get_config(self.config_key, {})
 #             settings_data = settings.to_dict()
 #             settings_data["version"] = self.migrator.CURRENT_VERSION
 #             config["settings"] = settings_data
 #             self.collection.set_config(self.config_key, config)
 #
-#             # Обновляем внутренние настройки
+#             # Update the internal settings
 #             self._settings = settings
 #
-#             self.logger.info("Настройки успешно сохранены")
+#             self.logger.info("Settings saved successfully")
 #             return True
 #         except Exception as e:
-#             self.logger.error(f"Ошибка при сохранении настроек: {e}")
+#             self.logger.error(f"Error while saving settings: {e}")
 #             showWarning(_("Failed to save settings: {error}").format(error=e))
 #             return False
 #
 #     def get_default_settings(self) -> AddonSettings:
 #         """
-#         Возвращает настройки по умолчанию.
+#         Returns the default settings.
 #
 #         Returns:
-#             Настройки по умолчанию
+#             Default settings
 #         """
-#         # Пытаемся найти первую колоду в качестве целевой по умолчанию
+#         # Try to find the first deck as the default target
 #         default_deck_id = 1
 #         try:
 #             decks = self.collection.decks.all_names_and_ids()
 #             if decks:
 #                 default_deck_id = decks[0].id
 #         except Exception as e:
-#             self.logger.error(f"Ошибка при получении списка колод для настроек по умолчанию: {e}")
+#             self.logger.error(f"Error while getting the deck list for default settings: {e}")
 #
 #         return AddonSettings(
 #             target_deck_id=default_deck_id,
@@ -286,20 +286,20 @@
 #
 #     def reset_to_defaults(self) -> bool:
 #         """
-#         Сбрасывает настройки к значениям по умолчанию.
+#         Resets the settings to default values.
 #
 #         Returns:
-#             True если настройки успешно сброшены
+#             True if the settings were reset successfully
 #         """
 #         default_settings = self.get_default_settings()
 #         return self.save_settings(default_settings, validate=False)
 #
 #     def get_deck_list(self) -> List[Dict[str, Any]]:
 #         """
-#         Получает список всех колод Anki.
+#         Gets the list of all Anki decks.
 #
 #         Returns:
-#             Список колод с информацией о них
+#             List of decks with their information
 #         """
 #         decks = []
 #         try:
@@ -309,7 +309,7 @@
 #                     "name": deck.name
 #                 }
 #
-#                 # Добавляем количество карточек в колоде
+#                 # Add the number of cards in the deck
 #                 try:
 #                     from anki.decks import DeckId
 #                     note_count = self.collection.decks.card_count(DeckId(deck.id), include_subdecks=True)
@@ -319,28 +319,28 @@
 #
 #                 decks.append(deck_info)
 #         except Exception as e:
-#             self.logger.error(f"Ошибка при получении списка колод: {e}")
+#             self.logger.error(f"Error while getting the deck list: {e}")
 #
 #         return decks
 #
 #     def validate_current_settings(self) -> List[SettingsValidationError]:
 #         """
-#         Валидирует текущие настройки.
+#         Validates the current settings.
 #
 #         Returns:
-#             Список ошибок валидации
+#             List of validation errors
 #         """
 #         return self.validator.validate(self._settings, self.collection)
 #
 #     def get_deck_name(self, deck_id: int) -> Optional[str]:
 #         """
-#         Получает название колоды по её ID.
+#         Gets the deck name by its ID.
 #
 #         Args:
-#             deck_id: ID колоды
+#             deck_id: Deck ID
 #
 #         Returns:
-#             Название колоды или None если колода не найдена
+#             Deck name or None if the deck is not found
 #         """
 #         try:
 #             deck = self.collection.decks.decks
@@ -350,44 +350,44 @@
 #                 return None
 #             return deck_info["name"] if deck_info else None
 #         except Exception as e:
-#             self.logger.error(f"Ошибка при получении названия колоды {deck_id}: {e}")
+#             self.logger.error(f"Error while getting the name of deck {deck_id}: {e}")
 #             return None
 #
 #     def update_setting(self, field: str, value: Any) -> bool:
 #         """
-#         Обновляет одно поле в настройках.
+#         Updates a single settings field.
 #
 #         Args:
-#             field: Имя поля
-#             value: Новое значение
+#             field: Field name
+#             value: New value
 #
 #         Returns:
-#             True если поле успешно обновлено
+#             True if the field was updated successfully
 #         """
 #         if not hasattr(self._settings, field):
-#             self.logger.error(f"Неизвестное поле настроек: {field}")
+#             self.logger.error(f"Unknown settings field: {field}")
 #             return False
 #
 #         try:
-#             # Создаем копию настроек и обновляем поле
+#             # Create a copy of the settings and update the field
 #             settings_dict = self._settings.to_dict()
 #             settings_dict[field] = value
 #
-#             # Создаем новый объект настроек
+#             # Create a new settings object
 #             updated_settings = AddonSettings.from_dict(settings_dict)
 #
-#             # Сохраняем обновленные настройки
+#             # Save the updated settings
 #             return self.save_settings(updated_settings)
 #         except Exception as e:
-#             self.logger.error(f"Ошибка при обновлении поля {field}: {e}")
+#             self.logger.error(f"Error while updating the field {field}: {e}")
 #             return False
 #
 #     def export_settings(self) -> Dict[str, Any]:
 #         """
-#         Экспортирует настройки в словарь.
+#         Exports the settings to a dictionary.
 #
 #         Returns:
-#             Словарь с настройками
+#             Dictionary with the settings
 #         """
 #         settings_dict = self._settings.to_dict()
 #         settings_dict["version"] = self.migrator.CURRENT_VERSION
@@ -395,26 +395,26 @@
 #
 #     def import_settings(self, settings_dict: Dict[str, Any], validate: bool = True) -> bool:
 #         """
-#         Импортирует настройки из словаря.
+#         Imports the settings from a dictionary.
 #
 #         Args:
-#             settings_dict: Словарь с настройками
-#             validate: Выполнять ли валидацию после импорта
+#             settings_dict: Dictionary with the settings
+#             validate: Whether to validate after the import
 #
 #         Returns:
-#             True если настройки успешно импортированы
+#             True if the settings were imported successfully
 #         """
 #         try:
-#             # Выполняем миграцию импортируемых настроек
+#             # Perform migration of the imported settings
 #             from_version = settings_dict.get("version")
 #             settings_dict = self.migrator.migrate(settings_dict, from_version or 0)
 #
-#             # Создаем объект настроек
+#             # Create the settings object
 #             imported_settings = AddonSettings.from_dict(settings_dict)
 #
-#             # Сохраняем настройки
+#             # Save the settings
 #             return self.save_settings(imported_settings, validate)
 #         except Exception as e:
-#             self.logger.error(f"Ошибка при импорте настроек: {e}")
+#             self.logger.error(f"Error while importing settings: {e}")
 #             showWarning(_("Failed to import settings: {error}").format(error=e))
 #             return False

@@ -6,35 +6,35 @@ from config import Config
 
 def get_logger(name: str) -> logging.Logger:
     """
-    Создает и настраивает логгер с указанным именем.
+    Creates and configures a logger with the specified name.
     
     Args:
-        name: Имя логгера (к нему прибавится префикс)
+        name: Logger name (a prefix will be added to it)
         
     Returns:
-        Настроенный логгер, выводящий логи в stdout
+        Configured logger that outputs logs to stdout
     """
-    # Создаем логгер
+    # Create the logger
     logger = logging.getLogger(Config().ADDON_NAME + "_" + name)
     
-    # Проверяем, что логгер еще не настроен (избегаем дублирования обработчиков)
+    # Check that the logger is not yet configured (avoid duplicating handlers)
     if not logger.handlers:
-        # Устанавливаем уровень логирования
+        # Set the logging level
         logger.setLevel(logging.DEBUG)
         
-        # Создаем обработчик для вывода в stdout
+        # Create a handler for stdout output
         handler = logging.StreamHandler(sys.stdout)
         
-        # Создаем форматтер
+        # Create a formatter
         formatter = logging.Formatter(
             '%(asctime)s — %(filename)s:%(lineno)d — %(levelname)s: %(message)s',
             datefmt='%Y-%m-%d %H:%M:%S',
         )
         
-        # Применяем форматтер к обработчику
+        # Apply the formatter to the handler
         handler.setFormatter(formatter)
         
-        # Добавляем обработчик к логгеру
+        # Add the handler to the logger
         logger.addHandler(handler)
     
     return logger

@@ -1,5 +1,5 @@
 """
-Модели данных для менеджера стопок CSV.
+Data models for the CSV stack manager.
 """
 import uuid
 from datetime import datetime

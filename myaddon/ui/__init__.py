@@ -1,8 +1,8 @@
 """
-Модуль пользовательского интерфейса для дополнения Anki.
+User interface module
 """
 
-# Импортируем диалоговые окна
+# Import dialog windows
 from .dialogs import (
     AddStackDialog,
     ImportStackDialog,
@@ -10,7 +10,7 @@ from .dialogs import (
 )
 from .settings_dialog import SettingsDialog
 
-# Импортируем виджеты
+# Import widgets
 from .widgets import (
     # StackPreviewWidget,
     StackListWidget,
@@ -20,13 +20,13 @@ from .widgets import (
 )
 
 __all__ = [
-    # Диалоговые окна
+    # Dialog windows
     'AddStackDialog',
     'AddStackFromTextEditDialog',
     'ImportStackDialog',
     'SettingsDialog',
     
-    # Виджеты
+    # Widgets
     # 'StackPreviewWidget',
     'StackListWidget',
     # 'StackInfoWidget',

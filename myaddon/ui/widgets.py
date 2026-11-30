@@ -21,42 +21,42 @@ STACK_ID_ROLE: int = 1
 
 # class StackPreviewWidget(QWidget):
 #     """
-#     Виджет для предпросмотра содержимого стопки.
+#     Widget for previewing stack contents.
 #     """
 #
 #     def __init__(self, parent=None):
 #         """
-#         Инициализация виджета предпросмотра стопки.
+#         Initialize the stack preview widget.
 #
 #         Args:
-#             parent: Родительский виджет
+#             parent: Parent widget
 #         """
 #         super().__init__(parent)
 #         self.stack = None
 #         self.setup_ui()
 #
 #     def setup_ui(self):
-#         """Настройка пользовательского интерфейса."""
-#         # Основной layout
+#         """Set up the user interface."""
+#         # Main layout
 #         layout = QVBoxLayout(self)
 #
-#         # Заголовок
+#         # Header
 #         self.title_label = QLabel(_("Stack preview"))
 #         self.title_label.setStyleSheet("font-weight: bold; font-size: 12px;")
 #         layout.addWidget(self.title_label)
 #
-#         # Информация о стопке
+#         # Stack information
 #         self.info_label = QLabel(_("Select a stack to view"))
 #         self.info_label.setWordWrap(True)
 #         layout.addWidget(self.info_label)
 #
-#         # Разделитель
+#         # Separator
 #         line = QFrame()
 #         line.setFrameShape(QFrame.Shape.HLine)
 #         line.setFrameShadow(QFrame.Shadow.Sunken)
 #         layout.addWidget(line)
 #
-#         # Предпросмотр содержимого
+#         # Content preview
 #         self.preview_text = QTextEdit()
 #         self.preview_text.setReadOnly(True)
 #         self.preview_text.setPlaceholderText(_("Stack content preview..."))
@@ -65,10 +65,10 @@ STACK_ID_ROLE: int = 1
 #
 #     def set_stack(self, stack: Optional[StackInfo]):
 #         """
-#         Устанавливает стопку для предпросмотра.
+#         Sets the stack for preview.
 #
 #         Args:
-#             stack: Информация о стопке
+#             stack: Stack information
 #         """
 #         self.stack = stack
 #
@@ -78,27 +78,27 @@ STACK_ID_ROLE: int = 1
 #             self.preview_text.clear()
 #             return
 #
-#         # Обновляем заголовок
+#         # Update the header
 #         self.title_label.setText(_("Preview: {name}").format(name=stack.name))
 #
-#         # Формируем информацию о стопке
+#         # Build the stack information
 #         info_text = _("File: {path}").format(path=os.path.basename(stack.file_path)) + "\n"
 #         info_text += _("Number of cards: {count}").format(count=stack.card_count) + "\n"
-#         info_text += _("Date added: {date}").format(date=stack.added_date[:10])  # Только дата
+#         info_text += _("Date added: {date}").format(date=stack.added_date[:10])  # Date only
 #
 #         if stack.last_used:
 #             info_text += "\n" + _("Last used: {date}").format(date=stack.last_used[:10])
 #
 #         self.info_label.setText(info_text)
 #
-#         # Отображаем предпросмотр содержимого
+#         # Show the content preview
 #         if stack.preview:
 #             self.preview_text.setPlainText(stack.preview)
 #         else:
 #             self.preview_text.setPlainText(_("Preview is not available"))
 #
 #     def clear(self):
-#         """Очищает виджет."""
+#         """Clears the widget."""
 #         self.set_stack(None)
 
 
@@ -132,15 +132,15 @@ class StackListWidget(QWidget):
         self.title_label.setStyleSheet("font-weight: bold; font-size: 12px;")
         header_layout.addWidget(self.title_label)
 
-        # Добавляем кнопку удаления со значком корзины
+        # Add the delete button with a trash icon
         self.delete_button = QPushButton()
-        # Пытаемся использовать стандартную иконку Qt для удаления
+        # Try to use the standard Qt icon for deletion
         try:
             from aqt.qt import QStyle
             delete_icon = self.style().standardIcon(QStyle.StandardPixmap.SP_TrashIcon)  # type: ignore
             self.delete_button.setIcon(delete_icon)
         except Exception:
-            # Если не удалось, используем текст
+            # If it fails, use text
             self.delete_button.setText(_("Delete"))
         self.delete_button.setToolTip(_("Delete this stack"))
         self.delete_button.setEnabled(False)
@@ -148,19 +148,19 @@ class StackListWidget(QWidget):
 
         layout.addLayout(header_layout)
 
-        # Список стопок
+        # List of stacks
         self.stacks_list = QListWidget()
 
         self.stacks_list.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         layout.addWidget(self.stacks_list)
 
-        # Информация о количестве
+        # Count information
         self.count_label = QLabel(_("Total stacks: {count}").format(count=0))
         self.count_label.setStyleSheet("font-style: italic; color: gray;")
         layout.addWidget(self.count_label)
 
     def _setup_connections(self):
-        """Настройка соединений сигналов и слотов."""
+        """Set up signals and slots connections."""
         # self.stacks_list.currentItemChanged.connect(self.on_selection_changed)
         # necessary for absence of initial selection!
         self.stacks_list.itemSelectionChanged.connect(self.on_item_selection_changed)
@@ -170,25 +170,25 @@ class StackListWidget(QWidget):
         SIGNALS.SIGNAL_STACK_LIST_CHANGED.connect(self._refresh_stacks)
 
     def _refresh_stacks(self):
-        """Обновляет список стопок."""
+        """Updates the list of stacks."""
         self.stacks_list.clear()
 
         stacks = self.stack_manager.repository.get_list_stacks()
 
-        # Сортируем стопки по дате добавления (новые сверху)
+        # Sort the stacks by date added (newest first)
         sorted_stacks = sorted(stacks, key=lambda s: s.added_date, reverse=True)
 
         for stack in sorted_stacks:
-            # Формируем текст элемента
+            # Build the item text
             item_text = stack.name
 
-            # Добавляем количество карточек
+            # Add the card count
             if stack.card_count:
                 item_text += _(" ({count} cards)").format(count=stack.card_count)
 
-            # Добавляем дату последнего использования
+            # Add the last used date
             if stack.last_used:
-                # Форматируем дату
+                # Format the date
                 try:
                     from datetime import datetime
                     last_used_date = datetime.fromisoformat(stack.last_used).date()
@@ -196,27 +196,27 @@ class StackListWidget(QWidget):
                 except:
                     pass
 
-            # Создаем элемент списка
+            # Create the list item
             item = QListWidgetItem(item_text)
-            item.setData(STACK_ID_ROLE, stack.id)  # Сохраняем ID стопки в UserRole
+            item.setData(STACK_ID_ROLE, stack.id)  # Store the stack ID in UserRole
 
-            # Добавляем элемент в список
+            # Add the item to the list
             self.stacks_list.addItem(item)
 
-        # Обновляем счетчик
+        # Update the counter
         self.count_label.setText(_("Total stacks: {count}").format(count=len(stacks)))
 
-        # Выбираем первый элемент, если есть, иначе деактивируем кнопку удаления
+        # Select the first item if there is one, otherwise deactivate the delete button
         if self.stacks_list.count() == 0:
-            # Если список пуст, деактивируем кнопку удаления
+            # If the list is empty, deactivate the delete button
             self.delete_button.setEnabled(False)
 
     def get_selected_stack_id(self) -> Optional[str]:
         """
-        Возвращает ID выбранной стопки.
+        Returns the selected stack ID.
         
         Returns:
-            ID выбранной стопки или None
+            Selected stack ID or None
         """
         current_item = self.stacks_list.currentItem()
         if current_item:
@@ -225,10 +225,10 @@ class StackListWidget(QWidget):
 
     def get_selected_stack(self) -> Optional[StackInfo]:
         """
-        Возвращает информацию о выбранной стопке.
+        Returns the selected stack information.
         
         Returns:
-            Информация о выбранной стопке или None
+            Selected stack information or None
         """
         stack_id = self.get_selected_stack_id()
         if stack_id:
@@ -237,13 +237,13 @@ class StackListWidget(QWidget):
 
     # def select_stack_by_id(self, stack_id: str) -> bool:
     #     """
-    #     Выбирает стопку по ID.
+    #     Selects the stack by ID.
     #
     #     Args:
-    #         stack_id: ID стопки для выбора
+    #         stack_id: Stack ID to select
     #
     #     Returns:
-    #         True если стопка была найдена и выбрана
+    #         True if the stack was found and selected
     #     """
     #     for i in range(self.stacks_list.count()):
     #         item = self.stacks_list.item(i)
@@ -253,13 +253,13 @@ class StackListWidget(QWidget):
     #     return False
 
     def on_delete_button_clicked(self):
-        """Обрабатывает нажатие на кнопку удаления."""
+        """Handles the delete button click."""
         stack_id = self.get_selected_stack_id()
         if stack_id:
             SIGNALS.SIGNAL_STACK_DELETE_REQUESTED.emit(stack_id)
 
     def on_item_selection_changed(self):
-        """Обрабатывает изменение выбора в списке."""
+        """Handles the selection change in the list."""
         current_item = self.stacks_list.currentItem()
         if current_item:
             self.selected_stack_id = current_item.data(STACK_ID_ROLE)
@@ -268,31 +268,31 @@ class StackListWidget(QWidget):
             self.selected_stack_id = None
             self.delete_button.setEnabled(False)
 
-        # Эмитируем сигнал об изменении выбора
+        # Emit the selection changed signal
         SIGNALS.SIGNAL_SELECTION_CHANGED.emit(self.selected_stack_id)
 
     def show_context_menu(self, position):
-        """Показывает контекстное меню для списка стопок."""
-        # Получаем элемент под курсором
+        """Shows the context menu for the stack list."""
+        # Get the item under the cursor
         item = self.stacks_list.itemAt(position)
         if not item:
             return
 
-        # Получаем ID стопки
+        # Get the stack ID
         stack_id = item.data(STACK_ID_ROLE)
         if not stack_id:
             return
 
-        # Создаем контекстное меню
+        # Create the context menu
         menu = QMenu(self)
 
-        # Добавляем действие "Удалить стопку"
+        # Add the "Delete stack" action
         delete_action = menu.addAction(_("Delete stack"))
 
-        # Показываем меню и получаем выбранное действие
+        # Show the menu and get the selected action
         action = menu.exec(self.stacks_list.mapToGlobal(position))
 
-        # Если выбрано действие удаления, эмитируем сигнал
+        # If the delete action is selected, emit the signal
         if action == delete_action:
             SIGNALS.SIGNAL_STACK_DELETE_REQUESTED.emit(stack_id)
 
@@ -310,31 +310,31 @@ class DefaultLabel(QLabel):
 
 # class StackInfoWidget(QWidget):
 #     """
-#     Виджет для отображения детальной информации о стопке.
+#     Widget for displaying detailed stack information.
 #     """
 #
 #     def __init__(self, parent=None):
 #         """
-#         Инициализация виджета информации о стопке.
+#         Initialize the stack information widget.
 #
 #         Args:
-#             parent: Родительский виджет
+#             parent: Parent widget
 #         """
 #         super().__init__(parent)
 #         self.stack = None
 #         self.setup_ui()
 #
 #     def setup_ui(self):
-#         """Настройка пользовательского интерфейса."""
-#         # Основной layout
+#         """Set up the user interface."""
+#         # Main layout
 #         layout = QVBoxLayout(self)
 #
-#         # Заголовок
+#         # Header
 #         self.title_label = QLabel(_("Stack information"))
 #         self.title_label.setStyleSheet("font-weight: bold; font-size: 12px;")
 #         layout.addWidget(self.title_label)
 #
-#         # Информация о стопке
+#         # Stack information
 #         self.info_text = QTextEdit()
 #         self.info_text.setReadOnly(True)
 #         self.info_text.setMaximumHeight(150)
@@ -342,10 +342,10 @@ class DefaultLabel(QLabel):
 #
 #     def set_stack(self, stack: Optional[StackInfo]):
 #         """
-#         Устанавливает стопку для отображения информации.
+#         Sets the stack for displaying information.
 #
 #         Args:
-#             stack: Информация о стопке
+#             stack: Stack information
 #         """
 #         self.stack = stack
 #
@@ -354,13 +354,13 @@ class DefaultLabel(QLabel):
 #             self.info_text.clear()
 #             return
 #
-#         # Обновляем заголовок
+#         # Update the header
 #         self.title_label.setText(
 #             _("Stack: {name}").format(name=stack.name) + " " +
 #             _("({strings}) strings").format(strings=stack.card_count)  # TODO refactor
 #         )
 #
-#         # Формируем информацию о стопке
+#         # Build the stack information
 #         # info_text = _("Name: {name}").format(name=stack.name) + "\n"
 #         # info_text += _("File: {path}").format(path=stack.file_path) + "\n"
 #         # info_text += _("Number of cards: {count}").format(count=stack.card_count) + "\n"
@@ -386,23 +386,23 @@ class DefaultLabel(QLabel):
 #         self.info_text.setPlainText(info_text)
 #
 #     def clear(self):
-#         """Очищает виджет."""
+#         """Clears the widget."""
 #         self.set_stack(None)
 
 
 # what is it
 class StackStatsWidget(QWidget):
     """
-    Виджет для отображения статистики по стопкам.
+    Widget for displaying stack statistics.
     """
 
     def __init__(self, stack_manager: StackManager, parent=None):
         """
-        Инициализация виджета статистики.
+        Initialize the statistics widget.
         
         Args:
-            stack_manager: Менеджер стопок
-            parent: Родительский виджет
+            stack_manager: Stack manager
+            parent: Parent widget
         """
         super().__init__(parent)
         self.stack_manager = stack_manager
@@ -410,30 +410,30 @@ class StackStatsWidget(QWidget):
         self.update_stats()
 
     def setup_ui(self):
-        """Настройка пользовательского интерфейса."""
-        # Основной layout
+        """Set up the user interface."""
+        # Main layout
         layout = QVBoxLayout(self)
 
-        # Заголовок
+        # Header
         self.title_label = QLabel(_("Statistics"))
         self.title_label.setStyleSheet("font-weight: bold; font-size: 12px;")
         layout.addWidget(self.title_label)
 
-        # Статистика
+        # Statistics
         self.stats_text = QTextEdit()
         self.stats_text.setReadOnly(True)
         self.stats_text.setMaximumHeight(120)
         layout.addWidget(self.stats_text)
 
     def update_stats(self):
-        """Обновляет статистику."""
+        """Updates the statistics."""
         stacks = self.stack_manager.repository.get_list_stacks()
 
-        # Подсчитываем статистику
+        # Calculate the statistics
         total_stacks = len(stacks)
         total_cards = sum(stack.card_count for stack in stacks)
 
-        # Находим самую старую и самую новую стопку
+        # Find the oldest and the newest stack
         oldest_stack = None
         newest_stack = None
 
@@ -442,7 +442,7 @@ class StackStatsWidget(QWidget):
             oldest_stack = sorted_stacks[0]
             newest_stack = sorted_stacks[-1]
 
-        # Формируем текст статистики
+        # Build the statistics text
         stats_text = _("Total stacks: {count}").format(count=total_stacks) + "\n"
         stats_text += _("Total cards: {count}").format(count=total_cards) + "\n"
 

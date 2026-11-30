@@ -1,5 +1,5 @@
 """
-Модуль управления стопками CSV для дополнения Anki.
+Module for managing CSV stacks for the Anki addon.
 """
 from .stack_info import StackInfo
 from .stack_manager import StackManager

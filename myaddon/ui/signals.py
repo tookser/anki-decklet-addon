@@ -13,10 +13,10 @@ class Signals(QObject):
             # cls._instance.__init__(*args, **kwargs)
         return cls._instance
 
-    # Сигнал для уведомления об изменении выбора
+    # Signal to notify about selection change
     SIGNAL_SELECTION_CHANGED = pyqtSignal(object)
 
-    # Сигнал для уведомления о запросе удаления стопки
+    # Signal to notify about a stack deletion request
     SIGNAL_STACK_DELETE_REQUESTED = pyqtSignal(str)
 
     # Signal to notify about stack list changed (added/deleted)

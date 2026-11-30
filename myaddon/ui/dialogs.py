@@ -31,11 +31,11 @@ class AddStackDialog(QDialog):
 
     def __init__(self, stack_manager: StackManager, parent: QWidget):
         """
-        Инициализация диалога добавления стопки.
+        Initialize the add stack dialog.
         
         Args:
-            stack_manager: Менеджер стопок
-            parent: Родительский виджет
+            stack_manager: Stack manager
+            parent: Parent widget
         """
         super().__init__(parent)
         self.stack_manager = stack_manager
@@ -44,7 +44,7 @@ class AddStackDialog(QDialog):
         self.setup_connections()
 
     def setup_ui(self, *, parent: QWidget):
-        """Настройка пользовательского интерфейса."""
+        """Set up the user interface."""
         self.setWindowTitle(_("Add CSV stack"))
         set_dialog_size(self, parent=parent, initial_size=SMALL_DIALOG_SIZE)
         # self.setMinimumSize(600, 400)
@@ -131,29 +131,29 @@ class AddStackDialog(QDialog):
             self.update_preview()
 
     def on_file_path_changed(self):
-        """Обрабатывает изменение пути к файлу."""
+        """Handles the file path change."""
         self.on_form_changed()
 
     def on_form_changed(self):
-        """Проверяет, можно ли активировать кнопку добавления."""
+        """Checks whether the add button can be activated."""
         has_name = bool(self.name_edit.text().strip())
         has_file = bool(self.file_path_edit.text().strip())
         self.add_button.setEnabled(has_name and has_file)
 
     def update_preview(self):
-        """Обновляет предпросмотр файла."""
+        """Updates the file preview."""
         if not self.selected_file_path:
             self.preview_text.clear()
             return
 
         try:
-            # Валидация файла
+            # Validate the file
             is_valid, error_message = validate_csv_file(self.selected_file_path)
             if not is_valid:
                 self.preview_text.setPlainText(_("CSV validation error: {error}").format(error=error_message))
                 return
 
-            # Получение предпросмотра
+            # Get the preview
             preview_lines = read_csv_preview(
                 self.selected_file_path,
                 # max_lines=self.stack_manager.settings.preview_lines
@@ -171,10 +171,10 @@ class AddStackDialog(QDialog):
 
     def get_stack_data(self) -> Tuple[str, str]:
         """
-        Возвращает данные для создания стопки.
+        Returns the data for creating a stack.
         
         Returns:
-            Кортеж (название, путь к файлу)
+            Tuple (name, file path)
         """
         return self.name_edit.text().strip(), self.selected_file_path
 
@@ -183,11 +183,11 @@ class AddStackFromTextEditDialog(QDialog):
 
     def __init__(self, stack_manager: StackManager, parent: QWidget):
         """
-        Инициализация диалога добавления стопки.
+        Initialize the add stack dialog.
 
         Args:
-            stack_manager: Менеджер стопок
-            parent: Родительский виджет
+            stack_manager: Stack manager
+            parent: Parent widget
         """
         super().__init__(parent)
         self.stack_manager = stack_manager
@@ -196,35 +196,35 @@ class AddStackFromTextEditDialog(QDialog):
         self.setup_connections()
 
     def setup_ui(self, parent: QWidget):
-        """Настройка пользовательского интерфейса."""
+        """Set up the user interface."""
         self.setWindowTitle(_("Enter a stack in the text field"))
         set_dialog_size(self, parent=parent, initial_size=SMALL_DIALOG_SIZE)
         self.setModal(True)
 
-        # Основной layout
+        # Main layout
         layout = QVBoxLayout(self)
 
-        # Форма для ввода данных
+        # Form for entering data
         form_layout = QFormLayout()
 
-        # Поле для названия стопки
+        # Field for stack name
         self.name_edit = QLineEdit()
         self.name_edit.setPlaceholderText(_("Enter stack name"))
         form_layout.addRow(_("Name:"), self.name_edit)
         layout.addLayout(form_layout)
 
-        # Поле для выбора файла
+        # Field for file select
 
         # file_layout = QHBoxLayout()
         # self.file_path_edit = QLineEdit()
         # self.file_path_edit.setReadOnly(True)
-        # self.file_path_edit.setPlaceholderText("Выберите CSV файл...")
-        # self.browse_button = QPushButton("Обзор...")
+        # self.file_path_edit.setPlaceholderText("Select a CSV file...")
+        # self.browse_button = QPushButton("Browse...")
         # file_layout.addWidget(self.file_path_edit)
         # file_layout.addWidget(self.browse_button)
-        # form_layout.addRow("Файл:", file_layout)
+        # form_layout.addRow("File:", file_layout)
 
-        # Группа предпросмотра
+        # Preview group
         input_group = QGroupBox(_("Input field"))
         input_layout = QVBoxLayout()
 
@@ -237,7 +237,7 @@ class AddStackFromTextEditDialog(QDialog):
         input_group.setLayout(input_layout)
         layout.addWidget(input_group)
 
-        # Кнопки управления
+        # Control buttons
         buttons_layout = QHBoxLayout()
         buttons_layout.addStretch()
 
@@ -257,10 +257,10 @@ class AddStackFromTextEditDialog(QDialog):
 
     def get_text(self) -> str:
         """
-        Получить содержимое из окна ввода .csv
+        Get the .csv contents from the input window
 
         Returns:
-            Содержимое TextEdit
+            TextEdit contents
         """
         if Config().DEBUG:
             showInfo(self.input_text.toPlainText())
@@ -277,11 +277,11 @@ class ImportStackDialog(QDialog):
 
     def __init__(self, stack_manager: StackManager, parent: QWidget):
         """
-        Инициализация диалога выбора стопки.
+        Initialize the stack selection dialog.
         
         Args:
-            stack_manager: Менеджер стопок
-            parent: Родительский виджет
+            stack_manager: Stack manager
+            parent: Parent widget
         """
         super().__init__(parent)
         self.stack_manager = stack_manager
@@ -291,19 +291,19 @@ class ImportStackDialog(QDialog):
         # self.load_stacks()
 
     def setup_ui(self, parent: QWidget):
-        """Настройка пользовательского интерфейса."""
+        """Set up the user interface."""
         self.setWindowTitle(_("Select stack to import"))
         # self.setMinimumSize(1000, 600)
         set_dialog_size(self, parent=parent, initial_size=BIG_DIALOG_SIZE)
         self.setModal(True)
 
-        # Основной layout
+        # Main layout
         layout = QVBoxLayout(self)
 
-        # Разделитель для списка и предпросмотра
+        # Splitter for the list and the preview
         splitter = QSplitter()
 
-        # Левая часть - список стопок
+        # Left part - list of stacks
         left_widget = QFrame()
         left_layout = QVBoxLayout(left_widget)
 
@@ -313,7 +313,7 @@ class ImportStackDialog(QDialog):
         self.stacks_list_widget = StackListWidget(self.stack_manager, self)
         left_layout.addWidget(self.stacks_list_widget)
 
-        # Правая часть - предпросмотр
+        # Right part - preview
         right_widget = QFrame()
         right_layout = QVBoxLayout(right_widget)
 
@@ -324,7 +324,7 @@ class ImportStackDialog(QDialog):
         self.preview_text.setReadOnly(True)
         right_layout.addWidget(self.preview_text)
 
-        # Добавляем виджеты в разделитель
+        # Add the widgets to the splitter
         splitter.addWidget(left_widget)
         splitter.addWidget(right_widget)
         splitter.setSizes([400, 600])
@@ -338,16 +338,16 @@ class ImportStackDialog(QDialog):
 
         # self.deck_combo = QComboBox()  # disabled for now
         # self.deck_combo.setMinimumWidth(400)
-        # form_layout.addRow("Целевая колода:", self.deck_combo)
+        # form_layout.addRow("Target deck:", self.deck_combo)
         # form_layout.addRow("blabla", self.notetype_chooser)
 
-        # Флажок удаления после импорта
+        # Delete after import checkbox
         self.delete_after_import_check = QCheckBox(_("Delete after import"))
         form_layout.addRow("", self.delete_after_import_check)
 
         layout.addLayout(form_layout)
 
-        # Кнопки управления
+        # Control buttons
         buttons_layout = QHBoxLayout()
         buttons_layout.addStretch()
 
@@ -362,7 +362,7 @@ class ImportStackDialog(QDialog):
         layout.addLayout(buttons_layout)
 
     def setup_connections(self):
-        """Настройка соединений сигналов и слотов."""
+        """Set up signals and slots connections."""
         SIGNALS.SIGNAL_SELECTION_CHANGED.connect(self.on_stack_selected)
         SIGNALS.SIGNAL_STACK_DELETE_REQUESTED.connect(self.on_stack_delete_requested)
         SIGNALS.SIGNAL_STACK_LIST_CHANGED.connect(self.on_delete_stack)
@@ -379,7 +379,7 @@ class ImportStackDialog(QDialog):
         # for deck in decks:
         #     self.deck_combo.addItem(deck["name"], deck["id"])
 
-        # Выбираем колоду по умолчанию из настроек
+        # Select the default deck from the settings
         # default_deck_id = self.stack_manager.settings.target_deck_id
         # for i in range(self.deck_combo.count()):
         #     if self.deck_combo.itemData(i) == default_deck_id:
@@ -387,12 +387,12 @@ class ImportStackDialog(QDialog):
         #         break
 
     def on_stack_selected(self, stack_id):
-        """Обрабатывает выбор стопки из списка."""
+        """Handles the selection of a stack from the list."""
         # showInfo("test2 {stack_id}".format(stack_id=stack_id))
 
         self.selected_stack_id = stack_id
 
-        # Обновляем предпросмотр
+        # Update the preview
         stack = self.stack_manager.get_stack(self.selected_stack_id) if self.selected_stack_id else None
         if stack:
             self.preview_label.setText(
@@ -421,21 +421,21 @@ class ImportStackDialog(QDialog):
             self.import_button.setEnabled(False)
 
     def on_stack_delete_requested(self, stack_id):
-        """Обрабатывает запрос на удаление стопки из контекстного меню."""
-        # Устанавливаем выбранную стопку
+        """Handles a stack deletion request from the context menu."""
+        # Set the selected stack
         self.selected_stack_id = stack_id
 
-        # Вызываем метод удаления
-        # self.delete_stack()  # заменил
+        # Call the deletion method
+        # self.delete_stack()  # replaced
         if not self.selected_stack_id:
             return
 
-        # Получаем информацию о стопке
+        # Get the stack information
         stack = self.stack_manager.get_stack(self.selected_stack_id)
         if not stack:
             return
 
-        # Показываем диалог подтверждения
+        # Show a confirmation dialog
         reply = QMessageBox.question(
             self,
             _("Confirm deletion"),
@@ -446,10 +446,10 @@ class ImportStackDialog(QDialog):
         )
 
         if reply == QMessageBox.StandardButton.Yes:
-            # Удаляем стопку
+            # Delete the stack
             success = self.stack_manager.repository.remove_stack(self.selected_stack_id)
             if success:
-                # Показываем сообщение об успешном удалении
+                # Show a message about successful deletion
                 SIGNALS.SIGNAL_STACK_LIST_CHANGED.emit(self.selected_stack_id)
                 QMessageBox.information(
                     self,
@@ -459,7 +459,7 @@ class ImportStackDialog(QDialog):
 
 
             else:
-                # Показываем сообщение об ошибке
+                # Show an error message
                 QMessageBox.warning(
                     self,
                     _("Deletion error"),
@@ -468,10 +468,10 @@ class ImportStackDialog(QDialog):
 
     def on_delete_stack(self):
         """When stack deleted"""
-        # Обновляем список стопок
+        # Update the list of stacks
         # self.load_stacks()
 
-        # Сбрасываем выбор
+        # Reset the selection
         self.selected_stack_id = None
         self.preview_label.set_default_text()
         self.preview_text.clear()
@@ -479,15 +479,13 @@ class ImportStackDialog(QDialog):
 
     def get_selected_data(self) -> Tuple[str, bool]:
         """
-        Возвращает данные выбранной стопки.
+        Returns the selected stack data.
         
         Returns:
-            Кортеж (ID стопки, флаг удаления после импорта)
+            Tuple (stack ID, delete after import flag)
         """
         # deck_id = self.deck_combo.currentData()
         delete_after_import = self.delete_after_import_check.isChecked()
         if self.selected_stack_id is None:
             return "", delete_after_import
         return self.selected_stack_id, delete_after_import
-
-

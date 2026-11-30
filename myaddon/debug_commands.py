@@ -19,10 +19,10 @@ def alert_all_decks() -> None:
 
     def get_deck_list() -> List[Dict[str, Any]]:
         """
-        Получает список всех колод Anki.
+        Gets the list of all Anki decks.
 
         Returns:
-            Список колод с информацией о них
+            List of decks with their information
         """
         decks = []
         collection = mw.col
@@ -33,7 +33,7 @@ def alert_all_decks() -> None:
                     "name": deck.name
                 }
 
-                # Добавляем количество карточек в колоде
+                # Add the number of cards in the deck
                 try:
                     from anki.decks import DeckId
                     note_count = collection.decks.card_count(DeckId(deck.id), include_subdecks=True)  # type: ignore
@@ -43,7 +43,7 @@ def alert_all_decks() -> None:
 
                 decks.append(deck_info)
         except Exception as e:
-            get_logger('debug_commands').error(f"Ошибка при получении списка колод: {e}")
+            get_logger('debug_commands').error(f"Error while getting the deck list: {e}")
 
         return decks
     decks = get_deck_list()
@@ -51,7 +51,7 @@ def alert_all_decks() -> None:
     total = 0
     for deck in decks:
         total += int(deck["note_count"])
-        # str_ = f'{deck["name"]:30} ({deck["note_count"]} карточек) ({deck["id"]})\n'
+        # str_ = f'{deck["name"]:30} ({deck["note_count"]} cards) ({deck["id"]})\n'
         # result += str_
     result = _("{count} notes").format(count=total)
 
@@ -61,13 +61,13 @@ def alert_all_decks() -> None:
 def create_decks() -> None:
     try:
         StackManager(mw.col).add_stack_from_text(
-            "Стопка из 3 карточек",
+            "3 cards deck (EN-RU)",
             "Cat,Кошка\n"
             "Dog,Собака\n"
             "Moggy,Кошак\n"
         )
         StackManager(mw.col).add_stack_from_text(
-            "Стопка 1-карточная",
+            "1 card deck (EN-RU)",
             "Lake,Озеро\n"
         )
         showInfo(_("Two test stacks created successfully!"))

@@ -28,7 +28,7 @@ _ = _translator.translator.gettext
 _n = _translator.translator.ngettext
 if __name__ == '__main__':
     # 1. gettext
-    print(_("Hello world!"))  # Выведет: Привет, Мир!
+    print(_("Hello world!"))  # Prints: Привет, Мир!
     assert _("Hello world!") == "Привет, Мир!"  # works when ru set in config
 
     for count in [1, 2, 5]:

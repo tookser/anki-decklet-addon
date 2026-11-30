@@ -1,9 +1,9 @@
 """
-Модуль для валидации данных CSV.
+Module for validating CSV data.
 
-Валидация — грубый фильтр в точках создания стопки:
-жёсткие отказы только для пустого, не-текстового содержимого и
-контрольных символов; остальное — предупреждения.
+Validation is a rough filter at stack creation points:
+hard failures only for empty, non-text content and control characters;
+everything else is warnings.
 """
 import csv
 import io
@@ -24,7 +24,7 @@ _MAX_ROWS_IN_WARNING = 10
 @dataclass
 class ValidationResult:
     """
-    Результат валидации CSV файла.
+    CSV file validation result.
     """
     is_valid: bool
     errors: List[str]
@@ -35,19 +35,19 @@ class ValidationResult:
     delimiter: str = ""
 
     def add_error(self, error: str) -> None:
-        """Добавляет ошибку валидации."""
+        """Adds a validation error."""
         self.errors.append(error)
         self.is_valid = False
 
     def add_warning(self, warning: str) -> None:
-        """Добавляет предупреждение валидации."""
+        """Adds a validation warning."""
         self.warnings.append(warning)
 
 
 def _format_row_numbers(rows: List[int]) -> str:
     """
-    Форматирует номера строк для предупреждения: первые 10 номеров,
-    при большем количестве — с суффиксом '+N'.
+    Formats row numbers for a warning: the first 10 numbers,
+    with a '+N' suffix if there are more.
     """
     text = ", ".join(str(row) for row in rows[:_MAX_ROWS_IN_WARNING])
     if len(rows) > _MAX_ROWS_IN_WARNING:
@@ -57,27 +57,27 @@ def _format_row_numbers(rows: List[int]) -> str:
 
 class CSVValidator:
     """
-    Класс для валидации CSV файлов.
+    Class for validating CSV files.
     """
 
     def __init__(self, max_columns: int = 10):
         """
-        Инициализация валидатора.
+        Initialize the validator.
 
         Args:
-            max_columns: Максимальное рекомендуемое количество колонок
+            max_columns: Maximum recommended number of columns
         """
         self.max_columns = max_columns
 
     def validate_file(self, file_path: str) -> ValidationResult:
         """
-        Валидирует CSV файл: байты → кодировка → текст → validate_content.
+        Validates a CSV file: bytes -> encoding -> text -> validate_content.
 
         Args:
-            file_path: Путь к файлу
+            file_path: Path to the file
 
         Returns:
-            Результат валидации
+            Validation result
         """
         result = ValidationResult(is_valid=True, errors=[], warnings=[])
 
@@ -105,25 +105,25 @@ class CSVValidator:
 
     def validate_content(self, content: str) -> ValidationResult:
         """
-        Валидирует CSV содержимое из строки.
+        Validates CSV content from a string.
 
         Args:
-            content: Содержимое CSV в виде строки
+            content: CSV content as a string
 
         Returns:
-            Результат валидации
+            Validation result
         """
-        logger.debug("Начало валидации содержимого CSV")
+        logger.debug("Starting CSV content validation")
 
         result = ValidationResult(is_valid=True, errors=[], warnings=[])
 
         if not content.strip():
-            logger.error("Содержимое пустое или содержит только пробельные символы")
+            logger.error("The content is empty or contains only whitespace characters")
             result.add_error(_("The content is empty"))
             return result
 
         if _CONTROL_CHARS_RE.search(content):
-            logger.error("Содержимое содержит контрольные символы")
+            logger.error("The content contains control characters")
             result.add_error(_("The text contains control characters"))
             return result
 

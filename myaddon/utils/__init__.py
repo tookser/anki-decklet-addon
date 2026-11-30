@@ -1,5 +1,5 @@
 """
-Утилиты для менеджера стопок CSV.
+Utilities for the CSV stack manager.
 """
 from .file_utils import (
     detect_encoding,

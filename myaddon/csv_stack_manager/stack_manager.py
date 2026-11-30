@@ -36,8 +36,8 @@ class StackManager:
         Add stack from file
 
         Args:
-            name: Название стопки
-            file_path: Путь к файлу
+            name: Stack name
+            file_path: Path to the file
 
         Returns:
             Added deck with info about adding
@@ -49,17 +49,17 @@ class StackManager:
         if not os.path.exists(file_path):
             raise FileNotFoundError(_("File not found: {path}").format(path=file_path))
 
-        # Проверка, что это CSV файл
+        # Check that it is a CSV file
         if not file_path.lower().endswith('.csv'):
             raise ValueError(_("The file must have the .csv extension"))
 
-        # Валидация файла
+        # Validate the file
         result = CSVValidator().validate_file(file_path)
         if not result.is_valid:
             reason = result.errors[0] if result.errors else ""
             raise ValueError(_("The file is not a valid CSV: {reason}").format(reason=reason))
 
-        # Чтение полного содержимого файла
+        # Read the full file contents
         try:
             with open(file_path, 'rb') as file:
                 raw = file.read()
@@ -67,7 +67,7 @@ class StackManager:
         except Exception as e:
             raise ValueError(_("Failed to read the file contents: {error}").format(error=e))
 
-        # Создание новой стопки
+        # Create a new stack
         stack = StackInfo(
             id=str(uuid.uuid4()),
             name=name,
@@ -84,7 +84,7 @@ class StackManager:
 
     def add_stack_from_text(self, name: str, text: str) -> StackInfoDecorated:
         """
-        Добавляет стопку по тексту
+        Adds a stack from text
         """
 
         temp_file_name: str = tmpfile(suffix='stacklet_from_text.csv')
@@ -94,26 +94,26 @@ class StackManager:
 
     def get_stack(self, stack_id: str) -> Optional[StackInfo]:
         """
-        Возвращает стопку по ID.
+        Returns the stack by ID.
         TODO remove
         
         Args:
-            stack_id: ID стопки
+            stack_id: Stack ID
             
         Returns:
-            Найденная стопка или None
+            The found stack or None
         """
         return self.repository.get_stack_by_id(stack_id)
 
     def update_stack_usage(self, stack_id: str) -> bool:
         """
-        Обновляет дату последнего использования стопки.
+        Updates the stack's last used date.
         
         Args:
-            stack_id: ID стопки
+            stack_id: Stack ID
             
         Returns:
-            True если дата была обновлена, False если стопка не найдена
+            True if the date was updated, False if the stack is not found
         """
         stack = self.get_stack(stack_id)
         if stack:
@@ -124,10 +124,10 @@ class StackManager:
 
     def get_random_stack(self) -> Optional[StackInfo]:
         """
-        Возвращает случайную стопку.
+        Returns a random stack.
         
         Returns:
-            Случайная стопка или None если стопок нет
+            A random stack or None if there are no stacks
         """
         if not self.repository.get_list_stacks():
             return None
@@ -137,23 +137,23 @@ class StackManager:
     def import_stack(self, stack_id: str, deck_id: int, import_mode: ImportMode = ImportMode.APPEND,
                      delete_after_import: bool = False) -> ImportResult:
         """
-        Импортирует стопку в указанную колоду.
+        Imports the stack into the specified deck.
         
         Args:
-            stack_id: ID стопки
-            deck_id: ID колоды
-            import_mode: Режим импорта
-            delete_after_import: Удалить стопку после успешного импорта
+            stack_id: Stack ID
+            deck_id: Deck ID
+            import_mode: Import mode
+            delete_after_import: Delete the stack after a successful import
             
         Returns:
-            Результат импорта
+            Import result
         """
         raise NotImplementedError("not implemented yet")
         stack = self.get_stack(stack_id)
         if not stack:
             return ImportResult(success=False, message=_("Stack not found"))
 
-        # Проверяем наличие содержимого в объекте StackInfo
+        # Check that the StackInfo object has content
         content = stack.content
 
         # if deck_id is None:
@@ -163,7 +163,7 @@ class StackManager:
         #         message=_("No deck ID provided")
         #     )
 
-        # Проверяем существование колоды
+        # Check that the deck exists
         deck_name = self.settings_manager.get_deck_name(deck_id)
         if deck_name is None:
             return ImportResult(
@@ -171,21 +171,21 @@ class StackManager:
                 message=_("Deck with ID {deck_id} does not exist or has been deleted").format(deck_id=deck_id)
             )
 
-        # Создаем импортер и опции
+        # Create the importer and options
         importer = CSVImporter(self.col)
         options = ImportOptions(
             deck_id=deck_id,
             import_mode=import_mode
         )
 
-        # Импортируем содержимое
+        # Import the content
         result = importer.import_csv(options, content=content)
 
-        # Обновляем дату последнего использования
+        # Update the last used date
         if result.success:
             self.update_stack_usage(stack_id)
 
-            # Удаляем стопку после успешного импорта, если указано
+            # Delete the stack after a successful import, if specified
             if delete_after_import:
                 self.remove_stack(stack_id)
 
@@ -193,25 +193,25 @@ class StackManager:
 
     def preview_import(self, stack_id: str) -> tuple[List[str], bool]:
         """
-        Создает предпросмотр импорта для стопки.
+        Creates an import preview for the stack.
         
         Args:
-            stack_id: ID стопки
+            stack_id: Stack ID
             
         Returns:
-            Кортеж (строки предпросмотра, успешна ли валидация)
+            Tuple (preview lines, whether validation is successful)
         """
         stack = self.get_stack(stack_id)
         if not stack:
             return [], False
 
-        # Проверяем наличие содержимого в объекте StackInfo
+        # Check that the StackInfo object has content
         if not stack.content:
-            # Если содержимого нет, проверяем наличие файла на диске
+            # If there is no content, check that the file exists on disk
             if not os.path.exists(stack.file_path):
                 return [], False
 
-            # Читаем содержимое из файла
+            # Read the content from the file
             encoding = detect_encoding(stack.file_path) or 'utf-8'
             try:
                 with open(stack.file_path, 'r', encoding=encoding) as file:
@@ -219,52 +219,52 @@ class StackManager:
             except Exception:
                 return [], False
         else:
-            # Используем сохранённое содержимое
+            # Use the saved content
             content = stack.content
 
-        # Создаем импортер и опции
+        # Create the importer and options
         importer = CSVImporter(self.col)
         options = ImportOptions()
 
-        # Получаем предпросмотр
+        # Get the preview
         preview_lines, validation_result = importer.preview_import(stack.file_path, options, content=content)
 
         return preview_lines, validation_result.is_valid
 
     def add_stack_from_clipboard(self) -> StackInfoDecorated:
         """
-        Добавляет новую стопку из содержимого буфера обмена.
+        Adds a new stack from the clipboard contents.
 
         Returns:
-            Созданная стопка
+            The created stack
 
         Raises:
-            ValueError: Если в буфере обмена некорректные данные или произошла ошибка
+            ValueError: If the clipboard contains invalid data or an error occurred
         """
-        logger.debug("Начало выполнения функции add_stack_from_clipboard")
+        logger.debug("Starting the add_stack_from_clipboard function")
 
-        logger.debug("Получение данных из буфера обмена")
+        logger.debug("Getting data from the clipboard")
         clipboard_content = get_clipboard()
 
         if clipboard_content is None:
-            logger.error("Не удалось получить данные из буфера обмена")
+            logger.error("Failed to get data from the clipboard")
             raise ValueError(_("Unknown error during import from the clipboard"))
 
-        logger.debug(f"Получено содержимое из буфера обмена, длина: {len(clipboard_content)} символов")
-        logger.debug(f"Первые 100 символов из буфера обмена: {clipboard_content[:100]}")
+        logger.debug(f"Clipboard content received, length: {len(clipboard_content)} characters")
+        logger.debug(f"First 100 characters from the clipboard: {clipboard_content[:100]}")
 
         temp_file_path = ""
         try:
-            logger.debug("Создание временного файла для содержимого буфера обмена")
+            logger.debug("Creating a temporary file for the clipboard content")
             with tempfile.NamedTemporaryFile(mode='w', suffix='.csv', delete=False, encoding='utf-8') as temp_file:
                 temp_file.write(clipboard_content)
                 temp_file_path = temp_file.name
-            logger.debug(f"Временный файл создан: {temp_file_path}")
+            logger.debug(f"Temporary file created: {temp_file_path}")
 
-            logger.debug("Добавление стопки из временного файла")
+            logger.debug("Adding the stack from the temporary file")
             stack_info_decorated = self.add_stack(_("(stack from clipboard)"), temp_file_path)
             logger.debug(
-                f"Создана стопка: name={stack_info_decorated.stack_info.name}, id={stack_info_decorated.stack_info.id}, card_count={stack_info_decorated.stack_info.card_count}")
+                f"Stack created: name={stack_info_decorated.stack_info.name}, id={stack_info_decorated.stack_info.id}, card_count={stack_info_decorated.stack_info.card_count}")
             return stack_info_decorated
         finally:
             if temp_file_path and os.path.exists(temp_file_path):

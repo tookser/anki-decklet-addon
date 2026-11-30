@@ -15,11 +15,11 @@ class SettingsDialog(QDialog):
 
     def __init__(self, stack_manager: StackManager, parent: QWidget):
         """
-        Инициализация диалога настроек.
+        Initialize the settings dialog.
 
         Args:
-            stack_manager: Менеджер стопок
-            parent: Родительский виджет
+            stack_manager: Stack manager
+            parent: Parent widget
         """
         super().__init__(parent)
         self.stack_manager = stack_manager
@@ -29,19 +29,19 @@ class SettingsDialog(QDialog):
         self.load_settings()
 
     def setup_ui(self, parent: QWidget):
-        """Настройка пользовательского интерфейса."""
+        """Set up the user interface."""
         self.setWindowTitle(_("CSV stack manager settings"))
         set_dialog_size(self, parent=parent, initial_size=SMALL_DIALOG_SIZE)
         # self.setMinimumSize(500, 300)
         self.setModal(True)
 
-        # Основной layout
+        # Main layout
         layout = QVBoxLayout(self)
 
-        # Форма настроек
+        # Settings form
         form_layout = QFormLayout()
 
-        # Выбор целевой колоды по умолчанию
+        # Default target deck selection
         # self.deck_combo = QComboBox()
         # self.deck_combo.setMinimumWidth(300)
         # form_layout.addRow(_("Default deck:"), self.deck_combo)
@@ -50,19 +50,19 @@ class SettingsDialog(QDialog):
         self.debug_mode = QCheckBox(_("Debug mode (you'll need to restart Anki):"))
         form_layout.addRow(_("Debug mode (you'll need to restart Anki):"), self.debug_mode)
 
-        # Количество строк для предпросмотра
+        # Number of preview lines
         # self.preview_lines_spin = QComboBox()
         # self.preview_lines_spin.setEditable(True)
         # self.preview_lines_spin.addItems(["3", "5", "10", "15", "20"])
         # form_layout.addRow(_("Preview lines:"), self.preview_lines_spin)
 
-        # Флажок автоматического резервного копирования
+        # Automatic backup checkbox
         # self.auto_backup_check = QCheckBox(_("Create backups automatically"))
         # form_layout.addRow("", self.auto_backup_check)
 
         layout.addLayout(form_layout)
 
-        # Кнопки управления
+        # Control buttons
         buttons_layout = QHBoxLayout()
         buttons_layout.addStretch()
 
@@ -75,21 +75,21 @@ class SettingsDialog(QDialog):
         layout.addLayout(buttons_layout)
 
     def setup_connections(self):
-        """Настройка соединений сигналов и слотов."""
+        """Set up signals and slots connections."""
         self.save_button.clicked.connect(self.save_settings)
         self.cancel_button.clicked.connect(self.reject)
 
     def load_settings(self):
-        """Загружает текущие настройки."""
+        """Loads the current settings."""
 
 
-        # Загружаем список колод
+        # Load the deck list
         # self.deck_combo.clear()
         # decks = self.stack_manager.get_deck_list()
         # for deck in decks:
         #     self.deck_combo.addItem(deck["name"], deck["id"])
         #
-        # # Выбираем колоду по умолчанию
+        # # Select the default deck
         # default_deck_id = self.original_settings.target_deck_id
         # for i in range(self.deck_combo.count()):
         #     if self.deck_combo.itemData(i) == default_deck_id:
@@ -99,7 +99,7 @@ class SettingsDialog(QDialog):
         # debug mode
         self.debug_mode.setChecked(Config().DEBUG)
 
-        # Устанавливаем количество строк предпросмотра
+        # Set the number of preview lines
         # preview_lines = str(self.original_settings.preview_lines)
         # index = self.preview_lines_spin.findText(preview_lines)
         # if index >= 0:
@@ -107,21 +107,21 @@ class SettingsDialog(QDialog):
         # else:
         #     self.preview_lines_spin.setEditText(preview_lines)
 
-        # Устанавливаем флажок резервного копирования
+        # Set the backup checkbox
         # self.auto_backup_check.setChecked(self.original_settings.auto_backup)
 
     def save_settings(self):
-        """Сохраняет настройки."""
+        """Saves the settings."""
         try:
-            # Получаем ID выбранной колоды
+            # Get the selected deck ID
             Config().DEBUG = bool(self.debug_mode.isChecked())
 
-            # Получаем количество строк предпросмотра
+            # Get the number of preview lines
             # try:
             #     if self.preview_lines_spin.currentText().isdecimal():
             #         preview_lines = int(self.preview_lines_spin.currentText())
             #         if preview_lines <= 0:
-            #             raise ValueError("Количество строк должно быть положительным")
+            #             raise ValueError("The number of lines must be positive")
             #     else:
             #         preview_lines = None
             # except ValueError:
@@ -129,7 +129,7 @@ class SettingsDialog(QDialog):
             #                         _("The number of preview lines must be a positive number"))
             #     return
 
-            # Создаем новые настройки
+            # Create new settings
             # new_settings = AddonSettings(
             #     target_deck_id=deck_id,
             #     # default_import_mode=self.original_settings.default_import_mode,
@@ -137,7 +137,7 @@ class SettingsDialog(QDialog):
             #     # auto_backup=self.auto_backup_check.isChecked()
             # )
 
-            # Сохраняем настройки
+            # Save the settings
             # if self.stack_manager.update_settings(new_settings):
             self.accept()
             # else:

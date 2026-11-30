@@ -1,5 +1,5 @@
 """
-Модуль для импорта CSV файлов в Anki.
+Module for importing CSV files into Anki.
 """
 import os
 import tempfile
@@ -20,33 +20,33 @@ logger = get_logger("csv_importer")
 
 
 class ImportMode(Enum):  # TODO deprecate
-    """Режимы импорта CSV."""
-    APPEND = "append"  # Добавлять к существующим карточкам
-    UPDATE = "update"  # Обновлять существующие карточки
-    REPLACE = "replace"  # Заменять существующие карточки
+    """CSV import modes."""
+    APPEND = "append"  # Append to existing cards
+    UPDATE = "update"  # Update existing cards
+    REPLACE = "replace"  # Replace existing cards
 
 
 @dataclass
 class ImportOptions:  # TODO deprecate
-    """Опции импорта CSV файла."""
-    deck_id: int = 1  # ID целевой колоды
+    """CSV file import options."""
+    deck_id: int = 1  # target deck ID
     import_mode: ImportMode = ImportMode.APPEND
-    encoding: Optional[str] = None  # Кодировка (None для автоопределения)
-    delimiter: Optional[str] = None  # Разделитель (None для автоопределения)
-    is_html: bool = False  # Содержит ли файл HTML
-    allow_duplicates: bool = False  # Разрешать дубликаты
-    update_existing: bool = True  # Обновлять существующие карточки
-    tags: Optional[List[str]] = None  # Теги для добавления к карточкам
+    encoding: Optional[str] = None  # Encoding (None for auto-detection)
+    delimiter: Optional[str] = None  # Delimiter (None for auto-detection)
+    is_html: bool = False  # Whether the file contains HTML
+    allow_duplicates: bool = False  # Allow duplicates
+    update_existing: bool = True  # Update existing cards
+    tags: Optional[List[str]] = None  # Tags to add to cards
 
     def __post_init__(self):
-        """Инициализация полей по умолчанию."""
+        """Initialize default fields."""
         if self.tags is None:
             self.tags = []
 
 
 @dataclass
 class ImportResult:
-    """Результат импорта CSV файла."""
+    """CSV file import result."""
     success: bool
     message: str
     imported_count: int = 0
@@ -56,7 +56,7 @@ class ImportResult:
     errors: Optional[List[str]] = None
 
     def __post_init__(self):
-        """Инициализация полей по умолчанию."""
+        """Initialize default fields."""
         if self.errors is None:
             self.errors = []
 
@@ -89,115 +89,115 @@ class ImportResult:
 
 class CSVImporter:
     """
-    Класс для импорта CSV файлов в Anki.
+    Class for importing CSV files into Anki.
     """
 
     def __init__(self, collection: Collection):
         """
-        Инициализация импортера.
+        Initialize the importer.
         
         Args:
-            collection: Коллекция Anki
+            collection: Anki collection
         """
         self.collection = collection
         self.validator = CSVValidator()
 
     def validate_file(self, file_path: str) -> ValidationResult:
         """
-        Валидирует CSV файл.
+        Validates the CSV file.
         
         Args:
-            file_path: Путь к файлу
+            file_path: Path to the file
             
         Returns:
-            Результат валидации
+            Validation result
         """
         return self.validator.validate_file(file_path)
 
     def import_csv(self, options: ImportOptions, content: str) -> ImportResult:
         """
-        Импортирует CSV файл в Anki.
+        Imports a CSV file into Anki.
         
         Args:
-            options: Опции импорта
-            content: Содержимое CSV файла в виде строки (опционально)
+            options: Import options
+            content: CSV file contents as a string (optional)
             
         Returns:
-            Результат импорта
+            Import result
         """
         result = ImportResult(success=False, message=_("Import has not started"))
 
         try:
-            # Если содержимое не передано, проверяем существование файла
+            # If content is not provided, check the file existence
             # if content is None:
             #     if not os.path.exists(file_path):
-            #         result.message = f"Файл не найден: {file_path}"
+            #         result.message = f"File not found: {file_path}"
             #         return result
             #
-            #     # Определяем кодировку и разделитель, если они не указаны
+            #     # Detect encoding and delimiter if not specified
             #     encoding = options.encoding or detect_encoding(file_path)
             #     delimiter = options.delimiter or detect_delimiter(file_path, encoding)
             #
-            #     # Валидируем файл
+            #     # Validate the file
             #     validation_result = self.validate_file(file_path)
             #     if not validation_result.is_valid:
-            #         result.message = "Ошибка валидации CSV файла"
+            #         result.message = "CSV file validation error"
             #         result.errors = validation_result.errors
             #         return result
             #
-            #     # Получаем метаданные CSV
+            #     # Get CSV metadata
             #     metadata = self.collection.get_csv_metadata(
             #         path=file_path,
             #         delimiter=None
             #     )
             #
-            #     # Создаем запрос на импорт
+            #     # Create the import request
             #     request = ImportCsvRequest(
             #         path=file_path,
             #         metadata=metadata
             #     )
             #
-            #     # Выполняем импорт
+            #     # Perform the import
             #     response = self.collection.import_csv(request)
             # else:
-            # Работаем с переданным содержимым
-            # Создаем временный файл для импорта
+            # Work with the provided content
+            # Create a temporary file for the import
             with tempfile.NamedTemporaryFile(mode='w', suffix='.csv', delete=False, encoding='utf-8') as temp_file:
                 temp_file.write(content)
                 temp_file_path = temp_file.name
 
             try:
-                # Получаем метаданные CSV
+                # Get CSV metadata
                 metadata = self.collection.get_csv_metadata(
                     path=temp_file_path,
                     delimiter=None,
                     # delimiter=delimiter
                 )
 
-                # Создаем запрос на импорт
+                # Create the import request
                 request = ImportCsvRequest(
                     path=temp_file_path,
                     metadata=metadata
                 )
 
-                # Выполняем импорт
+                # Perform the import
                 response = self.collection.import_csv(request)
             finally:
-                # Удаляем временный файл
+                # Delete the temporary file
                 os.unlink(temp_file_path)
 
-            # Формируем результат
+            # Build the result
             result.success = True
             result.message = _("Import completed successfully")
 
             result.imported_count = int(response.log.NEW_FIELD_NUMBER)
             result.updated_count = int(response.log.UPDATED_FIELD_NUMBER)
             # result.skipped_count = response.log.NUM
-            result.skipped_count = 0  # TODO вычистить/исправить - сейчас не работает корректно
+            result.skipped_count = 0  # TODO clean up/fix - currently does not work correctly
             # result.error_count = response.log.duplicates
             result.error_count = 0
 
-            # Добавляем теги к импортированным карточкам
+            # Add tags to the imported cards
             if options.tags:
                 self._add_tags_to_imported_cards(options.tags, response.log.new)
 
@@ -214,24 +214,24 @@ class CSVImporter:
     def preview_import(self, file_path: str, options: ImportOptions, content: Optional[str] = None,
                        max_preview_lines: Optional[int] = None) -> Tuple[List[str], ValidationResult]:
         """
-        Создает предпросмотр импорта.
+        Creates an import preview.
         
         Args:
-            file_path: Путь к файлу
-            options: Опции импорта
-            content: Содержимое CSV файла в виде строки (опционально)
-            max_preview_lines: Максимальное количество строк для предпросмотра
+            file_path: Path to the file
+            options: Import options
+            content: CSV file contents as a string (optional)
+            max_preview_lines: Maximum number of preview lines
             
         Returns:
-            Кортеж (строки предпросмотра, результат валидации)
+            Tuple (preview lines, validation result)
         """
         if content is None:
-            # Работаем с файлом на диске
-            # Определяем кодировку и разделитель
+            # Work with the file on disk
+            # Detect encoding and delimiter
             encoding = options.encoding or detect_encoding(file_path)
             delimiter = options.delimiter or detect_delimiter(file_path, encoding)
 
-            # Получаем предпросмотр
+            # Get the preview
             preview_lines = read_csv_preview(
                 file_path,
                 max_lines=max_preview_lines,
@@ -239,14 +239,14 @@ class CSVImporter:
                 delimiter=delimiter
             )
 
-            # Валидируем файл
+            # Validate the file
             validation_result = self.validate_file(file_path)
         else:
-            # Работаем с переданным содержимым
-            # Определяем разделитель
+            # Work with the provided content
+            # Detect the delimiter
             delimiter = options.delimiter or detect_delimiter(content)
 
-            # Получаем предпросмотр из содержимого
+            # Get the preview from the content
             preview_lines = []
             if content:
                 lines = content.split('\n')
@@ -256,20 +256,20 @@ class CSVImporter:
                     if line.strip():
                         preview_lines.append(line)
 
-            # Валидируем содержимое
+            # Validate the content
             validation_result = self.validator.validate_content(content)
 
         return preview_lines, validation_result
 
     def get_deck_info(self, deck_id: int) -> Optional[Dict[str, Any]]:
         """
-        Получает информацию о колоде.
+        Gets deck information.
         
         Args:
-            deck_id: ID колоды
+            deck_id: Deck ID
             
         Returns:
-            Информация о колоде или None если колода не найдена
+            Deck information or None if the deck is not found
         """
         raise NotImplementedError
         deck_list = self.settings_manager.get_deck_list()
@@ -280,21 +280,21 @@ class CSVImporter:
 
     def get_all_decks(self) -> List[Dict[str, Any]]:
         """
-        Получает список всех колод.
+        Gets the list of all decks.
         
         Returns:
-            Список колод
+            List of decks
         """
         raise NotImplementedError
         return self.settings_manager.get_deck_list()
 
     def _add_tags_to_imported_cards(self, tags: List[str], note_ids: List[int]) -> None:
         """
-        Добавляет теги к импортированным карточкам.
+        Adds tags to the imported cards.
         
         Args:
-            tags: Список тегов
-            note_ids: ID импортированных заметок
+            tags: List of tags
+            note_ids: IDs of the imported notes
         """
         try:
             for note_id in note_ids:
@@ -304,38 +304,38 @@ class CSVImporter:
                     note.add_tag(tag)
                 self.collection.update_note(note)
         except Exception as e:
-            # Логируем ошибку, но не прерываем импорт
-            print(f"Ошибка при добавлении тегов: {e}")
+            # Log the error but do not interrupt the import
+            print(f"Error while adding tags: {e}")
 
 
 def get_clipboard() -> Optional[str]:
     """
-    Импортирует данные из буфера обмена и проверяет, что это корректные CSV-данные.
+    Imports data from the clipboard and checks that it is valid CSV data.
     
     Returns:
-        Кортеж (успех, данные или сообщение об ошибке)
+        Tuple (success, data or error message)
     """
-    logger.debug("Начало выполнения функции get_clipboard")
+    logger.debug("Starting the get_clipboard function")
     try:
-        # Получаем доступ к буферу обмена
-        logger.debug("Попытка получить доступ к буферу обмена")
+        # Get access to the clipboard
+        logger.debug("Trying to get access to the clipboard")
         clipboard = QApplication.clipboard()
         if clipboard is None:
-            logger.error("Не удалось получить доступ к буферу обмена")
+            logger.error("Failed to get access to the clipboard")
             return None
 
-        logger.debug("Доступ к буферу обмена получен, получение текста")
-        # Получаем текст из буфера обмена
+        logger.debug("Clipboard access obtained, getting text")
+        # Get text from the clipboard
         clipboard_text = clipboard.text()
         if not clipboard_text or not clipboard_text.strip():
-            logger.warning("Буфер обмена пуст или содержит только пробельные символы")
+            logger.warning("The clipboard is empty or contains only whitespace characters")
             return None
 
-        logger.debug(f"Получен текст из буфера обмена, длина: {len(clipboard_text)} символов")
-        logger.debug(f"Первые 100 символов из буфера обмена: {clipboard_text[:100]}")
+        logger.debug(f"Text received from the clipboard, length: {len(clipboard_text)} characters")
+        logger.debug(f"First 100 characters from the clipboard: {clipboard_text[:100]}")
 
-        # Проверяем, что это корректные CSV-данные
-        logger.debug("Валидация содержимого буфера обмена как CSV")
+        # Check that it is valid CSV data
+        logger.debug("Validating the clipboard content as CSV")
         validator = CSVValidator()
         validation_result = validator.validate_content(clipboard_text)
 
@@ -343,15 +343,15 @@ def get_clipboard() -> Optional[str]:
             error_message = _("The clipboard data is not valid CSV")
             if validation_result.errors:
                 error_message += f": {validation_result.errors[0]}"
-            logger.error(f"Ошибка валидации: {error_message}")
-            logger.debug(f"Ошибки валидации: {validation_result.errors}")
+            logger.error(f"Validation error: {error_message}")
+            logger.debug(f"Validation errors: {validation_result.errors}")
             return None
 
-        logger.debug("Валидация содержимого буфера обмена пройдена успешно")
-        # Если все проверки пройдены, возвращаем данные
+        logger.debug("Clipboard content validation passed successfully")
+        # If all checks passed, return the data
         return clipboard_text
 
     except Exception as e:
-        logger.exception(f"Исключение при получении данных из буфера обмена: {e}", exc_info=True)
-        logger.error(f"Ошибка при импорте из буфера обмена: {e}")
+        logger.exception(f"Exception while getting data from the clipboard: {e}", exc_info=True)
+        logger.error(f"Error while importing from the clipboard: {e}")
         return None

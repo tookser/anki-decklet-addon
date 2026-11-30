@@ -83,17 +83,17 @@ def detect_delimiter(file_path: str, encoding: Optional[str] = None) -> str:
 
 def detect_delimiter_from_content(content: str) -> Optional[str]:
     """
-    Определяет разделитель в CSV содержимом.
+    Determines the delimiter in CSV content.
 
-    Сниффает строки по отдельности: первые ~20 непустых строк для длинного
-    содержимого или все строки, если оно короче 2000 символов. Разделитель
-    возвращается, только если все успешные сниффы согласованы и их хотя бы один.
+    Sniffs lines individually: the first ~20 non-empty lines for long
+    content or all lines if it is shorter than 2000 characters. The delimiter
+    is returned only if all successful sniffs agree and there is at least one.
 
     Args:
-        content: Содержимое CSV в виде строки
+        content: CSV content as a string
 
     Returns:
-        Разделитель (например, ',', ';', '\t') или None, если разделитель не определён
+        Delimiter (e.g. ',', ';', '\t') or None if the delimiter was not determined
     """
     lines = content.splitlines()
     if len(content) >= _SHORT_CONTENT_LENGTH:
@@ -116,16 +116,16 @@ def detect_delimiter_from_content(content: str) -> Optional[str]:
 
 def read_csv_preview(file_path: str, max_lines: Optional[int] = None, encoding: Optional[str] = None, delimiter: Optional[str] = None) -> List[str]:
     """
-    Читает превью CSV файла.
+    Reads a CSV file preview.
     
     Args:
-        file_path: Путь к файлу
-        max_lines: Максимальное количество строк для превью (None если все)
-        encoding: Кодировка файла (если None, будет определена автоматически)
-        delimiter: Разделитель (если None, будет определен автоматически)
+        file_path: Path to the file
+        max_lines: Maximum number of preview lines (None for all)
+        encoding: File encoding (if None, it will be detected automatically)
+        delimiter: Delimiter (if None, it will be detected automatically)
         
     Returns:
-        Список строк превью
+        List of preview lines
     """
     if encoding is None:
         encoding = detect_encoding(file_path) or 'utf-8'
@@ -161,47 +161,47 @@ def read_csv_preview(file_path: str, max_lines: Optional[int] = None, encoding: 
 
 def count_csv_rows(file_path: str, encoding: Optional[str] = None, delimiter: Optional[str] = None) -> int:
     """
-    Подсчитывает количество строк в CSV файле.
+    Counts the number of rows in a CSV file.
     
     Args:
-        file_path: Путь к файлу
-        encoding: Кодировка файла (если None, будет определена автоматически)
-        delimiter: Разделитель (если None, будет определен автоматически)
+        file_path: Path to the file
+        encoding: File encoding (if None, it will be detected automatically)
+        delimiter: Delimiter (if None, it will be detected automatically)
         
     Returns:
-        Количество строк в файле
+        Number of rows in the file
     """
 
-    logger.debug(f"Начало подсчета строк в файле: {file_path}")
+    logger.debug(f"Starting row counting in the file: {file_path}")
     
     if encoding is None:
         encoding = detect_encoding(file_path) or 'utf-8'
-        logger.debug(f"Определена кодировка файла: {encoding}")
+        logger.debug(f"File encoding detected: {encoding}")
     
     if delimiter is None:
         delimiter = detect_delimiter(file_path)
-        logger.debug(f"Определен разделитель файла: {delimiter}")
+        logger.debug(f"File delimiter detected: {delimiter}")
     
     row_count = 0
     
     try:
-        logger.debug(f"Попытка чтения файла с кодировкой {encoding} и разделителем {delimiter}")
+        logger.debug(f"Trying to read the file with encoding {encoding} and delimiter {delimiter}")
         with open(file_path, 'r', encoding=encoding) as file:
             reader = csv.reader(file, delimiter=delimiter)
             for row in reader:
                 row_count += 1
-        logger.debug(f"Успешно подсчитано строк: {row_count}")
+        logger.debug(f"Successfully counted rows: {row_count}")
     except Exception as e:
-        logger.warning(f"Не удалось прочитать файл с кодировкой {encoding}: {e}")
+        logger.warning(f"Failed to read the file with encoding {encoding}: {e}")
         try:
-            logger.debug("Попытка чтения файла с кодировкой по умолчанию (utf-8)")
+            logger.debug("Trying to read the file with the default encoding (utf-8)")
             with open(file_path, 'r', encoding='utf-8') as file:
                 reader = csv.reader(file)
                 for row in reader:
                     row_count += 1
-            logger.debug(f"Успешно подсчитано строк с кодировкой по умолчанию: {row_count}")
+            logger.debug(f"Successfully counted rows with the default encoding: {row_count}")
         except Exception as e2:
-            logger.error(f"Не удалось прочитать файл как CSV: {e2}")
+            logger.error(f"Failed to read the file as CSV: {e2}")
             raise ValueError(_("Failed to read the file as CSV: {error}").format(error=e))
     
     return row_count
