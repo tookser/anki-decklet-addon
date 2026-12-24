@@ -8,7 +8,6 @@ from .stack_info import StackInfo
 from .stack_manager import StackManager
 from .stack_repository import StackRepository
 from .csv_importer import CSVImporter, ImportOptions, ImportResult, ImportMode
-# from .settings_manager import SettingsManager, SettingsValidator, SettingsMigrator, SettingsValidationError
 
 __all__ = [
     "StackInfo",
