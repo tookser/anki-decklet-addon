@@ -285,19 +285,19 @@ def show_settings() -> None:
 
 # components initialization
 
-try:
-    logger.info("before initialization components")
-    initialize_components()
-    logger.info('after initialize components')
-
-    if mw is not None:
+if mw is not None:
+    try:
+        logger.info("before initialization components")
+        initialize_components()
+        logger.info('after initialize components')
+        logger.info("before menu setup")
         setup_menu()
-    else:
-        raise Exception("MW was not initialized")
-    logger.info("Stack manager CSV load success")
-except Exception as e:
-    logger.error(f"Error loading the CSV stack manager: {e}")
-    showWarning(_("Error loading the CSV stack manager: {error}").format(error=e))
+        logger.info("after menu setup")
+    except Exception as e:
+        logger.exception("Error loading addon")
+        showWarning(str(e))
+else:
+    logger.error("Error loading addon: mw is not initialized")
 
 if __name__ == '__main__':
     ...

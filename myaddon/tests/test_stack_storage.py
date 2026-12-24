@@ -7,7 +7,6 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 if __name__ == "__main__":
     sys.modules["anki"] = Mock(lang=SimpleNamespace(current_lang="en"))
     sys.modules["anki.collection"] = Mock(Collection=object, ImportCsvRequest=SimpleNamespace)

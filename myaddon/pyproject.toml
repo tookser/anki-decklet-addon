@@ -1,23 +1,7 @@
 [tool.mypy]
-
-# Пути, где искать модули (аналог PYTHONPATH). Укажите папки с кодом.
-#mypy_path = ["."]
-#explicit_package_bases = ["."]
-#namespace_packages = true
-
-mypy_path = ["."]
 namespace_packages = true
 explicit_package_bases = true
 ignore_missing_imports = true
 check_untyped_defs = true
 
-# Файлы/папки, которые исключать из проверки
-#exclude = '(^|/)(\\.venv|build|dist|\\.eggs)$'
-
-# Конфигурация плагинов (если нужны)
-#plugins = []
-
-# Дополнительные опции по файлам через секции [tool.mypy-PACKAGE]
-# Пример: отключить игнор отсутствия импортов только для конкретного пакета
-#[tool.mypy."my_package.*"]
-#ignore_missing_imports = false
+exclude = "^tests/"
