@@ -27,12 +27,16 @@ Checklist.
 1. Try to import stack (yes deletion), then refuse
 2. Try to import random stack (yes deletion), then refuse
 
-# Stack view
+# Stack list view
 
 1. Stack list view.
-2. Stack list view, double click
-3. Stack list view - stack deletion. Check folder
-4. Stack list view (no stacks)
+2. Stack list view, total stacks counter.
+3. Stack list view, deck one-line description
+4. Stack list view, deck text
+5. Stack list view, double click
+6. Stack list view - stack deletion. Check folder
+7. Stack list view - stack deletion, then refuse. Check folder
+8. Stack list view (no stacks, no view).
 
 # Debug
 
@@ -42,7 +46,7 @@ Checklist.
 2. Debug, add 2 stacks
 3. Debug, clean config (no errors)
 
-## Switch modes
+## Settings, switch modes
 
 1. Switch modes, debug -> no debug
 2. Switch modes, no debug -> debug
