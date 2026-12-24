@@ -223,3 +223,6 @@ __marimo__/
 meta.json
 myaddon/user_files/*
 !myaddon/user_files/README.txt
+
+# agents
+.kilo
