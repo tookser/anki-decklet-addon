@@ -1,7 +1,7 @@
 # Russian translations
 msgid ""
 msgstr ""
-"Project-Id-Version: AnkiDecksUnpacker 0.1\n"
+"Project-Id-Version: AnkiDecklets 1.0.1\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
 msgid "Hello world!"
@@ -505,3 +505,16 @@ msgstr "Предупреждения"
 
 msgid "The clipboard data is not valid CSV"
 msgstr "Данные в буфере обмена не являются корректными CSV-данными"
+
+
+msgid "Import error: {error}"
+msgstr "Ошибка импорта: {error}"
+
+msgid "Add stack"
+msgstr "Добавить стопку"
+
+msgid "Settings..."
+msgstr "Настройки..."
+
+msgid "Debug"
+msgstr "Отладка"

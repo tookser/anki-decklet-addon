@@ -4,28 +4,14 @@ from pathlib import Path
 from config import Config
 
 LOCALES_DIR = Path(__file__).parent.parent / "locales"
-print(LOCALES_DIR)
-DOMAIN = "messages"  # file .mo (no extension)
 
-class Translator:
-    def __init__(self, lang='ru'):
-        self.set_lang(lang)
+# English is the source language. Missing catalogs fall back to source strings.
+_translator = gettext.translation(
+    "messages", localedir=str(LOCALES_DIR), languages=[Config().LANGUAGE], fallback=True
+)
+_ = _translator.gettext
+_n = _translator.ngettext
 
-    def set_lang(self, lang: str):
-        self.translator = gettext.translation(
-            domain=DOMAIN,
-            localedir=LOCALES_DIR,
-            languages=[lang],
-            fallback=False,
-            codeset='utf-8',
-        )
-
-
-_translator = Translator()
-_translator.set_lang(Config().LANGUAGE)
-
-_ = _translator.translator.gettext
-_n = _translator.translator.ngettext
 if __name__ == '__main__':
     # 1. gettext
     print(_("Hello world!"))  # Prints: Привет, Мир!
