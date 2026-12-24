@@ -14,11 +14,11 @@ class StackRepository:
         self.col = collection
 
     def _get_all_meta(self) -> list:
-        return self.col.get_config(Config.CONFIG_KEY, {}).get("stacks", [])
+        return self.col.get_config(Config().CONFIG_KEY, {}).get("stacks", [])
 
     def _save_all_meta(self, meta: list) -> None:
-        current = self.col.get_config(Config.CONFIG_KEY, {})
-        self.col.set_config(Config.CONFIG_KEY, {**current, "stacks": meta})
+        current = self.col.get_config(Config().CONFIG_KEY, {})
+        self.col.set_config(Config().CONFIG_KEY, {**current, "stacks": meta})
 
     def get_list_stacks(self) -> List[StackInfo]:
         # Older entries have no managed filename. Leave them untouched.
@@ -40,7 +40,7 @@ class StackRepository:
 
         path = stack.file_path
         # Exclusive creation must succeed before we can roll back our own file.
-        file = path.open("x", encoding=Config.INTERNAL_ENCODING, newline="")
+        file = path.open("x", encoding=Config().INTERNAL_ENCODING, newline="")
         try:
             with file:
                 file.write(content)

@@ -47,11 +47,13 @@ def add_action(menu: QMenu, name: str, func: Callable) -> None:
 
 @typing.no_type_check  # TODO maybe fix
 def setup_menu() -> None:
-    menu = mw.form.menuTools.addMenu(Config.ADDON_NAME)  # type: ignore
-    add_menu = menu.addMenu(_("Add stack"))  # type: ignore
-    add_action(add_menu, _("Add stack from .csv file..."), add_stack)
-    add_action(add_menu, _("Add stack from clipboard"), add_stack_from_clipboard)
-    add_action(add_menu, _("Add stack from text input..."), add_stack_from_window)
+    menu = mw.form.menuTools.addMenu(Config().ADDON_NAME)
+    # add_menu = menu.addMenu(_("Add stack"))
+    add_action(menu, _("Add stack from .csv file..."), add_stack)
+    add_action(menu, _("Add stack from clipboard"), add_stack_from_clipboard)
+    add_action(menu, _("Add stack from text input..."), add_stack_from_window)
+
+    menu.addSeparator()
 
     add_action(menu, _("Import stack to deck..."), select_and_import_stack)
     add_action(menu, _("Import random stack to deck..."), import_random_stack)

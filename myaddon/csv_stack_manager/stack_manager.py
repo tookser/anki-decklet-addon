@@ -74,7 +74,7 @@ class StackManager:
             return [], False
         try:
             lines, result = CSVImporter(self.col).preview_import(
-                str(stack.file_path), ImportOptions(encoding=Config.INTERNAL_ENCODING)
+                str(stack.file_path), ImportOptions(encoding=Config().INTERNAL_ENCODING)
             )
         except (OSError, ValueError):
             return [], False

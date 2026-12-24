@@ -1,7 +1,31 @@
+## User help
+
+### What is it?
+
+Anki Addon allowing add csv into intermediate storage to import them into decks later.
+
+### Glossary:
+
+- **stack** - a UTF-8 CSV file in the add-on's `user_files/` directory. A stack holds data for a future import into an
+  Anki deck. The collection keeps only its metadata.
+- **add stack** - add a stack to the list of stacks. No deck is modified.
+- **import stack** - use one of the stacks to import its data into a deck (with the standard import dialog).
+
+### Storage
+
+Adding `lesson.01.csv` creates `user_files/lesson.01_<uuid>.csv`. You can move or delete the original afterwards.
+Text input uses the stack title as the filename stem. Clipboard input uses `clipboard`.
+The import dialog opens the stored CSV directly. Keep `user_files/` when moving or backing up the add-on.
+
+### Why?
+
+So you can add data to an intermediate storage first, instead of importing it directly to a deck. This can be useful,
+for example, for studying foreign language word sets one by one.
+
+## Info for developers
+
 Anki Version 25.02.5 (29192d15)
 Python 3.9.18 Qt 6.6.2 PyQt 6.6.1
-
-## for develop
 
 https://docs.ankiweb.net/addons/editor-setup
 
@@ -12,19 +36,7 @@ subprocess.check_call(["pip3", "install", "--upgrade", "pip"])
 subprocess.check_call(["pip3", "install", "mypy", "aqt[qt6]"])
 ```
 
-## User help draft
-
-### Glossary:
-
-- **stack** - a `csv`/`tsv`/`dsv` file with data to import. Stack is stored in configuration. **Note:** "stack" is not an Anki deck.
-- **add stack** - add a stack to the list of stacks. No deck is modified.
-- **import stack** - use one of the stacks to import its data into a deck (with the standard import dialog).
-
-### Why?
-
-So you can add data to an intermediate storage first, instead of importing it directly to a deck. This can be useful,
-for example, for studying foreign language word sets one by one.
-
 ## AI usage declaration
 
-AI/LLM was used to create early prototype of this program, and to translate comments etc. into English. Some traces of it can be seen in the `csv_stack_manager/` folder, beware.
+AI/LLM was used to create early prototype of this program, and to translate comments etc. into English. Some traces of
+it can be seen in the `csv_stack_manager/` folder, beware.

@@ -377,7 +377,7 @@ class ImportStackDialog(QDialog):
             )
             self.preview_label.setToolTip(self.preview_label.text())
             try:
-                preview_text = stack.file_path.read_text(encoding=Config.INTERNAL_ENCODING)
+                preview_text = stack.file_path.read_text(encoding=Config().INTERNAL_ENCODING)
             except (OSError, ValueError) as error:
                 self.preview_text.setPlainText(_("Error reading file: {error}").format(error=error))
                 self.import_button.setEnabled(False)

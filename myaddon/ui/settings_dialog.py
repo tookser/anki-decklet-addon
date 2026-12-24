@@ -1,4 +1,4 @@
-from PyQt6.QtWidgets import QDialog, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, \
+from aqt.qt import QDialog, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, \
     QMessageBox, QCheckBox
 
 from config import Config
