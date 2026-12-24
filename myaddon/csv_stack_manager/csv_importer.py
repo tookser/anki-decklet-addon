@@ -1,14 +1,11 @@
 """
 Module for importing CSV files into Anki.
 """
-import os
-import tempfile
 from dataclasses import dataclass
 from enum import Enum
 from typing import List, Optional, Dict, Any, Tuple
 
 from anki.collection import ImportCsvRequest, Collection
-# from anki.import_export_pb2 import CsvMetadata
 from aqt.qt import QApplication
 
 from localization import _
@@ -61,32 +58,6 @@ class ImportResult:
             self.errors = []
 
 
-# CsvMetadata.
-# t = CsvMetadata(
-#     delimiter=CsvMetadata.Delimiter.TAB,
-#     # delimiter=CsvMetadata.Delimiter.COMMA,
-#
-# force_delimiter = False,
-# # global_tags: collections.abc.Iterable[builtins.str] | None = ...,
-# # updated_tags: collections.abc.Iterable[builtins.str] | None = ...,
-# dupe_resolution = CsvMetadata.DupeResolution.DUPLICATE,
-#     is_html=False,
-#     force_is_html=False,
-#     match_scope=CsvMetadata.MatchScope.NOTETYPE_AND_DECK,
-# column_labels=None,
-# # column_labels: collections.abc.Iterable[builtins.str] | None = ...,
-# global_notetype=CsvMetadata.MappedNotetype
-# global_notetype: global___CsvMetadata.MappedNotetype | None = ...,
-#
-# deck_id: builtins.int = ...,
-# # deck_column: builtins.int = ...,
-# # notetype_column: builtins.int = ...,
-# # tags_column: builtins.int = ...,
-# # preview: collections.abc.Iterable[anki.generic_pb2.StringList] | None = ...,
-# # guid_column: builtins.int = ...,
-#
-# )
-
 class CSVImporter:
     """
     Class for importing CSV files into Anki.
@@ -114,77 +85,13 @@ class CSVImporter:
         """
         return self.validator.validate_file(file_path)
 
-    def import_csv(self, options: ImportOptions, content: str) -> ImportResult:
-        """
-        Imports a CSV file into Anki.
-        
-        Args:
-            options: Import options
-            content: CSV file contents as a string (optional)
-            
-        Returns:
-            Import result
-        """
+    def import_csv(self, file_path: str, options: ImportOptions) -> ImportResult:
+        """Pass the existing CSV directly to Anki."""
         result = ImportResult(success=False, message=_("Import has not started"))
-
         try:
-            # If content is not provided, check the file existence
-            # if content is None:
-            #     if not os.path.exists(file_path):
-            #         result.message = f"File not found: {file_path}"
-            #         return result
-            #
-            #     # Detect encoding and delimiter if not specified
-            #     encoding = options.encoding or detect_encoding(file_path)
-            #     delimiter = options.delimiter or detect_delimiter(file_path, encoding)
-            #
-            #     # Validate the file
-            #     validation_result = self.validate_file(file_path)
-            #     if not validation_result.is_valid:
-            #         result.message = "CSV file validation error"
-            #         result.errors = validation_result.errors
-            #         return result
-            #
-            #     # Get CSV metadata
-            #     metadata = self.collection.get_csv_metadata(
-            #         path=file_path,
-            #         delimiter=None
-            #     )
-            #
-            #     # Create the import request
-            #     request = ImportCsvRequest(
-            #         path=file_path,
-            #         metadata=metadata
-            #     )
-            #
-            #     # Perform the import
-            #     response = self.collection.import_csv(request)
-            # else:
-            # Work with the provided content
-            # Create a temporary file for the import
-            with tempfile.NamedTemporaryFile(mode='w', suffix='.csv', delete=False, encoding='utf-8') as temp_file:
-                temp_file.write(content)
-                temp_file_path = temp_file.name
-
-            try:
-                # Get CSV metadata
-                metadata = self.collection.get_csv_metadata(
-                    path=temp_file_path,
-                    delimiter=None,
-                    # delimiter=delimiter
-                )
-
-                # Create the import request
-                request = ImportCsvRequest(
-                    path=temp_file_path,
-                    metadata=metadata
-                )
-
-                # Perform the import
-                response = self.collection.import_csv(request)
-            finally:
-                # Delete the temporary file
-                os.unlink(temp_file_path)
+            metadata = self.collection.get_csv_metadata(path=file_path, delimiter=None)
+            request = ImportCsvRequest(path=file_path, metadata=metadata)
+            response = self.collection.import_csv(request)
 
             # Build the result
             result.success = True
@@ -212,55 +119,14 @@ class CSVImporter:
 
         return result
 
-    def preview_import(self, file_path: str, options: ImportOptions, content: Optional[str] = None,
+    def preview_import(self, file_path: str, options: ImportOptions,
                        max_preview_lines: Optional[int] = None) -> Tuple[List[str], ValidationResult]:
-        """
-        Creates an import preview.
-        
-        Args:
-            file_path: Path to the file
-            options: Import options
-            content: CSV file contents as a string (optional)
-            max_preview_lines: Maximum number of preview lines
-            
-        Returns:
-            Tuple (preview lines, validation result)
-        """
-        if content is None:
-            # Work with the file on disk
-            # Detect encoding and delimiter
-            encoding = options.encoding or detect_encoding(file_path)
-            delimiter = options.delimiter or detect_delimiter(file_path, encoding)
-
-            # Get the preview
-            preview_lines = read_csv_preview(
-                file_path,
-                max_lines=max_preview_lines,
-                encoding=encoding,
-                delimiter=delimiter
-            )
-
-            # Validate the file
-            validation_result = self.validate_file(file_path)
-        else:
-            # Work with the provided content
-            # Detect the delimiter
-            delimiter = options.delimiter or detect_delimiter(content)
-
-            # Get the preview from the content
-            preview_lines = []
-            if content:
-                lines = content.split('\n')
-                if max_preview_lines:
-                    lines = lines[:max_preview_lines]
-                for i, line in enumerate(lines):
-                    if line.strip():
-                        preview_lines.append(line)
-
-            # Validate the content
-            validation_result = self.validator.validate_content(content)
-
-        return preview_lines, validation_result
+        """Read the preview from the same file that will be imported."""
+        encoding = options.encoding or detect_encoding(file_path)
+        delimiter = options.delimiter or detect_delimiter(file_path, encoding)
+        lines = read_csv_preview(file_path, max_lines=max_preview_lines,
+                                 encoding=encoding, delimiter=delimiter)
+        return lines, self.validate_file(file_path)
 
     def get_deck_info(self, deck_id: int) -> Optional[Dict[str, Any]]:
         """
@@ -310,48 +176,6 @@ class CSVImporter:
 
 
 def get_clipboard() -> Optional[str]:
-    """
-    Imports data from the clipboard and checks that it is valid CSV data.
-    
-    Returns:
-        Tuple (success, data or error message)
-    """
-    logger.debug("Starting the get_clipboard function")
-    try:
-        # Get access to the clipboard
-        logger.debug("Trying to get access to the clipboard")
-        clipboard = QApplication.clipboard()
-        if clipboard is None:
-            logger.error("Failed to get access to the clipboard")
-            return None
-
-        logger.debug("Clipboard access obtained, getting text")
-        # Get text from the clipboard
-        clipboard_text = clipboard.text()
-        if not clipboard_text or not clipboard_text.strip():
-            logger.warning("The clipboard is empty or contains only whitespace characters")
-            return None
-
-        logger.debug(f"Text received from the clipboard, length: {len(clipboard_text)} characters")
-
-        # Check that it is valid CSV data
-        logger.debug("Validating the clipboard content as CSV")
-        validator = CSVValidator()
-        validation_result = validator.validate_content(clipboard_text)
-
-        if not validation_result.is_valid:
-            error_message = _("The clipboard data is not valid CSV")
-            if validation_result.errors:
-                error_message += f": {validation_result.errors[0]}"
-            logger.error(f"Validation error: {error_message}")
-            logger.debug(f"Validation errors: {validation_result.errors}")
-            return None
-
-        logger.debug("Clipboard content validation passed successfully")
-        # If all checks passed, return the data
-        return clipboard_text
-
-    except Exception as e:
-        logger.exception(f"Exception while getting data from the clipboard: {e}", exc_info=True)
-        logger.error(f"Error while importing from the clipboard: {e}")
-        return None
+    """Read text once. StackManager validates it before saving."""
+    clipboard = QApplication.clipboard()
+    return clipboard.text() if clipboard is not None else None

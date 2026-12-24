@@ -221,3 +221,5 @@ __marimo__/
 
 # Anki Addon specific
 meta.json
+myaddon/user_files/*
+!myaddon/user_files/README.txt

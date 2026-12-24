@@ -1,9 +1,12 @@
-"""
-Data models for the CSV stack manager.
-"""
-import uuid
+"""Stack metadata. CSV data lives only in the stack's file."""
+import re
+from dataclasses import dataclass
 from datetime import datetime
-from typing import Optional, Dict, Any
+from pathlib import Path
+from typing import Optional
+
+from config import Config
+from localization import _
 
 
 def format_timestamp(value: str) -> str:
@@ -14,72 +17,36 @@ def format_timestamp(value: str) -> str:
         return "—"
 
 
+_INVALID_CHARS = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
+
+
+def stack_filename(stem: str, stack_id: str, extension: str) -> str:
+    """Keep the ID and extension intact even for long UTF-8 names."""
+    suffix = f"_{stack_id}{extension}"
+    stem = _INVALID_CHARS.sub("_", stem)
+    limit = 255 - len(suffix.encode("utf-8"))
+    stem = stem.encode("utf-8")[:limit].decode("utf-8", errors="ignore")
+    return (stem or "stack") + suffix
+
+
+@dataclass(frozen=True)
 class StackInfo:
-    """
-    Stack dataclass
-    """
-    added_date: str
     id: str
     name: str
-    file_path: str
-    content: str
+    filename: str
+    added_date: str
     card_count: int
     last_used: Optional[str] = None
 
-    def __init__(self,
-                 id: str,
-                 name: str,
-                 file_path: str,
-                 content: str,
-                 added_date: str,
-                 card_count: int,
-                 last_used: Optional[str] = None):
-        self.id = id
-        self.name = name
-        self.file_path = file_path
-        self.added_date = added_date
-        self.card_count = card_count
-        self.last_used = last_used
-
-        self.content = content
-
-    def to_dict(self) -> Dict[str, Any]:
-        """to dict"""
-        return {
-            **self.to_dict_without_content(),
-            "content": self.content,
-        }
-
-    def to_dict_without_content(self) -> Dict[str, Any]:
-        """to dict (exclude content field)"""
-        return {
-            "id": self.id,
-            "name": self.name,
-            "file_path": self.file_path,
-            "added_date": self.added_date,
-            "last_used": self.last_used,
-            "card_count": self.card_count
-        }
-
-    @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "StackInfo":
-        """creates object from dict."""
-        return cls(
-            id=data.get("id", str(uuid.uuid4())),
-            name=data.get("name", ""),
-            file_path=data.get("file_path", ""),
-            added_date=data.get("added_date", datetime.now().isoformat()),
-            last_used=data.get("last_used"),
-            card_count=data.get("card_count", 0),
-            content=data.get("content", "")
-        )
-
-    def update_last_used(self, last_used: Optional[str] = None):
-        if last_used is not None:
-            self.last_used = last_used
-        else:
-            self.last_used = datetime.now().isoformat()
-
     @property
-    def readable_filename(self):  # todo: make platform universal name cleaning
-        return self.file_path
+    def file_path(self) -> Path:
+        """Only address this stack's own CSV inside user_files."""
+        path = Path(Config().USER_FILES_FOLDER) / self.filename
+        if (
+            _INVALID_CHARS.search(self.filename)
+            or path.suffix.lower() != ".csv"
+            or not path.stem.endswith(f"_{self.id}")
+            or path.is_symlink()
+        ):
+            raise ValueError(_("File not found: {path}").format(path=self.filename))
+        return path

@@ -361,12 +361,10 @@ class ImportStackDialog(QDialog):
         SIGNALS.SIGNAL_STACK_LIST_CHANGED.connect(self.on_delete_stack)
         self.import_button.clicked.connect(self.accept)
         self.cancel_button.clicked.connect(self.reject)
-        self.stacks_list_widget.stacks_list.itemDoubleClicked.connect(self.accept)
+        self.stacks_list_widget.stacks_list.itemDoubleClicked.connect(self.import_button.click)
 
     def on_stack_selected(self, stack_id):
         """Handles the selection of a stack from the list."""
-        # showInfo("test2 {stack_id}".format(stack_id=stack_id))
-
         self.selected_stack_id = stack_id
 
         # Update the preview
@@ -378,17 +376,16 @@ class ImportStackDialog(QDialog):
                 format_timestamp(stack.added_date)
             )
             self.preview_label.setToolTip(self.preview_label.text())
-            # preview_text = _("Name: {name}").format(name=stack.name) + "\n"
-            # preview_text += _("File path: {path}").format(path=stack.file_path) + "\n"
-            # preview_text += _("Number of cards: {count}").format(count=stack.card_count) + "\n"
-            preview_text = ''
-            # preview_text += _("Date added: {date}").format(date=stack.added_date) + "\n"
+            try:
+                preview_text = stack.file_path.read_text(encoding=Config.INTERNAL_ENCODING)
+            except (OSError, ValueError) as error:
+                self.preview_text.setPlainText(_("Error reading file: {error}").format(error=error))
+                self.import_button.setEnabled(False)
+                return
 
             if stack.last_used:
-                preview_text += _("Date last used: {date}").format(date=format_timestamp(stack.last_used)) + "\n"
-                preview_text += '===\n'
-
-            preview_text += stack.content
+                last_used = _("Date last used: {date}").format(date=format_timestamp(stack.last_used))
+                preview_text = f"{last_used}\n===\n{preview_text}"
 
             self.preview_text.setPlainText(preview_text)
             self.import_button.setEnabled(True)
@@ -420,7 +417,11 @@ class ImportStackDialog(QDialog):
 
         if reply == QMessageBox.StandardButton.Yes:
             # Delete the stack
-            success = self.stack_manager.repository.remove_stack(stack_id)
+            try:
+                success = self.stack_manager.repository.remove_stack(stack_id)
+            except (OSError, ValueError) as error:
+                QMessageBox.warning(self, _("Deletion error"), str(error))
+                return
             if success:
                 # Show a message about successful deletion
                 SIGNALS.SIGNAL_STACK_LIST_CHANGED.emit(stack_id)

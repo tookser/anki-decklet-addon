@@ -70,15 +70,10 @@ class CSVValidator:
         self.max_columns = max_columns
 
     def validate_file(self, file_path: str) -> ValidationResult:
-        """
-        Validates a CSV file: bytes -> encoding -> text -> validate_content.
+        return self.read_and_validate(file_path)[1]
 
-        Args:
-            file_path: Path to the file
-
-        Returns:
-            Validation result
-        """
+    def read_and_validate(self, file_path: str) -> tuple[str, ValidationResult]:
+        """Return the same decoded text that was validated for storage."""
         result = ValidationResult(is_valid=True, errors=[], warnings=[])
 
         try:
@@ -86,22 +81,22 @@ class CSVValidator:
                 raw = file.read()
         except OSError as e:
             result.add_error(_("Error reading file: {error}").format(error=e))
-            return result
+            return "", result
 
         encoding = detect_encoding_from_bytes(raw)
         if encoding is None:
             result.add_error(_("The data is not valid text (unsupported encoding or binary data)"))
-            return result
+            return "", result
 
         try:
             content = raw.decode(encoding)
         except UnicodeDecodeError:
             result.add_error(_("The data is not valid text (unsupported encoding or binary data)"))
-            return result
+            return "", result
 
         result = self.validate_content(content)
         result.encoding = encoding
-        return result
+        return content, result
 
     def validate_content(self, content: str) -> ValidationResult:
         """

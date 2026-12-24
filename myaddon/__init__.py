@@ -1,13 +1,10 @@
 """
 Anki addon
 """
-import time
 import os.path
 import sys
 import typing
-from typing import Optional, List
-
-from anki.utils import tmpdir
+from typing import Callable, Optional, List
 
 sys.path.extend([os.path.dirname(__file__)])
 
@@ -26,7 +23,7 @@ logger = get_logger("csv_stack_manager")
 
 # Imports from Anki
 from aqt import mw
-from aqt.utils import showInfo, showWarning, SubMenu
+from aqt.utils import showInfo, showWarning
 from aqt.qt import *
 # Addon component imports
 from csv_stack_manager import StackInfo, StackManager
@@ -145,18 +142,16 @@ def _import_with_anki(manager: StackManager, stack: StackInfo, delete: bool) -> 
         notes_changed |= bool(changes.note)
         cards_changed |= bool(changes.card)
 
-    # csv_path = os.path.join(tmpdir(), f'temp-stack-{time.time()}.csv')
-    # with open(csv_path, "w", encoding=Config.INTERNAL_ENCODING, newline="") as csv_file:
-    #     csv_file.write(stack.content)
+    csv_path = stack.file_path
+    if not csv_path.is_file():
+        raise FileNotFoundError(_("File not found: {path}").format(path=csv_path))
 
-    dialog = ImportDialog(mw, CsvArgs(path=csv_path))
+    dialog = ImportDialog(mw, CsvArgs(path=str(csv_path)))
     gui_hooks.operation_did_execute.append(observe)
     try:
         dialog.exec()
     finally:
         gui_hooks.operation_did_execute.remove(observe)
-    # finally:
-    #     os.remove(csv_path)
 
     logger.info(
         "Anki CSV dialog closed: stack=%s note_changes_observed=%s card_changes_observed=%s",
