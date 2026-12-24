@@ -36,6 +36,12 @@ subprocess.check_call(["pip3", "install", "--upgrade", "pip"])
 subprocess.check_call(["pip3", "install", "mypy", "aqt[qt6]"])
 ```
 
+To format translation files:
+
+```sh
+msgfmt file.po -o file.mo
+```
+
 ## AI usage declaration
 
 AI/LLM was used to create early prototype of this program, and to translate comments etc. into English. Some traces of
