@@ -9,7 +9,7 @@ import os
 # Add the myaddon path to sys.path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
-from logger_builder.logger_builder import get_logger
+from logger_builder import get_logger
 
 
 def test_logger():

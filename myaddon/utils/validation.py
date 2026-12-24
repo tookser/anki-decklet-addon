@@ -13,7 +13,7 @@ from dataclasses import dataclass
 
 from localization import _
 from utils.file_utils import detect_delimiter_from_content, detect_encoding_from_bytes
-from logger_builder.logger_builder import get_logger
+from logger_builder import get_logger
 
 logger = get_logger("validation")
 

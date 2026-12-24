@@ -9,7 +9,7 @@ from typing import Tuple, Optional, List
 # import chardet
 
 from localization import _
-from logger_builder.logger_builder import get_logger
+from logger_builder import get_logger
 
 logger = get_logger("file_utils")
 

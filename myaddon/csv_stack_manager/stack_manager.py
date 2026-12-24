@@ -13,13 +13,13 @@ from anki.collection import Collection
 from anki.utils import tmpfile
 
 from config import Config
-from csv_stack_manager.csv_importer import CSVImporter, ImportOptions, ImportResult, ImportMode, \
+from csv_stack_manager.csv_importer import CSVImporter, ImportOptions, ImportMode, \
     get_clipboard
 from csv_stack_manager.stack_info import StackInfo
 from csv_stack_manager.stack_info_decorated import StackInfoDecorated
 from csv_stack_manager.stack_repository import StackRepository
 from localization import _
-from logger_builder.logger_builder import get_logger
+from logger_builder import get_logger
 from utils.file_utils import detect_encoding
 from utils.validation import CSVValidator
 
@@ -75,7 +75,6 @@ class StackManager:
             content=content,
             card_count=result.row_count,
             added_date=datetime.datetime.now().isoformat(),
-            added_date_date=datetime.datetime.now(),
         )
 
         self.repository.add_stack(stack)
@@ -118,8 +117,7 @@ class StackManager:
         stack = self.get_stack(stack_id)
         if stack:
             stack.update_last_used()
-            self.repository.update_stack(stack)
-            return True
+            return self.repository.save_usage(stack)
         return False
 
     def get_random_stack(self) -> Optional[StackInfo]:
@@ -129,67 +127,8 @@ class StackManager:
         Returns:
             A random stack or None if there are no stacks
         """
-        if not self.repository.get_list_stacks():
-            return None
-
-        return random.choice(self.repository.get_list_stacks())
-
-    def import_stack(self, stack_id: str, deck_id: int, import_mode: ImportMode = ImportMode.APPEND,
-                     delete_after_import: bool = False) -> ImportResult:
-        """
-        Imports the stack into the specified deck.
-        
-        Args:
-            stack_id: Stack ID
-            deck_id: Deck ID
-            import_mode: Import mode
-            delete_after_import: Delete the stack after a successful import
-            
-        Returns:
-            Import result
-        """
-        raise NotImplementedError("not implemented yet")
-        stack = self.get_stack(stack_id)
-        if not stack:
-            return ImportResult(success=False, message=_("Stack not found"))
-
-        # Check that the StackInfo object has content
-        content = stack.content
-
-        # if deck_id is None:
-        #     # deck_id = self.settings.target_deck_id
-        #     return ImportResult(
-        #         success=False,
-        #         message=_("No deck ID provided")
-        #     )
-
-        # Check that the deck exists
-        deck_name = self.settings_manager.get_deck_name(deck_id)
-        if deck_name is None:
-            return ImportResult(
-                success=False,
-                message=_("Deck with ID {deck_id} does not exist or has been deleted").format(deck_id=deck_id)
-            )
-
-        # Create the importer and options
-        importer = CSVImporter(self.col)
-        options = ImportOptions(
-            deck_id=deck_id,
-            import_mode=import_mode
-        )
-
-        # Import the content
-        result = importer.import_csv(options, content=content)
-
-        # Update the last used date
-        if result.success:
-            self.update_stack_usage(stack_id)
-
-            # Delete the stack after a successful import, if specified
-            if delete_after_import:
-                self.remove_stack(stack_id)
-
-        return result
+        stacks = self.repository.get_list_stacks()
+        return random.choice(stacks) if stacks else None
 
     def preview_import(self, stack_id: str) -> tuple[List[str], bool]:
         """
@@ -251,7 +190,6 @@ class StackManager:
             raise ValueError(_("Unknown error during import from the clipboard"))
 
         logger.debug(f"Clipboard content received, length: {len(clipboard_content)} characters")
-        logger.debug(f"First 100 characters from the clipboard: {clipboard_content[:100]}")
 
         temp_file_path = ""
         try:

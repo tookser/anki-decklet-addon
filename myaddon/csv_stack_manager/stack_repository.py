@@ -66,7 +66,7 @@ class StackRepository:
         return [StackInfo.from_dict(stck) for stck in meta]
 
     def has_stacks(self) -> bool:
-        return bool(self.get_list_stacks())
+        return bool(self._get_all_meta())
 
     def get_stack_by_id(self, id: str) -> Optional[StackInfo]:
         """
@@ -77,12 +77,10 @@ class StackRepository:
 
         Returns: StackInfo or None
         """
-        stacks = self.get_list_stacks()
-        for stck in stacks:
-            if stck.id == id:
-                return stck
-        else:
-            return None
+        for entry in self._get_all_meta():
+            if entry["id"] == id:
+                return StackInfo.from_dict({**entry, "content": self._get_content_by_id(id)})
+        return None
 
     def add_stack(self, stack: StackInfo):
         """
@@ -129,6 +127,16 @@ class StackRepository:
                 return i
         else:
             return None
+
+    def save_usage(self, stack: StackInfo) -> bool:
+        """Update metadata without rewriting the stored CSV."""
+        meta = self._get_all_meta()
+        for entry in meta:
+            if entry["id"] == stack.id:
+                entry["last_used"] = stack.last_used
+                self._save_all_meta(meta)
+                return True
+        return False
 
     def update_stack(self, stack):
         stack_existed = self.get_stack_by_id(stack.id)

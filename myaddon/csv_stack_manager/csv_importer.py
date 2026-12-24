@@ -190,12 +190,13 @@ class CSVImporter:
             result.success = True
             result.message = _("Import completed successfully")
 
-            result.imported_count = int(response.log.NEW_FIELD_NUMBER)
-            result.updated_count = int(response.log.UPDATED_FIELD_NUMBER)
-            # result.skipped_count = response.log.NUM
-            result.skipped_count = 0  # TODO clean up/fix - currently does not work correctly
-            # result.error_count = response.log.duplicates
-            result.error_count = 0
+            result.imported_count = len(response.log.new)
+            result.updated_count = len(response.log.updated)
+            result.skipped_count = len(response.log.duplicate) if hasattr(response.log, "duplicate") else len(
+                getattr(response.log, "duplicates", ())
+            )
+            logger.info("CSV import: new=%d updated=%d duplicates=%d",
+                        result.imported_count, result.updated_count, result.skipped_count)
 
             # Add tags to the imported cards
             if options.tags:
@@ -207,7 +208,7 @@ class CSVImporter:
             if result.errors is None:
                 result.errors = []
             result.errors.append(str(e))  # type: ignore
-            logger.exception('exception', exc_info=e)
+            logger.exception('CSV import failed')
 
         return result
 
@@ -332,7 +333,6 @@ def get_clipboard() -> Optional[str]:
             return None
 
         logger.debug(f"Text received from the clipboard, length: {len(clipboard_text)} characters")
-        logger.debug(f"First 100 characters from the clipboard: {clipboard_text[:100]}")
 
         # Check that it is valid CSV data
         logger.debug("Validating the clipboard content as CSV")
