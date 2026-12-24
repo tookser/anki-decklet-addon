@@ -60,7 +60,6 @@ class StackRepository:
         """
         meta = self._get_all_meta()
         logger.info(meta)
-        logger.info(type(meta))
         for stck in meta:
             stck['content'] = self._get_content_by_id(stck['id'])
         return [StackInfo.from_dict(stck) for stck in meta]

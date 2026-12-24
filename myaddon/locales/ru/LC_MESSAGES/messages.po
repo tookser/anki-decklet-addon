@@ -24,7 +24,7 @@ msgstr "Добавить стопку из окна"
 msgid "Import stack to deck..."
 msgstr "Выбрать стопку для импорта"
 
-msgid "Import random stack to deck"
+msgid "Import random stack to deck..."
 msgstr "Импортировать случайную стопку"
 
 msgid "AnkiDecksUnpacker Settings..."

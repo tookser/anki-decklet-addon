@@ -3,6 +3,7 @@ Anki addon
 """
 import os.path
 import sys
+import typing
 from typing import Optional, List
 
 from anki.utils import tmpdir
@@ -12,7 +13,7 @@ sys.path.extend([os.path.dirname(__file__)])
 from config import Config
 
 Config().initialize_language()
-from logger_builder.logger_builder import get_logger
+from logger_builder import get_logger
 
 # logging.basicConfig(
 #     level=logging.DEBUG,
@@ -24,10 +25,10 @@ logger = get_logger("csv_stack_manager")
 
 # Imports from Anki
 from aqt import mw
-from aqt.utils import showInfo, showWarning
+from aqt.utils import showInfo, showWarning, SubMenu
 from aqt.qt import *
 # Addon component imports
-from csv_stack_manager import StackManager
+from csv_stack_manager import StackInfo, StackManager
 from ui import AddStackDialog, ImportStackDialog, AddStackFromTextEditDialog, SettingsDialog
 from debug_commands import alert_all_decks, create_decks, clean_config
 from localization import _
@@ -40,24 +41,31 @@ def initialize_components() -> None:
     Config().mw = mw
 
 
-def add_menu(name: str, func: Callable) -> None:
-    """
-    add menu item to Tools menu.
-    
-    Args:
-        name: name of menu item
-        func: function-processor
-    """
-    action = QAction(name, mw)
+def add_action(menu: QMenu, name: str, func: Callable) -> None:
+    action = QAction(name, menu)
     qconnect(action.triggered, func)
-    mw.form.menuTools.addAction(action)
+    menu.addAction(action)
 
 
-def add_separator() -> None:
-    """
-    Add separator in the Tools menu
-    """
-    mw.form.menuTools.addSeparator()
+@typing.no_type_check
+def setup_menu() -> None:
+    menu = mw.form.menuTools.addMenu(Config.ADDON_NAME)  # type: ignore
+    add_menu = menu.addMenu(_("Add stack"))  # type: ignore
+    add_action(add_menu, _("Add stack from .csv file..."), add_stack)
+    add_action(add_menu, _("Add stack from clipboard"), add_stack_from_clipboard)
+    add_action(add_menu, _("Add stack from text input..."), add_stack_from_window)
+
+    add_action(menu, _("Import stack to deck..."), select_and_import_stack)
+    add_action(menu, _("Import random stack to deck..."), import_random_stack)
+
+    menu.addSeparator()
+
+    add_action(menu, _("Settings..."), show_settings)
+    if Config().DEBUG:
+        debug = menu.addMenu(_("Debug"))
+        add_action(debug, _("Debug: deck stats"), alert_all_decks)
+        add_action(debug, _("Debug: clean config"), clean_config)
+        add_action(debug, _("Debug: create debug stacks"), create_decks)
 
 
 def show_stack_creation_warnings(warnings: Optional[List[str]]) -> None:
@@ -123,137 +131,103 @@ def add_stack_from_window() -> None:
         logger.error(f"Error opening the add stack from text input dialog: {e}")
 
 
-def select_and_import_stack() -> None:
-    """
-    Open a dialog for selecting and importing a stack.
-    """
-    try:
-        stack_manager = StackManager(mw.col)
-        if not stack_manager:
-            showWarning(_("Stack manager is not initialized"))
-            return
+def _import_with_anki(manager: StackManager, stack: StackInfo, delete: bool) -> None:
+    """Use Anki's mapping and deck chooser for both entry points."""
+    from aqt import gui_hooks
+    from aqt.import_export.import_dialog import CsvArgs, ImportDialog
 
-        # Check if there are any stacks
-        if not stack_manager.repository.has_stacks():
+    notes_changed = cards_changed = False
+    logger.info("Opening Anki CSV import: stack=%s rows=%d", stack.id, stack.card_count)
+
+    def observe(changes, handler):
+        nonlocal notes_changed, cards_changed
+        notes_changed |= bool(changes.note)
+        cards_changed |= bool(changes.card)
+
+    path = os.path.join(tmpdir(), 'stack.csv')
+    with open(path, "w", encoding=Config.INTERNAL_ENCODING, newline="") as csv_file:
+        csv_file.write(stack.content)
+        dialog = ImportDialog(mw, CsvArgs(path=path))
+        gui_hooks.operation_did_execute.append(observe)
+        try:
+            dialog.exec()
+        finally:
+            gui_hooks.operation_did_execute.remove(observe)
+
+    logger.info(
+        "Anki CSV dialog closed: stack=%s note_changes_observed=%s card_changes_observed=%s",
+        stack.id, notes_changed, cards_changed,
+    )
+    if not (notes_changed or cards_changed) or mw.col is not manager.col:
+        logger.info("Stack retained: no changes observed or collection switched, stack=%s", stack.id)
+        return
+
+    # The global hook cannot attribute a change to this particular CSV.
+    if delete and QMessageBox.question(
+            mw, _("Confirm deletion"),
+            _("Are you sure you want to delete the stack \"{name}\"?\n\nThis action cannot be undone.").format(
+                name=stack.name
+            ),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+    ) == QMessageBox.StandardButton.Yes:
+        if manager.repository.remove_stack(stack.id):
+            logger.info("Deleted stack after confirmation: %s", stack.id)
+        else:
+            logger.warning("Stack missing at deletion: %s", stack.id)
+            showWarning(_("Stack not found"))
+    else:
+        saved = manager.update_stack_usage(stack.id)
+        logger.info("Retained stack=%s usage_saved=%s", stack.id, saved)
+
+
+def select_and_import_stack() -> None:
+    try:
+        manager = StackManager(mw.col)
+        if not manager.repository.has_stacks():
             showWarning(_("No stacks available. Add a stack first using the 'Add stack from .csv file...' menu"))
             return
 
-        dialog = ImportStackDialog(stack_manager, mw)
-        if dialog.exec() == QDialog.DialogCode.Accepted:
-            stack_id, delete_after_import = dialog.get_selected_data()
-            stack = stack_manager.get_stack(stack_id)
-            temp_file_name: str = os.path.join(tmpdir(), 'temp_csv.csv')
-            if stack:
-                with open(temp_file_name, 'w', encoding=Config().INTERNAL_ENCODING) as f:
-                    f.write(stack.content)
-                    if Config().DEBUG:
-                        showInfo(f"stack.content {stack.content}")
-                if delete_after_import:
-                    if not stack_manager.repository.remove_stack(stack_id):
-                        showInfo(_("Unknown error"))
-            else:
-                showInfo(_("Unknown error"))
-
-            def on_operation_did_execute(changes, handler):
-                # Check if notes were changed
-                if changes.note:
-                    if Config().DEBUG:
-                        showWarning(_("Notes added/changed: ?"))
-                if changes.card:
-                    if Config().DEBUG:
-                        showWarning(_("Cards added/changed: ?"))
-
-            from aqt.import_export.import_dialog import ImportDialog, CsvArgs
-            from aqt.main import gui_hooks
-
-            from aqt import gui_hooks
-
-            try:
-
-                gui_hooks.operation_did_execute.append(on_operation_did_execute)
-
-                args = CsvArgs(path=temp_file_name)
-                import_dialog = ImportDialog(mw, args)
-                import_dialog.exec()
-                # importFile(mw=mw, file=temp_file_name)
-                # import_dialog = ImportDialog(mw=mw, importer=NoteImporter(mw.col, file=temp_file_name, ))
-                # import_dialog.showMapping()
-                # result = stack_manager.import_stack(stack_id, deck_id, delete_after_import=delete_after_import)
-                #
-                # if result.success:
-                #     message = f"Import completed successfully:\n"
-                #     message += f"Added: {result.imported_count} cards\n"
-                #     if result.updated_count > 0:
-                #         message += f"Updated: {result.updated_count} cards\n"
-                #     if result.skipped_count > 0:
-                #         message += f"Skipped: {result.skipped_count} cards\n"
-                #     if delete_after_import:
-                #         message += f"Stack deleted.\n"
-                #     showInfo(message)
-                # else:
-                #     showWarning(f"Error during import: {result.message}")
-                #     if result.errors:
-                #         logger.error(f"Import errors: {result.errors}")
-            except Exception as e:
-                showWarning(_("Error importing stack: {error}").format(error=e))
-                logger.exception(f"Error importing stack: {e}", exc_info=e)
-            finally:
-                gui_hooks.operation_did_execute.remove(on_operation_did_execute)
-
+        dialog = ImportStackDialog(manager, mw)
+        try:
+            if dialog.exec() != QDialog.DialogCode.Accepted:
+                return
+            stack_id, delete = dialog.get_selected_data()
+        finally:
+            dialog.deleteLater()
+        stack = manager.get_stack(stack_id)
+        if stack is None:
+            showWarning(_("Stack not found"))
+            return
+        _import_with_anki(manager, stack, delete)
     except Exception as e:
-        showWarning(_("Error opening the stack selection dialog: {error}").format(error=e))
-        logger.error(f"Error opening the stack selection dialog: {e}")
-        raise
+        logger.exception("Selected stack import failed")
+        showWarning(_("Error importing stack: {error}").format(error=e))
 
 
 def import_random_stack() -> None:
-    """
-    Import a random stack from the available ones.
-    """
     try:
-        stack_manager = StackManager(mw.col)
-        if not stack_manager:
-            showWarning(_("Stack manager is not initialized"))
-            return
-
-        # Get random stack
-        stack = stack_manager.get_random_stack()
-        if not stack:
+        manager = StackManager(mw.col)
+        stack = manager.get_random_stack()
+        if stack is None:
             showWarning(_("No stacks available. Add a stack first using the 'Add stack from .csv file...' menu"))
             return
 
-        # Import confirmation
-        reply = QMessageBox.question(
-            mw,
-            _("Import random stack"),
-            _("Import stack '{name}' ({count} cards)?").format(name=stack.name, count=stack.card_count),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
-        )
-
-        if reply == QMessageBox.StandardButton.Yes:
-            try:
-                raise NotImplementedError
-                result = stack_manager.import_stack(stack.id)  # TODO fix ERROR
-
-                if result.success:
-                    message = _("Stack '{name}' imported successfully:").format(name=stack.name) + "\n"
-                    message += _("Added: {count} cards").format(count=result.imported_count) + "\n"
-                    if result.updated_count > 0:
-                        message += _("Updated: {count} cards").format(count=result.updated_count) + "\n"
-                    if result.skipped_count > 0:
-                        message += _("Skipped: {count} cards").format(count=result.skipped_count)
-                    if Config().DEBUG:
-                        showInfo(message)
-                else:
-                    showWarning(_("Import error: {message}").format(message=result.message))
-                    if result.errors:
-                        logger.error(f"Import errors: {result.errors}")
-            except Exception as e:
-                showWarning(_("Error importing stack: {error}").format(error=e))
-                logger.error(f"Error importing stack: {e}")
+        prompt = QMessageBox(mw)
+        prompt.setWindowTitle(_("Import random stack"))
+        prompt.setTextFormat(Qt.TextFormat.PlainText)
+        prompt.setText(_("Import stack '{name}' ({count} cards)?").format(
+            name=stack.name, count=stack.card_count
+        ))
+        prompt.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+        delete = QCheckBox(_("Delete after import"), prompt)
+        prompt.setCheckBox(delete)
+        if prompt.exec() == QMessageBox.StandardButton.Yes:
+            _import_with_anki(manager, stack, delete.isChecked())
+        prompt.deleteLater()
     except Exception as e:
+        logger.exception("Random stack import failed")
         showWarning(_("Error importing random stack: {error}").format(error=e))
-        logger.error(f"Error importing random stack: {e}")
 
 
 def add_stack_from_clipboard() -> None:
@@ -316,21 +290,7 @@ try:
     logger.info('after initialize components')
 
     if mw is not None:
-        # Menu item's adding
-
-        add_separator()
-        add_menu(_("Add stack from .csv file..."), add_stack)
-        add_menu(_("Add stack from clipboard"), add_stack_from_clipboard)
-        add_menu(_("Add stack from text input..."), add_stack_from_window)
-        add_menu(_("Import stack to deck..."), select_and_import_stack)
-        add_menu(_("Import random stack to deck"), import_random_stack)
-        add_menu(_("AnkiDecksUnpacker Settings..."), show_settings)
-
-        if Config().DEBUG:  # menu items for debug mode
-            add_separator()
-            add_menu(_("Debug: deck stats"), alert_all_decks)
-            add_menu(_("Debug: clean config"), clean_config)
-            add_menu(_("Debug: create debug stacks"), create_decks)
+        setup_menu()
     else:
         raise Exception("MW was not initialized")
     logger.info("Stack manager CSV load success")
