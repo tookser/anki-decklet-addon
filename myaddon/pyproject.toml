@@ -5,3 +5,6 @@ ignore_missing_imports = true
 check_untyped_defs = true
 
 exclude = "^tests/"
+
+[project]
+license = "Apache-2.0"

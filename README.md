@@ -61,3 +61,10 @@ use `dev/pre-commit` pre-commit hook.
 ## AI usage declaration
 
 AI/LLM was used to create early prototype of this program, and to translate comments etc. into English. Some traces of it can be seen in the `csv_stack_manager/` folder, beware.
+
+## License
+
+Copyright © 2026 Ivan Belashkin
+
+This project is licensed under the Apache License 2.0.
+See the [LICENSE](LICENSE) file for details.
