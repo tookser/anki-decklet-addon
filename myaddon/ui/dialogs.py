@@ -6,13 +6,14 @@ from typing import Tuple
 
 from aqt.qt import (
     QDialog, QVBoxLayout, QHBoxLayout, QFormLayout,
-    QLabel, QLineEdit, QTextEdit, QPushButton, QCheckBox, QFileDialog, QMessageBox, QGroupBox,
-    QSplitter, QFrame, QWidget
+    QLineEdit, QTextEdit, QPushButton, QCheckBox, QFileDialog, QMessageBox, QGroupBox,
+    QSplitter, QFrame, QWidget, Qt, QSizePolicy
 )
 from aqt.utils import showInfo
 
 from config import Config
 from csv_stack_manager.stack_manager import StackManager
+from csv_stack_manager.stack_info import format_timestamp
 from localization import _
 from ui.signals import Signals
 from ui.widgets import StackListWidget, DefaultLabel
@@ -55,6 +56,7 @@ class AddStackDialog(QDialog):
 
         # Input form
         form_layout = QFormLayout()
+        form_layout.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
 
         # Field for stack name
         self.name_edit = QLineEdit()
@@ -79,12 +81,11 @@ class AddStackDialog(QDialog):
 
         self.preview_text = QTextEdit()
         self.preview_text.setReadOnly(True)
-        self.preview_text.setMaximumHeight(200)
         self.preview_text.setPlaceholderText(_("Preview of the first lines of the CSV file..."))
         preview_layout.addWidget(self.preview_text)
 
         preview_group.setLayout(preview_layout)
-        layout.addWidget(preview_group)
+        layout.addWidget(preview_group, 1)
 
         # Control buttons
         buttons_layout = QHBoxLayout()
@@ -206,6 +207,7 @@ class AddStackFromTextEditDialog(QDialog):
 
         # Form for entering data
         form_layout = QFormLayout()
+        form_layout.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
 
         # Field for stack name
         self.name_edit = QLineEdit()
@@ -230,12 +232,11 @@ class AddStackFromTextEditDialog(QDialog):
 
         self.input_text = QTextEdit()
         self.input_text.setReadOnly(False)
-        # self.input_text.setMaximumHeight(200)
         self.input_text.setPlaceholderText("")
         input_layout.addWidget(self.input_text)
 
         input_group.setLayout(input_layout)
-        layout.addWidget(input_group)
+        layout.addWidget(input_group, 1)
 
         # Control buttons
         buttons_layout = QHBoxLayout()
@@ -288,7 +289,6 @@ class ImportStackDialog(QDialog):
         self.selected_stack_id = None
         self.setup_ui(parent=parent)
         self.setup_connections()
-        # self.load_stacks()
 
     def setup_ui(self, parent: QWidget):
         """Set up the user interface."""
@@ -307,8 +307,6 @@ class ImportStackDialog(QDialog):
         left_widget = QFrame()
         left_layout = QVBoxLayout(left_widget)
 
-        self.stacks_label = QLabel(_("Available stacks:"))
-        left_layout.addWidget(self.stacks_label)
 
         self.stacks_list_widget = StackListWidget(self.stack_manager, self)
         left_layout.addWidget(self.stacks_list_widget)
@@ -318,6 +316,10 @@ class ImportStackDialog(QDialog):
         right_layout = QVBoxLayout(right_widget)
 
         self.preview_label = DefaultLabel(_("Preview:"))
+        self.preview_label.setTextFormat(Qt.TextFormat.PlainText)
+        self.preview_label.setWordWrap(True)
+        self.preview_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.preview_label.setMaximumHeight(self.preview_label.fontMetrics().lineSpacing() * 3)
         right_layout.addWidget(self.preview_label)
 
         self.preview_text = QTextEdit()
@@ -327,25 +329,16 @@ class ImportStackDialog(QDialog):
         # Add the widgets to the splitter
         splitter.addWidget(left_widget)
         splitter.addWidget(right_widget)
-        splitter.setSizes([400, 600])
+        splitter.setChildrenCollapsible(False)
+        splitter.setSizes([320, 680])
+        splitter.setStretchFactor(0, 0)
+        splitter.setStretchFactor(1, 1)
 
-        layout.addWidget(splitter)
-
-        # form for _deck_ choosing
-        form_layout = QFormLayout()
-        # self.notetype_chooser = NotetypeChooser(mw=mw, widget=self, starting_notetype_id=NotetypeId(list(mw.col.models.all_names_and_ids())[0].id))
-        # self.import_form = ImportDialog(mw=mw, args=ImportArgs('smth'))  # doesnt work
-
-        # self.deck_combo = QComboBox()  # disabled for now
-        # self.deck_combo.setMinimumWidth(400)
-        # form_layout.addRow("Target deck:", self.deck_combo)
-        # form_layout.addRow("blabla", self.notetype_chooser)
+        layout.addWidget(splitter, 1)
 
         # Delete after import checkbox
         self.delete_after_import_check = QCheckBox(_("Delete after import"))
-        form_layout.addRow("", self.delete_after_import_check)
-
-        layout.addLayout(form_layout)
+        layout.addWidget(self.delete_after_import_check)
 
         # Control buttons
         buttons_layout = QHBoxLayout()
@@ -370,22 +363,6 @@ class ImportStackDialog(QDialog):
         self.cancel_button.clicked.connect(self.reject)
         self.stacks_list_widget.stacks_list.itemDoubleClicked.connect(self.accept)
 
-    def load_stacks(self):
-        """Load stacks."""
-
-        # raise NotImplementedError
-        # self.deck_combo.clear()
-        # decks = self.stack_manager.get_stack_list()
-        # for deck in decks:
-        #     self.deck_combo.addItem(deck["name"], deck["id"])
-
-        # Select the default deck from the settings
-        # default_deck_id = self.stack_manager.settings.target_deck_id
-        # for i in range(self.deck_combo.count()):
-        #     if self.deck_combo.itemData(i) == default_deck_id:
-        #         self.deck_combo.setCurrentIndex(i)
-        #         break
-
     def on_stack_selected(self, stack_id):
         """Handles the selection of a stack from the list."""
         # showInfo("test2 {stack_id}".format(stack_id=stack_id))
@@ -398,9 +375,9 @@ class ImportStackDialog(QDialog):
             self.preview_label.setText(
                 _('Stack "{name}"').format(name=stack.name) + ' ' +
                 _("({lines} lines)").format(lines=stack.card_count) + ' ' +
-                # str(stack.added_date_date)
-                stack.added_date_date.strftime("%Y-%m-%d %H:%M")
+                format_timestamp(stack.added_date)
             )
+            self.preview_label.setToolTip(self.preview_label.text())
             # preview_text = _("Name: {name}").format(name=stack.name) + "\n"
             # preview_text += _("File path: {path}").format(path=stack.file_path) + "\n"
             # preview_text += _("Number of cards: {count}").format(count=stack.card_count) + "\n"
@@ -408,8 +385,8 @@ class ImportStackDialog(QDialog):
             # preview_text += _("Date added: {date}").format(date=stack.added_date) + "\n"
 
             if stack.last_used:
-                preview_text += _("Date last used: {date}").format(date=stack.last_used) + "\n"
-                preview_text += '==='
+                preview_text += _("Date last used: {date}").format(date=format_timestamp(stack.last_used)) + "\n"
+                preview_text += '===\n'
 
             preview_text += stack.content
 
@@ -422,16 +399,12 @@ class ImportStackDialog(QDialog):
 
     def on_stack_delete_requested(self, stack_id):
         """Handles a stack deletion request from the context menu."""
-        # Set the selected stack
-        self.selected_stack_id = stack_id
-
-        # Call the deletion method
-        # self.delete_stack()  # replaced
-        if not self.selected_stack_id:
+        # A context-menu target may differ from the selected import row.
+        if not stack_id:
             return
 
         # Get the stack information
-        stack = self.stack_manager.get_stack(self.selected_stack_id)
+        stack = self.stack_manager.get_stack(stack_id)
         if not stack:
             return
 
@@ -447,10 +420,10 @@ class ImportStackDialog(QDialog):
 
         if reply == QMessageBox.StandardButton.Yes:
             # Delete the stack
-            success = self.stack_manager.repository.remove_stack(self.selected_stack_id)
+            success = self.stack_manager.repository.remove_stack(stack_id)
             if success:
                 # Show a message about successful deletion
-                SIGNALS.SIGNAL_STACK_LIST_CHANGED.emit(self.selected_stack_id)
+                SIGNALS.SIGNAL_STACK_LIST_CHANGED.emit(stack_id)
                 QMessageBox.information(
                     self,
                     _("Deleted successfully"),
@@ -469,7 +442,6 @@ class ImportStackDialog(QDialog):
     def on_delete_stack(self):
         """When stack deleted"""
         # Update the list of stacks
-        # self.load_stacks()
 
         # Reset the selection
         self.selected_stack_id = None
@@ -484,7 +456,6 @@ class ImportStackDialog(QDialog):
         Returns:
             Tuple (stack ID, delete after import flag)
         """
-        # deck_id = self.deck_combo.currentData()
         delete_after_import = self.delete_after_import_check.isChecked()
         if self.selected_stack_id is None:
             return "", delete_after_import

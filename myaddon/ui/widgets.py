@@ -9,14 +9,14 @@ from aqt.qt import (
     QPushButton
 )
 
-from csv_stack_manager.stack_info import StackInfo
+from csv_stack_manager.stack_info import StackInfo, format_timestamp
 from csv_stack_manager.stack_manager import StackManager
 from localization import _
 from ui.signals import Signals
 
 SIGNALS = Signals()
 
-STACK_ID_ROLE: int = 1
+STACK_ID_ROLE = Qt.ItemDataRole.UserRole
 
 
 # class StackPreviewWidget(QWidget):
@@ -163,7 +163,7 @@ class StackListWidget(QWidget):
         """Set up signals and slots connections."""
         # self.stacks_list.currentItemChanged.connect(self.on_selection_changed)
         # necessary for absence of initial selection!
-        self.stacks_list.itemSelectionChanged.connect(self.on_item_selection_changed)
+        self.stacks_list.currentItemChanged.connect(self.on_item_selection_changed)
         self.stacks_list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.stacks_list.customContextMenuRequested.connect(self.show_context_menu)
         self.delete_button.clicked.connect(self.on_delete_button_clicked)
@@ -188,13 +188,7 @@ class StackListWidget(QWidget):
 
             # Add the last used date
             if stack.last_used:
-                # Format the date
-                try:
-                    from datetime import datetime
-                    last_used_date = datetime.fromisoformat(stack.last_used).date()
-                    item_text += "\n" + _("Used: {date}").format(date=last_used_date.strftime('%d.%m.%Y'))
-                except:
-                    pass
+                item_text += "\n" + _("Used: {date}").format(date=format_timestamp(stack.last_used))
 
             # Create the list item
             item = QListWidgetItem(item_text)
@@ -258,9 +252,8 @@ class StackListWidget(QWidget):
         if stack_id:
             SIGNALS.SIGNAL_STACK_DELETE_REQUESTED.emit(stack_id)
 
-    def on_item_selection_changed(self):
-        """Handles the selection change in the list."""
-        current_item = self.stacks_list.currentItem()
+    def on_item_selection_changed(self, current_item, previous_item):
+        """Use the item supplied by Qt when the current row changes."""
         if current_item:
             self.selected_stack_id = current_item.data(STACK_ID_ROLE)
             self.delete_button.setEnabled(True)
@@ -306,6 +299,7 @@ class DefaultLabel(QLabel):
 
     def set_default_text(self):
         self.setText(self.default_text)
+        self.setToolTip("")
 
 
 # class StackInfoWidget(QWidget):
