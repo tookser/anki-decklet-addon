@@ -47,7 +47,7 @@ def add_action(menu: QMenu, name: str, func: Callable) -> None:
     menu.addAction(action)
 
 
-@typing.no_type_check
+@typing.no_type_check  # TODO maybe fix
 def setup_menu() -> None:
     menu = mw.form.menuTools.addMenu(Config.ADDON_NAME)  # type: ignore
     add_menu = menu.addMenu(_("Add stack"))  # type: ignore
