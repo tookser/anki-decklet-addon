@@ -5,7 +5,7 @@ from anki import lang
 
 class Config:
     ADDON_NAME = "AnkiDecklets"
-    ADDON_FOLDER_NAME = 'myaddon'
+    ADDON_FOLDER_NAME = Path(__file__).resolve().parent.name
     LANGUAGE = "en"
     AVAILABLE_LANGUAGES = ["ru", "ru_RU", "en", "en_US", "en_UK"]
     INTERNAL_ENCODING = 'utf-8'  # encoding for internal files
@@ -50,25 +50,27 @@ class Config:
 
     @property
     def DEBUG(self) -> bool:
-        if self.mw.addonManager.getConfig(self.ADDON_FOLDER_NAME).get("debug", False):
-            return True
-        else:
-            return False
+        settings = self.mw.addonManager.getConfig(self.ADDON_FOLDER_NAME) or {}
+        return settings.get("debug") is True
 
     @DEBUG.setter
     def DEBUG(self, val: bool):
         if not isinstance(val, bool):
             raise Exception("DEBUG setting error")
-        self.mw.addonManager.writeConfig(self.ADDON_FOLDER_NAME, {"debug": val})
+        settings = dict(self.mw.addonManager.getConfig(self.ADDON_FOLDER_NAME) or {})
+        settings.setdefault("version", 1)
+        settings["debug"] = val
+        self.mw.addonManager.writeConfig(self.ADDON_FOLDER_NAME, settings)
 
     @property
     def ADDON_FOLDER_PATH(self) -> str:
         """absolute path to addon folder"""
-        addon_folder_path = Path(self.mw.addonManager.addonsFolder()) / self.ADDON_FOLDER_NAME
+        addon_folder_path = Path(__file__).resolve().parent
         return str(addon_folder_path)
 
     @property
     def USER_FILES_FOLDER(self) -> str:
         """absolute path to user folder"""
-        addon_folder_path = Path(self.mw.addonManager.addonsFolder()) / self.ADDON_FOLDER_NAME / 'user_files'
-        return str(addon_folder_path)
+        folder = Path(self.ADDON_FOLDER_PATH) / 'user_files'
+        folder.mkdir(exist_ok=True)
+        return str(folder)
