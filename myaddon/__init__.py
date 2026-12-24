@@ -1,6 +1,7 @@
 """
 Anki addon
 """
+import time
 import os.path
 import sys
 import typing
@@ -144,15 +145,18 @@ def _import_with_anki(manager: StackManager, stack: StackInfo, delete: bool) -> 
         notes_changed |= bool(changes.note)
         cards_changed |= bool(changes.card)
 
-    path = os.path.join(tmpdir(), 'stack.csv')
-    with open(path, "w", encoding=Config.INTERNAL_ENCODING, newline="") as csv_file:
-        csv_file.write(stack.content)
-        dialog = ImportDialog(mw, CsvArgs(path=path))
-        gui_hooks.operation_did_execute.append(observe)
-        try:
-            dialog.exec()
-        finally:
-            gui_hooks.operation_did_execute.remove(observe)
+    # csv_path = os.path.join(tmpdir(), f'temp-stack-{time.time()}.csv')
+    # with open(csv_path, "w", encoding=Config.INTERNAL_ENCODING, newline="") as csv_file:
+    #     csv_file.write(stack.content)
+
+    dialog = ImportDialog(mw, CsvArgs(path=csv_path))
+    gui_hooks.operation_did_execute.append(observe)
+    try:
+        dialog.exec()
+    finally:
+        gui_hooks.operation_did_execute.remove(observe)
+    # finally:
+    #     os.remove(csv_path)
 
     logger.info(
         "Anki CSV dialog closed: stack=%s note_changes_observed=%s card_changes_observed=%s",

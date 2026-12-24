@@ -79,3 +79,7 @@ class StackInfo:
             self.last_used = last_used
         else:
             self.last_used = datetime.now().isoformat()
+
+    @property
+    def readable_filename(self):  # todo: make platform universal name cleaning
+        return self.file_path
