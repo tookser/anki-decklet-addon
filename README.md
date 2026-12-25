@@ -33,11 +33,17 @@ Python 3.9.18 Qt 6.6.2 PyQt 6.6.1
 
 https://docs.ankiweb.net/addons/editor-setup
 
+Before development (virtual env):
+
 ```python
 import subprocess
 
 subprocess.check_call(["pip3", "install", "--upgrade", "pip"])
 subprocess.check_call(["pip3", "install", "mypy", "aqt[qt6]"])
+```
+
+```sh
+pip3 install pytest
 ```
 
 To format translation files:

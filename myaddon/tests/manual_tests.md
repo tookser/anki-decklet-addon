@@ -54,4 +54,4 @@ Checklist.
 # Other
 
 1. (untested) Sync with other devices
-2. Big csv-s
+2. (untested) Big csv-s
