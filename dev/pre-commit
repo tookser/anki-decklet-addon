@@ -20,7 +20,13 @@ if ! bash ./check_import.sh; then
 fi
 
 # Запускаем run_mypy
-echo "Запуск run_mypy..."
+echo "Запуск run_mypy.sh ..."
+if ! bash ./run_mypy.sh; then
+    echo "Ошибка: run_mypy завершился с ошибкой"
+    exit 1
+fi
+
+echo "Запуск run_tests.sh ..."
 if ! bash ./run_mypy.sh; then
     echo "Ошибка: run_mypy завершился с ошибкой"
     exit 1
