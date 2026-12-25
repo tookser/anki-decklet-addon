@@ -1,6 +1,6 @@
 {
     "name": "AnkiDecklets",
-    "package": "myaddon",
+    "package": "ankidecklets",
     "author": "Tookser",
     "version": "0.1.0",
     "homepage": "https://github.com/tookser/anki-decklet-addon",

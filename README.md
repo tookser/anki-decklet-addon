@@ -6,7 +6,7 @@
 
 Anki addon allowing adding csv into inner storage to import them into decks later.
 
-![Window of AnkiDecklet addon. Menu to select stack on the left side, 3-lines csv on the right side, import/cancel buttons, Delete after import checkbox.](screen1.jpg)
+![Window of AnkiDecklet addon. Menu to select stack on the left side, 3-lines csv on the right side, import/cancel buttons, Delete after import checkbox.](images/screen1.jpg)
 
 ### Glossary:
 

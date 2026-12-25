@@ -27,7 +27,7 @@ if ! bash ./run_mypy.sh; then
 fi
 
 echo "Запуск run_tests.sh ..."
-if ! bash ./run_mypy.sh; then
+if ! bash ./run_tests.sh; then
     echo "Ошибка: run_mypy завершился с ошибкой"
     exit 1
 fi

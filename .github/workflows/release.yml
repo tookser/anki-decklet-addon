@@ -3,7 +3,7 @@ name: Release AnkiDecklets
 
 on:
   push:
-    tags: ['v*']
+    tags: [ 'v*' ]
 
 permissions:
   contents: write
@@ -36,12 +36,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=${GITHUB_REF_NAME#v}
-          file="AnkiDecklets-$version.ankiaddon"
-          git archive --format=zip -o "$file" HEAD:ankidecklets -- . \
-            ':!meta.json' ':!user_files' ':!tests' ':!**/__pycache__/**' ':!*.pyc'
-          unzip -p "$file" manifest.json | python -m json.tool
-          unzip -t "$file" __init__.py
-
+          file=$(bash build.sh "$version")
           flags=()
           if [[ ${version%%+*} == *-* ]]; then flags+=(--prerelease); fi
           gh release create "$GITHUB_REF_NAME" "$file" --verify-tag --generate-notes "${flags[@]}"
