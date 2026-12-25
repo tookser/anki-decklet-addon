@@ -1,0 +1,47 @@
+# .github/workflows/release.yml
+name: Release AnkiDecklets
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Check SemVer and run tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          python -m pip install pytest 'semver>=3'
+          python -c 'import semver, sys; semver.Version.parse(sys.argv[1])' "${GITHUB_REF_NAME#v}"
+          for file in requirements{,-dev,-test}.txt; do
+            if [[ -f "$file" ]]; then python -m pip install -r "$file"; fi
+          done
+          python -m pytest -q
+
+      - name: Build and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          file="AnkiDecklets-$version.ankiaddon"
+          git archive --format=zip -o "$file" HEAD:ankidecklets -- . \
+            ':!meta.json' ':!user_files' ':!tests' ':!**/__pycache__/**' ':!*.pyc'
+          unzip -p "$file" manifest.json | python -m json.tool
+          unzip -t "$file" __init__.py
+
+          flags=()
+          if [[ ${version%%+*} == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" "$file" --verify-tag --generate-notes "${flags[@]}"
