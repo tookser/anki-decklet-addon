@@ -14,13 +14,13 @@ Anki addon allowing adding csv into inner storage to import them into decks late
 - **add stack** - add a stack to the list of stacks. No deck is modified.
 - **import stack** - use one of the stacks to import its data into a deck (with the standard import dialog).
 
-### Storage
-
-Adding `lesson.01.csv` creates `user_files/lesson.01_<uuid>.csv`. You can move or delete the original afterward. Text input uses the stack title as the filename stem. Clipboard input uses `clipboard`. The import dialog opens the stored CSV directly. Keep `user_files/` when moving or backing up the add-on.
-
 ### Why?
 
 So you can add data to an intermediate storage first, instead of importing it directly to a deck. This can be useful, for example, for studying foreign language word sets one by one.
+
+### How?
+
+See [user guide](USER-GUIDE.md).
 
 ## Info for developers
 
@@ -59,6 +59,10 @@ msgfmt file.po -o file.mo
 ```
 
 use `dev/pre-commit` pre-commit hook.
+
+### Storage
+
+Adding `lesson.01.csv` creates `user_files/lesson.01_<uuid>.csv`. You can move or delete the original afterward. Text input uses the stack title as the filename stem. Clipboard input uses `clipboard`. The import dialog opens the stored CSV directly. Keep `user_files/` when moving or backing up the add-on.
 
 ## AI usage declaration
 
