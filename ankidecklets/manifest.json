@@ -1,9 +1,8 @@
 {
     "name": "AnkiDecklets",
-    "package": "anki_decklets",
-    "ankiweb_id": "1777555777",
+    "package": "myaddon",
     "author": "Tookser",
-    "version": "v1.0.1",
+    "version": "0.1.0",
     "homepage": "https://github.com/tookser/anki-decklet-addon",
     "conflicts": [
     ]

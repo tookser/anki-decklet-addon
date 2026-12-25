@@ -1,3 +1,3 @@
 source activate.sh
-cd myaddon
+cd ankidecklets
 mypy --config pyproject.toml .
