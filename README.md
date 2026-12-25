@@ -8,19 +8,19 @@ Anki addon allowing adding csv into inner storage to import them into decks late
 
 ![Window of AnkiDecklet addon. Menu to select stack on the left side, 3-lines csv on the right side, import/cancel buttons, Delete after import checkbox.](images/screen1.jpg)
 
-### Glossary:
-
-- **stack** - a UTF-8 CSV file in the add-on's `user_files/` directory. A stack holds data for a future import into an Anki deck. The collection keeps only its metadata.
-- **add stack** - add a stack to the list of stacks. No deck is modified.
-- **import stack** - use one of the stacks to import its data into a deck (with the standard import dialog).
-
 ### Why?
 
 So you can add data to an intermediate storage first, instead of importing it directly to a deck. This can be useful, for example, for studying foreign language word sets one by one.
 
 ### How?
 
-See [user guide](USER-GUIDE.md).
+**See [user guide](USER-GUIDE.md).**
+
+### Glossary:
+
+- **stack** - a UTF-8 CSV file in the add-on's `user_files/` directory. A stack holds data for a future import into an Anki deck. The collection keeps only its metadata.
+- **add stack** - add a stack to the list of stacks. No deck is modified.
+- **import stack** - use one of the stacks to import its data into a deck (with the standard import dialog).
 
 ## Info for developers
 
