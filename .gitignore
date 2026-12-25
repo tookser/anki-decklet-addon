@@ -226,3 +226,7 @@ myaddon/user_files/*
 
 # agents
 .kilo
+
+# anki stuff
+*.py[cod]
+*.ankiaddon
