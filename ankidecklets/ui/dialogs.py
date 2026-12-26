@@ -15,12 +15,12 @@ from config import Config
 from csv_stack_manager.stack_manager import StackManager
 from csv_stack_manager.stack_info import format_timestamp
 from localization import _
-from ui.signals import Signals
+from ui.signals import signals
 from ui.widgets import StackListWidget, DefaultLabel
 from utils.file_utils import read_csv_preview, validate_csv_file
 from utils.ui_utils import set_dialog_size
 
-SIGNALS = Signals()
+SIGNALS = signals()
 
 BIG_DIALOG_SIZE = (1000, 700)
 SMALL_DIALOG_SIZE = (800, 600)

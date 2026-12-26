@@ -27,6 +27,10 @@ See [user guide](USER-GUIDE.md).
 Anki Version 25.02.5 (29192d15)
 Python 3.9.18 Qt 6.6.2 PyQt 6.6.1
 
+after bugfix (see [file](ankidecklets/ui/signals.py))
+Anki Version 26.11 (3bd44804)
+Python 3.13.18 Qt 6.11.2 Chromium 140
+
 https://docs.ankiweb.net/addons/editor-setup
 
 Before development (virtual env):

@@ -12,9 +12,9 @@ from aqt.qt import (
 from csv_stack_manager.stack_info import StackInfo, format_timestamp
 from csv_stack_manager.stack_manager import StackManager
 from localization import _
-from ui.signals import Signals
+from ui.signals import signals
 
-SIGNALS = Signals()
+SIGNALS = signals()
 
 STACK_ID_ROLE = Qt.ItemDataRole.UserRole
 
