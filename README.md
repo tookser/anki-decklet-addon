@@ -8,6 +8,8 @@ Anki addon allowing adding csv into inner storage to import them into decks late
 
 ![Window of AnkiDecklet addon. Menu to select stack on the left side, 3-lines csv on the right side, import/cancel buttons, Delete after import checkbox.](images/screen1.jpg)
 
+![Animated AnkiDecklets demo.](images/ankidecklets-demo.gif)
+
 ### Why?
 
 So you can add data to an intermediate storage first, instead of importing it directly to a deck. This can be useful, for example, for studying foreign language word sets one by one.
